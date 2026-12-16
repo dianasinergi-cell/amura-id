@@ -23,10 +23,10 @@ class RGT_Settings {
             'chat_url'        => '',
             'social_links'    => '',
             'live_url'        => '',
-            'live_video'      => '',
+            'live_video'      => '/assets/banner/promo.mp4',
             'checkout_url'    => '',
             'live_source'     => 'youtube',
-            'live_offline'    => 'hide',
+            'live_offline'    => 'video',
             'live_chat'       => 'web',
             'chat_badwords'   => '',
             'yt_channel'      => '',
@@ -37,7 +37,7 @@ class RGT_Settings {
             'store_info'      => "Produk|{produk}\nPengikut|92,2RB\nMengikuti|23\nRating|4.9 (166,9RB Penilaian)\nPerforma Chat|100% (Hitungan Jam)\nBergabung|9 Tahun Lalu\nNIB|**********813\n*|Data toko Amura di Shopee",
             'banners'         => '',
             'home_blocks'     => "banner|/assets/banner/kategori.jpg|#/kategori|Belanja per kategori\nbanner|/assets/banner/stay-young.jpg|#/produk|Stay Young Series\nproduk|Rekomendasi untukmu|favorit\nbanner|/assets/banner/atif.jpg|#/produk|ATIF Series\nproduk|Bebas noda hitam|paket-hemat\nproduk|Serum|serum\nproduk|Sunscreen|sunscreen",
-            'vouchers'        => "",
+            'vouchers'        => "HEMAT15|nominal|15000|265000|0|Diskon Rp15RB|2026-12-31\nHEMAT10|nominal|10000|200000|0|Diskon Rp10RB|2026-12-31\nHEMAT7|nominal|7000|150000|0|Diskon Rp7RB|2026-12-31\nHEMAT5|nominal|5000|100000|0|Diskon Rp5RB|2026-12-31",
             'trust_badges'    => "100% original|Langsung dari Amura",
             'membership_enabled' => '1',
             'membership_title'=> 'Gabung Brand Membership',
@@ -59,33 +59,29 @@ class RGT_Settings {
         return isset($all[$key]) ? $all[$key] : '';
     }
 
-    const OLD_VOUCHERS = "HEMAT45|nominal|45600|106400|0|Diskon Rp45,6RB|2026-12-31\nGLOW10|persen|10|150000|30000|Diskon 10% s/d Rp30RB|2026-12-31";
 
     public static function init() {
+        self::lengkapi();
         add_action('admin_menu', array(__CLASS__, 'menu'));
         add_action('admin_init', array(__CLASS__, 'register'));
     }
 
-    /** Ganti voucher contoh v1.0 dengan voucher Amura, tanpa menyentuh voucher yang sudah diubah admin. */
-    private static function maybe_upgrade() {
-        if (version_compare((string) get_option('rgt_version', '0'), '1.5.0', '>=')) {
+    /** Sekali saja (v2.13): isi voucher dan video promo pada pengaturan yang sudah tersimpan sebelum keduanya punya isi bawaan. */
+    private static function lengkapi() {
+        if (get_option('rgt_lengkap_213')) {
             return;
         }
         $saved = get_option(self::OPTION);
-        if (is_array($saved) && empty($saved['live_url'])) {
-            $saved['live_url'] = self::defaults()['live_url'];
-            $saved['live_video'] = self::defaults()['live_video'];
+        if (is_array($saved)) {
+            foreach (array('vouchers', 'live_video') as $k) {
+                if (isset($saved[$k]) && trim((string) $saved[$k]) === '') {
+                    unset($saved[$k]);
+                }
+            }
+            unset($saved['live_offline']);
             update_option(self::OPTION, $saved);
         }
-        if (is_array($saved) && isset($saved['accent']) && strtolower($saved['accent']) === '#c8102e') {
-            $saved['accent'] = '#c2570c';
-            update_option(self::OPTION, $saved);
-        }
-        if (is_array($saved) && isset($saved['vouchers']) && str_replace("\r", '', $saved['vouchers']) === str_replace('\\n', "\n", self::OLD_VOUCHERS)) {
-            $saved['vouchers'] = self::defaults()['vouchers'];
-            update_option(self::OPTION, $saved);
-        }
-        update_option('rgt_version', RGT_VERSION);
+        update_option('rgt_lengkap_213', '1');
     }
 
     public static function menu() {
@@ -271,14 +267,16 @@ class RGT_Settings {
                     self::field('video_text', 'Keterangan video', 'text', 'Teks kecil di sebelah kanan, mis. <code>Tonton di TikTok</code>.');
                     self::field('store_stats', 'Statistik toko', 'textarea', 'Satu baris satu statistik.');
                     self::field('store_info', 'Info toko', 'textarea', 'Panel di bawah kepala toko. Satu per baris: <code>Label|nilai</code>. Baris <code>*|teks</code> tampil sebagai keterangan kecil (sumber data). <code>{produk}</code> diganti otomatis dengan jumlah produk di website. Angka dari Shopee tidak ikut berubah sendiri, jadi perbarui sesekali dan tetap tulis "di Shopee" supaya pembeli tahu asalnya.');
-                    self::field('accent', 'Warna utama', 'text', 'Kode hex. Bawaan #c2570c (magenta Amura).');
+                    self::field('accent', 'Warna utama', 'text', 'Kode hex. Bawaan #c2570c (oranye Amura).');
                     self::field('chat_url', 'Link chat penjual', 'url', 'Mis. https://wa.me/628xxxx');
                     ?>
                 </table>
                 <h2>LIVE real-time (YouTube)</h2>
-                <p>Pop-up LIVE hanya tampil saat channel YouTube di bawah benar-benar sedang siaran. Kirim siaran dari OBS ke Shopee dan YouTube sekaligus.</p>
+                <p>Tulisan LIVE hanya tampil saat channel YouTube di bawah benar-benar sedang siaran. Di luar jam siaran, jendelanya memutar video promo. Kirim siaran dari OBS ke Shopee dan YouTube sekaligus.</p>
                 <table class="form-table" role="presentation">
                     <?php
+                    self::select('live_offline', 'Saat tidak siaran', array('video' => 'Putar video promo', 'hide' => 'Sembunyikan'));
+                    self::field('live_video', 'Video promo', 'text', 'Alamat file MP4 tegak (9:16). Bawaan: <code>/assets/banner/promo.mp4</code>.');
                     self::select('live_chat', 'Komentar di layar live', array('web' => 'Komentar website', 'youtube' => 'Chat YouTube', 'no' => 'Tidak ada'));
                     self::field('chat_badwords', 'Kata yang dilarang di komentar', 'textarea', 'Satu kata per baris. Kata kasar umum, link, dan nomor HP sudah otomatis ditolak.');
                     self::field('yt_channel', 'Channel YouTube', 'text', 'Link channel atau @handle, mis. <code>https://www.youtube.com/@amuraofficial</code>.');

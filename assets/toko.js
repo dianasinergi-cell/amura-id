@@ -193,7 +193,7 @@
       '</div><div class="rgt-card-body">' +
       '<div class="rgt-card-name"><i class="amr-resmi">Official</i>' + esc(p.name) + '</div>' +
       (price > 0 ? '<div class="rgt-card-price"><span><small>Rp</small>' + Math.round(price).toLocaleString('id-ID') + '</span>' +
-      (pct ? '<em>-' + pct + '%</em>' : '') + '</div><div class="amr-lokal"><span>Produk Lokal</span></div>' : '<div class="rgt-card-price rgt-noprice">Harga segera tersedia</div>');
+      (pct ? '<em>-' + pct + '%</em><s>' + rp(origOf(p, murah(p))) + '</s>' : '') + '</div><div class="amr-lokal">' + tandaVoucher() + '<span>Produk Lokal</span></div>' : '<div class="rgt-card-price rgt-noprice">Harga segera tersedia</div>');
     if (opts.flash) {
       var w = Math.max(18, Math.min(96, Math.round(opts.flash * 100)));
       out += '<div class="rgt-soldbar"><i style="width:' + w + '%"></i><span>' + (p.stock != null && p.stock <= 10 ? 'Sisa ' + p.stock : p.sold ? shortNum(p.sold) + ' terjual' : 'Promo berjalan') + '</span></div>';
@@ -210,6 +210,11 @@
     return '<div class="rgt-grid">' + list.map(function (p) { return card(p); }).join('') + '</div>';
   }
 
+  // Potongan voucher terbesar yang sedang berlaku, untuk tanda kecil di kartu produk.
+  function voucherMaks() { return shopVouchers().reduce(function (m, v) { return Math.max(m, v.type === 'persen' ? (v.max || 0) : v.value); }, 0); }
+  function tandaVoucher() { var m = voucherMaks(); return m ? '<span class="amr-vtanda">' + I.ticket + 'Voucher s.d. ' + esc(rbShort(m)) + '</span>' : ''; }
+  // Logo voucher: logo toko dengan tiket kecil.
+  function logoVoucher() { return '<span class="amr-vlogo">' + (D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '') + '<i>' + I.ticket + '</i></span><small>Ekstra</small>'; }
   function isShip(v) { return v.type === 'ongkir_cod' || v.type === 'ongkir_tf'; }
   function shopVouchers() { return (D.vouchers || []).filter(function (v) { return !isShip(v); }); }
   function shipVouchers() { return (D.vouchers || []).filter(isShip); }
@@ -219,8 +224,8 @@
     var minTxt = v.min ? 'Min. belanja ' + rp(v.min) : 'Tanpa min. belanja';
     var until = v.until ? '<small>s.d. ' + v.until.split('-').reverse().join('.') + '</small>' : '';
     return '<div class="rgt-voucher' + (compact ? ' compact' : '') + '">' +
-      '<div class="rgt-voucher-left">' + I.ticket + '</div>' +
-      '<div class="rgt-voucher-mid"><b>' + esc(v.label) + '</b><span>' + esc(minTxt) + '</span><i>Voucher Toko</i>' + until + '<code>' + esc(v.code) + '</code></div>' +
+      '<div class="rgt-voucher-left">' + logoVoucher() + '</div>' +
+      '<div class="rgt-voucher-mid"><b>' + esc(v.label) + '</b><span>' + esc(minTxt) + '</span><i>Voucher Ekstra</i>' + until + '<code>' + esc(v.code) + '</code></div>' +
       '<button type="button" class="rgt-btn-sm ' + (isClaimed ? 'ghost' : '') + '" data-claim="' + esc(v.code) + '">' + (isClaimed ? 'Pakai' : 'Klaim') + '</button>' +
       '</div>';
   }
@@ -395,10 +400,14 @@
   function viewToko() {
     var out = '';
     if ((D.vouchers || []).length) {
-      out += '<div class="amr-tiket"><div class="rgt-hscroll rgt-vouchers">' + D.vouchers.map(function (v) { return voucherCard(v, true); }).join('') + '</div>' + (D.vouchers.length > 4 ? '<button type="button" data-geser aria-label="Voucher berikutnya">' + I.chev + '</button>' : '') + '</div>';
+      out += '<div class="amr-tiket"><div class="amr-vjudul">' + I.ticket + '<h2>Voucher Ekstra</h2><span>Potongan tambahan di luar harga promo</span></div><div class="rgt-hscroll rgt-vouchers">' + D.vouchers.map(function (v) { return voucherCard(v, true); }).join('') + '</div>' + (D.vouchers.length > 4 ? '<button type="button" data-geser aria-label="Voucher berikutnya">' + I.chev + '</button>' : '') + '</div>';
     }
     var rek = products.filter(function (p) { return p.favorite; }).slice(0, 12);
     if (rek.length) out += section('Rekomendasi untukmu', '#/produk', hscroll(rek), 'amr-rek');
+    // Produk dengan potongan terbesar, dihitung dari harga normal dan harga promo.
+    var hemat = function (p) { return discountPct(p, unitPrice(p, murah(p)), murah(p)) || 0; };
+    var promo = products.filter(function (p) { return p.stock !== 0 && hemat(p) > 0; }).sort(function (a, b) { return hemat(b) - hemat(a); }).slice(0, 12);
+    if (promo.length) out += section('<span class="amr-pjudul">Lagi Promo<em>Hemat s.d. ' + hemat(promo[0]) + '%</em></span>', '#/produk', hscroll(promo), 'amr-promo');
     if (!(D.home || []).length || (D.banners || []).length) out += bannerHtml();
     var top = products.filter(function (p) { return p.sold > 0; }).sort(function (a, b) { return b.sold - a.sold; }).slice(0, 8);
     var hasTop = top.length && top[0].sold > 0;
@@ -464,7 +473,7 @@
       (m.url ? '<a class="rgt-btn-white" href="' + esc(m.url) + '" target="_blank" rel="noopener">Gabung Sekarang</a>' :
         '<button type="button" class="rgt-btn-white" disabled>Segera hadir</button>') + '</div>';
     if ((D.vouchers || []).length) {
-      out += section('Voucher Toko', '', '<div class="rgt-voucher-list">' + D.vouchers.map(function (v) { return voucherCard(v); }).join('') + '</div>');
+      out += section('Voucher Ekstra', '', '<div class="rgt-voucher-list">' + D.vouchers.map(function (v) { return voucherCard(v); }).join('') + '</div>');
     }
     if (m.url) out += section('Keuntungan Member', '', '<ul class="rgt-benefits"><li>' + I.ticket + '<span><b>Voucher member</b>Potongan khusus setiap bulan</span></li><li>' + I.bolt + '<span><b>Info promo lebih dulu</b>Kabar flash sale &amp; produk baru</span></li><li>' + I.gift + '<span><b>Hadiah ulang tahun</b>Kejutan di bulan spesialmu</span></li></ul>');
     return out;
@@ -573,7 +582,23 @@
   }
 
   /* ---------- Live layar penuh (tarik header ke bawah) ---------- */
-  var liveNow = null; // { kind: 'yt', id, title } | { kind: 'mp4' } | null
+  var liveNow = null;
+  function siaran() { return !!liveNow && liveNow.kind === 'yt'; }
+  // Di luar jam siaran: jendela yang sama memutar video promo, tanpa tulisan LIVE.
+  function mountPromo() {
+    if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
+    setLiveNow({ kind: 'mp4', title: 'Promo ' + (D.store.name || 'Amura').split(' ')[0] });
+    if (liveKind === 'promo') return;
+    removeLive();
+    if (closedKey() === 'promo') return;
+    var pop = basePop('mp4', 'promo');
+    pop.innerHTML = '<span class="rgt-livepop-badge amr-diam">PROMO</span><button type="button" class="rgt-livepop-close" aria-label="Tutup video promo">&times;</button>' +
+      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton video promo"><video src="' + esc(D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
+      '<button type="button" class="rgt-livepop-cta" data-liveopen="shop">Belanja &rsaquo;</button>';
+    document.body.appendChild(pop); livePop = pop; liveKind = 'promo'; aturPop();
+    bindPopOpen(pop, makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta'));
+  }
+  // { kind: 'yt', id, title } | { kind: 'mp4' } | null
   function setLiveNow(v) {
     var same = JSON.stringify(v) === JSON.stringify(liveNow);
     liveNow = v;
@@ -582,10 +607,10 @@
   function applyPullHint() {
     var hint = app.querySelector('[data-openlive]');
     var layer = app.querySelector('[data-cover-live]');
-    if (hint) hint.hidden = !liveNow;
-    var cv = app.querySelector('[data-cover]'); if (cv) cv.classList.toggle('sedang-live', !!liveNow);
+    if (hint) hint.hidden = !siaran();
+    var cv = app.querySelector('[data-cover]'); if (cv) cv.classList.toggle('sedang-live', siaran());
     if (!layer) return;
-    layer.innerHTML = !liveNow ? '' : liveNow.kind === 'yt'
+    layer.innerHTML = !siaran() ? '' : liveNow.kind === 'yt'
       ? '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(liveNow.id) + '/hqdefault_live.jpg" alt="">'
       : (D.store.live_video ? '<video src="' + esc(D.store.live_video) + '" autoplay muted loop playsinline></video>' : '');
   }
@@ -595,7 +620,9 @@
   var liveCat = 'semua', liveQuery = '';
 
   function liveProducts() {
-    return products.filter(function (p) { return p.live && hasPrice(p); }).sort(function (a, b) {
+    var l = products.filter(function (p) { return p.live && hasPrice(p); });
+    if (!l.length && !siaran()) l = products.filter(function (p) { return p.favorite && hasPrice(p); });
+    return l.sort(function (a, b) {
       return (a.live_order || 9999) - (b.live_order || 9999) || a.order - b.order;
     });
   }
@@ -657,7 +684,7 @@
       '<button type="button" class="rgt-lsheet-ic" data-lsearch aria-label="Cari produk Live">' + I.search + '</button>' +
       '<a class="rgt-lsheet-ic rgt-lsheet-cart" href="#/keranjang" data-lgo aria-label="Keranjang">' + I.cart + '<span data-lcartcount>' + (cartCount() || '') + '</span></a>' +
       '<button type="button" class="rgt-lsheet-ic" data-lsheetclose aria-label="Tutup keranjang Live">&times;</button></div>' +
-      '<div class="rgt-lsheet-search" hidden><input type="search" placeholder="Cari produk di Live" aria-label="Cari produk di Live" value="' + esc(liveQuery) + '"></div>' +
+      '<div class="rgt-lsheet-search" hidden><input type="search" placeholder="Cari produk" aria-label="Cari produk" value="' + esc(liveQuery) + '"></div>' +
       (vouchers ? '<div class="rgt-lvchs">' + vouchers + '</div>' : '') +
       '<div class="rgt-lcats" role="tablist">' + cats.map(function (c) {
         return '<button type="button" role="tab" aria-selected="' + (liveCat === c[0]) + '" data-lcat="' + esc(c[0]) + '">' + esc(c[1]) + '</button>';
@@ -687,10 +714,10 @@
     el.className = 'rgt-liveful' + (chat ? ' has-chat chat-off' : '');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Live ' + (D.store.name || ''));
+    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Promo ') + (D.store.name || ''));
     el.style.setProperty('--rgt-accent', getComputedStyle(app).getPropertyValue('--rgt-accent') || '#c2570c');
     var logo = D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '<span>' + esc((D.store.name || 'R').charAt(0)) + '</span>';
-    var web = !!(D.live && D.live.web);
+    var web = siaran() && !!(D.live && D.live.web);
     if (web) el.classList.add('has-web');
     // Tata letak mengikuti Shopee Live: judul + toko di atas, produk tampil kiri atas, voucher kanan atas,
     // komentar kiri bawah, chip pintasan, lalu bar bawah (tas, komentar, lainnya, bagikan, suka).
@@ -704,22 +731,22 @@
           (web ? '<span class="rgt-lviewers" hidden aria-label="Jumlah penonton di website">' + I.users + '<b>0</b></span>' : '') +
           '<button type="button" class="rgt-ls-follow' + (followed ? ' on' : '') + '" data-lfollow aria-pressed="' + followed + '">' + (followed ? '<span class="rgt-bars"><i></i><i></i><i></i></span>Mengikuti' : '+ Ikuti') + '</button></div>' +
       '</div>' +
-      (maxV ? '<button type="button" class="rgt-ls-vbadge" data-lsheetopen aria-label="Lihat voucher live"><span>LIVE</span><b>Diskon s.d.<br><strong>' + esc(rbShort(maxV)) + '</strong></b></button>' : '') +
+      (maxV ? '<button type="button" class="rgt-ls-vbadge" data-lsheetopen aria-label="Lihat voucher"><span>' + (siaran() ? 'LIVE' : 'EKSTRA') + '</span><b>Diskon s.d.<br><strong>' + esc(rbShort(maxV)) + '</strong></b></button>' : '') +
       '<div class="rgt-liveful-pin" data-lpinwrap>' + pinnedCard() + '</div>' +
       (web ? '<ul class="rgt-lcom" aria-live="polite" aria-label="Komentar live"><li class="is-sys">' + I.bolt + 'Selamat datang di Live ' + esc((D.store.name || 'Amura').split(' ')[0]) + '!</li></ul>' : '') +
       '<div class="rgt-ls-chips">' +
-        '<button type="button" data-lsheetopen>' + I.ticket + 'Live Voucher</button>' +
+        '<button type="button" data-lsheetopen>' + I.ticket + (siaran() ? 'Live Voucher' : 'Voucher Ekstra') + '</button>' +
         '<a href="#/" data-lgo>' + esc((D.store.name || 'Amura').split(' ')[0]) + ' Official</a>' +
         (ship ? '<button type="button" data-lsheetopen>' + I.truck + 'Gratis Ongkir</button>' : '') +
         (chat ? '<button type="button" class="rgt-liveful-chatbtn" aria-controls="rgt-livechat" aria-pressed="false">' + I.chat + 'Chat YouTube</button>' : '') +
       '</div>' +
       '<div class="rgt-liveful-foot">' +
-      '<button type="button" class="rgt-lbag" data-lsheetopen aria-label="Keranjang Live, ' + n + ' produk">' + I.bag + '<span>' + n + '</span></button>' +
+      '<button type="button" class="rgt-lbag" data-lsheetopen aria-label="Daftar produk, ' + n + ' produk">' + I.bag + '<span>' + n + '</span></button>' +
       (web ? '<form class="rgt-lcom-form" novalidate><label class="rgt-sr" for="rgt-lcom-in">Tulis komentar</label>' +
         '<input id="rgt-lcom-in" type="text" maxlength="150" autocomplete="off" enterkeyhint="send" placeholder="Beri Komentar…">' +
         '<input type="text" name="website" tabindex="-1" autocomplete="off" class="rgt-hp" aria-hidden="true">' +
         '<button type="submit" aria-label="Kirim komentar">' + I.send + '</button></form>'
-        : '<button type="button" class="rgt-liveful-prod" data-lsheetopen>Belanja di Live</button>') +
+        : '<button type="button" class="rgt-liveful-prod" data-lsheetopen>' + (siaran() ? 'Belanja di Live' : 'Belanja Sekarang') + '</button>') +
       '<button type="button" class="rgt-ls-ic" data-lmore aria-label="Lainnya" aria-expanded="false">' + I.dots + '</button>' +
       '<button type="button" class="rgt-ls-ic" data-lshare aria-label="Bagikan live">' + I.share + '</button>' +
       '<button type="button" class="rgt-ls-ic rgt-ls-like" data-llike aria-label="Suka">' + I.heart + '</button></div>' +
@@ -742,7 +769,7 @@
     el.querySelector('.rgt-liveful-x').focus();
     requestAnimationFrame(function () { el.classList.add('is-in'); });
     if (opts && opts.sheet) openLiveSheet();
-    if (web) startComments(el); else pollPin();
+    if (web) startComments(el); else if (siaran()) pollPin();
   }
 
   /* ---------- Komentar website (seperti Shopee Live) ---------- */
@@ -1056,7 +1083,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     app.addEventListener('touchstart', function (e) {
       cov = e.target.closest('[data-cover]');
-      if (!cov || !liveNow || window.pageYOffset > 0 || e.touches.length > 1) { cov = null; return; }
+      if (!cov || !siaran() || window.pageYOffset > 0 || e.touches.length > 1) { cov = null; return; }
       y0 = e.touches[0].clientY; pull = 0;
       var v = cov.querySelector('[data-cover-live] video');
       if (v) { try { v.play(); } catch (err) { /* abaikan */ } }
@@ -1089,13 +1116,12 @@
     fetch(D.live.endpoint, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (st) {
       if (st && typeof st.pinned === 'string') setPinned(st.pinned);
       if (st && st.live && st.video_id) { mountYouTube(st); setLiveNow({ kind: 'yt', id: st.video_id, title: st.title || '' }); }
-      else if (D.live.offline === 'video') { removeLive(); setLiveNow(null); }
-      else { removeLive(); setLiveNow(null); }
+      else mountPromo();
     }).catch(function () { /* coba lagi nanti */ }).then(function () { setTimeout(pollLive, 60000); });
   }
   function startLive() {
     if (D.live && D.live.source === 'youtube' && D.live.endpoint) pollLive();
-    else { removeLive(); setLiveNow(null); }
+    else mountPromo();
   }
   function setLiveShown(on) { liveShown = on; if (livePop) livePop.style.display = on ? '' : 'none'; }
 
@@ -1131,7 +1157,7 @@
     out += '<div class="amr-grup">' + barisInfo(I.truck, 'Ongkir dihitung dari alamatmu saat checkout' + (ong ? '<small>' + esc(ong.label) + (ong.min ? ' min. belanja ' + rp(ong.min) : '') + '</small>' : '')) +
       barisInfo(I.shield, tr.concat(['Pembayaran lewat Midtrans']).join(' • ')) + '</div>';
     if ((D.vouchers || []).length) {
-      out += '<div class="amr-grup amr-tiket"><h2>Voucher Toko</h2><div class="rgt-hscroll rgt-vouchers">' + D.vouchers.map(function (v) { return voucherCard(v, true); }).join('') + '</div></div>';
+      out += '<div class="amr-grup amr-tiket"><h2>Voucher Ekstra</h2><div class="rgt-hscroll rgt-vouchers">' + D.vouchers.map(function (v) { return voucherCard(v, true); }).join('') + '</div></div>';
     }
     out += '<div class="amr-grup rgt-qty-row amr-dk"><h2>Jumlah</h2>' + qtyControl(detailState.qty, 'd') + (p.stock != null ? '<small>Stok ' + p.stock + '</small>' : '') + '</div>';
     out += '</div>' + productReviews(p);
@@ -1245,7 +1271,7 @@
     var nxt = count ? nextVoucher(subtotal, v) : null;
     if (nxt) out += '<p class="rgt-nudge">' + I.ticket + '<span>Belanja <b>' + rp(nxt.min - subtotal) + '</b> lagi untuk dapat <b>' + esc(nxt.label) + '</b></span></p>';
     if (shopVouchers().length) {
-      out += '<div class="rgt-cart-voucher"><div class="rgt-dlabel">' + I.ticket + ' Voucher Toko</div><div class="rgt-voucher-pick">' +
+      out += '<div class="rgt-cart-voucher"><div class="rgt-dlabel">' + I.ticket + ' Voucher Ekstra</div><div class="rgt-voucher-pick">' +
         shopVouchers().map(function (x) {
           var ok = subtotal >= x.min;
           return '<button type="button" data-pick="' + esc(x.code) + '" aria-pressed="' + !!(v && x.code === v.code) + '" class="' + (v && x.code === v.code ? 'on ' : '') + (ok ? '' : 'off') + '"' + (ok ? '' : ' disabled') + '>' +

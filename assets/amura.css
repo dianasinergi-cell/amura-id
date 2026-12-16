@@ -359,3 +359,15 @@ body{overflow-x:clip}.rgt-tabs a span{font-weight:400!important}.rgt-tabs a.on s
 .amr-tiket .rgt-voucher .rgt-voucher-mid b{font-size:16.5px!important}.amr-tiket .rgt-voucher{min-height:126px}}
 @media(min-width:900px) and (max-width:1240px){.amr-kepala .amr-info-toko dt,.amr-kepala .amr-info-toko dd{font-size:15px!important}.amr-kepala .amr-info-toko .ket dt{font-size:12.5px!important}}
 @media(max-width:899px){.amr-tiket .rgt-voucher{background:#f4f6ec!important;border-color:#dfe5d0!important}.amr-tiket .rgt-voucher .rgt-voucher-mid b,.amr-tiket .rgt-voucher .rgt-voucher-mid span{color:#222!important}}
+
+/* ===== 2.13: harga coret, tanda voucher, logo voucher, judul promo, video promo ===== */
+.rgt-card-price{flex-wrap:wrap}.rgt-card-price s{font-weight:400;flex-basis:100%;font-size:13px!important;line-height:16px;color:#767676;text-decoration:line-through}
+.amr-lokal{display:flex;flex-wrap:wrap;gap:4px}.amr-lokal .amr-vtanda{display:inline-flex;align-items:center;gap:3px;border:0;background:var(--hrg);color:#fff!important;white-space:nowrap;line-height:19px}.amr-vtanda svg{width:13px;height:13px;flex:none}
+.amr-vjudul{display:flex;align-items:center;gap:7px;padding:0 12px 10px;flex-wrap:wrap}.amr-vjudul svg{width:22px;height:22px;color:var(--hrg)}.amr-vjudul h2{margin:0;font-size:16px;font-weight:700;color:var(--hrg)}.amr-vjudul span{font-size:12.5px;color:#666}
+.amr-tiket .rgt-voucher .rgt-voucher-left{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:52px;margin-right:10px;background:none!important;border:0}
+.amr-tiket .rgt-voucher-left small,.rgt-voucher-list .rgt-voucher-left small{font-size:11px;font-weight:700;color:var(--hrg)}.rgt-voucher-list .rgt-voucher-left{flex-direction:column;gap:6px;width:64px}
+.amr-vlogo{position:relative;display:block;width:44px;height:44px}.amr-vlogo img{width:44px;height:44px;border-radius:50%;display:block;object-fit:cover}.amr-vlogo i{position:absolute!important;right:-5px;bottom:-4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%!important;background:var(--hrg)!important;border:2px solid #fff!important;padding:0!important;box-sizing:border-box}.amr-vlogo i svg{width:13px!important;height:13px!important;color:#fff}
+.amr-tiket .rgt-voucher{flex-basis:322px!important}
+.amr-promo .amr-pjudul{display:inline-flex;align-items:center;gap:8px;color:var(--hrg)!important;font-weight:700}.amr-promo .amr-pjudul em{font-style:normal;font-size:12px!important;font-weight:700;color:#7a3408!important;background:#ffe9a8;padding:2px 8px;border-radius:2px}
+.rgt-livepop-badge.amr-diam::before{display:none}
+@media(min-width:900px){.amr-vjudul{padding:0 0 14px}.amr-vjudul h2{font-size:18px}.amr-vjudul span{font-size:14px}.amr-tiket .rgt-voucher{flex-basis:336px!important}.amr-kanan .amr-tiket .rgt-voucher{flex-basis:320px!important}.amr-tiket>button{top:calc(50% + 16px)}}

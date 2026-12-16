@@ -51,11 +51,11 @@ class RGT_Front {
                 'info'      => RGT_Settings::store_info(),
                 'chat_url'  => $s['chat_url'],
                 'live_url'  => '',
-                'live_video'=> '',
+                'live_video'=> $s['live_offline'] === 'video' ? $s['live_video'] : '',
             ),
             'live'         => array(
                 'source'   => RGT_Live::enabled() ? 'youtube' : 'off',
-                'offline'  => 'hide',
+                'offline'  => $s['live_offline'],
                 'chat'     => in_array($s['live_chat'], array('youtube', 'yes'), true),
                 'web'      => $s['live_chat'] === 'web',
                 'feed'     => $s['live_chat'] === 'web' ? RGT_LiveChat::feed_url() : '',
