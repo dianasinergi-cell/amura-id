@@ -167,6 +167,7 @@
     moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
     spark: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg>',
     tick: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    horn: '<svg viewBox="0 0 24 24"><path d="M4 9v6h3l8 4V5L7 9z" fill="currentColor"/><path d="M18 8.5a5 5 0 010 7M20.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>'
   };
 
@@ -587,7 +588,7 @@
   // Di luar jam siaran: jendela yang sama memutar siaran ulang, tanpa tulisan LIVE.
   function mountPromo() {
     if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
-    setLiveNow({ kind: 'mp4', title: 'Siaran Ulang Live ' + (D.store.name || 'Amura').split(' ')[0] });
+    setLiveNow({ kind: 'mp4', title: D.store.live_judul || D.store.name || 'Amura' });
     if (liveKind === 'promo') return;
     removeLive();
     if (closedKey() === 'promo') return;
@@ -636,13 +637,16 @@
 
   function pinnedCard() {
     var p = livePinned && bySlug[livePinned];
-    if (!p || !p.live) return '';
+    if (p && !p.live) p = null;
+    // Tayangan bawaan memperagakan Spotless; kalau tidak ada, pakai produk pertama di keranjang tayangan.
+    if (!p && !siaran()) p = liveProducts().filter(function (x) { return /spotless radiance/i.test(x.name); })[0] || liveProducts()[0];
+    if (!p) return '';
     var price = unitPrice(p, murah(p)), pct = discountPct(p, price, murah(p));
     var no = liveProducts().map(function (x) { return x.slug; }).indexOf(p.slug) + 1;
     return '<div class="rgt-lpin" data-lprod="' + esc(p.slug) + '" role="button" tabindex="0" aria-label="Produk yang sedang ditampilkan: ' + esc(p.name) + '">' +
       '<span class="rgt-lpin-img"><img src="' + esc(img(p)) + '" alt="">' + (no ? '<i>' + no + '</i>' : '') + (pct ? '<em>-' + pct + '%</em>' : '') +
-      '<span class="rgt-lpin-tag"><span class="rgt-bars"><i></i><i></i><i></i></span>Sedang ditampilkan</span></span><b>' + esc(p.name) + '</b>' +
-      '<span class="rgt-lpin-price">' + rp(price) + '</span>' +
+      '<span class="rgt-lpin-tag">' + (pct ? 'HEMAT ' + pct + '%' : 'Sedang ditampilkan') + '</span></span><b>' + esc(p.name) + '</b>' +
+      '<span class="rgt-lpin-price">' + rp(price) + (voucherMaks() ? I.ticket : '') + '</span>' +
       '<button type="button" class="rgt-lpin-buy" data-lquick="' + esc(p.slug) + '" data-mode="buy">Beli</button></div>';
   }
 
@@ -717,7 +721,7 @@
     el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Siaran ulang ') + (D.store.name || ''));
     el.style.setProperty('--rgt-accent', getComputedStyle(app).getPropertyValue('--rgt-accent') || '#c2570c');
     var logo = D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '<span>' + esc((D.store.name || 'R').charAt(0)) + '</span>';
-    var web = siaran() && !!(D.live && D.live.web);
+    var web = !!(D.live && D.live.web);
     if (web) el.classList.add('has-web');
     // Tata letak mengikuti Shopee Live: judul + toko di atas, produk tampil kiri atas, voucher kanan atas,
     // komentar kiri bawah, chip pintasan, lalu bar bawah (tas, komentar, lainnya, bagikan, suka).
@@ -727,14 +731,13 @@
     el.innerHTML = '<div class="rgt-liveful-media">' + media + '</div>' + chatHtml +
       '<div class="rgt-ls-top">' +
         '<div class="rgt-ls-title"><b>' + esc(title) + '</b><button type="button" class="rgt-liveful-x" aria-label="Tutup live">&times;</button></div>' +
-        '<div class="rgt-ls-store"><span class="rgt-liveful-logo">' + logo + '</span><span class="rgt-ls-name">' + esc(D.store.name || '') + '</span>' +
-          (web ? '<span class="rgt-lviewers" hidden aria-label="Jumlah penonton di website">' + I.users + '<b>0</b></span>' : '') +
+        '<div class="rgt-ls-store"><span class="rgt-liveful-logo">' + logo + '</span><span class="rgt-ls-name">' + esc(D.store.name || '') + (web ? '<small class="rgt-lviewers" hidden><b>0</b> Penonton</small>' : '') + '</span>' +
           '<button type="button" class="rgt-ls-follow' + (followed ? ' on' : '') + '" data-lfollow aria-pressed="' + followed + '">' + (followed ? '<span class="rgt-bars"><i></i><i></i><i></i></span>Mengikuti' : '+ Ikuti') + '</button></div>' +
       '</div>' +
       (maxV ? '<button type="button" class="rgt-ls-vbadge" data-lsheetopen aria-label="Lihat voucher"><span>' + (siaran() ? 'LIVE' : 'EKSTRA') + '</span><b>Diskon s.d.<br><strong>' + esc(rbShort(maxV)) + '</strong></b></button>' : '') +
       '<div class="rgt-liveful-pin" data-lpinwrap>' + pinnedCard() + '</div>' +
-      (web ? '<ul class="rgt-lcom" aria-live="polite" aria-label="Komentar live"><li class="is-sys">' + I.bolt + 'Selamat datang di Live ' + esc((D.store.name || 'Amura').split(' ')[0]) + '!</li></ul>' : '') +
-      '<div class="rgt-ls-chips">' +
+      (web ? '<ul class="rgt-lcom" aria-live="polite" aria-label="Komentar live"><li class="is-sys"><i>' + I.horn + '</i>Selamat datang di ' + esc(D.store.name || 'Amura') + '!</li>' + (maxV ? '<li class="is-sys is-pin"><i>' + I.ticket + '</i><span><em>Host</em><b>' + esc(D.store.name || 'Amura') + ':</b> Ada Voucher Ekstra s.d. ' + esc(rbShort(maxV)) + ', checkout sekarang!</span></li>' : '') + '</ul>' : '') +
+      '<div class="rgt-ls-chips"' + (chat ? '' : ' hidden') + '>' +
         '<button type="button" data-lsheetopen>' + I.ticket + (siaran() ? 'Live Voucher' : 'Voucher Ekstra') + '</button>' +
         '<a href="#/" data-lgo>' + esc((D.store.name || 'Amura').split(' ')[0]) + ' Official</a>' +
         (ship ? '<button type="button" data-lsheetopen>' + I.truck + 'Gratis Ongkir</button>' : '') +
@@ -764,7 +767,7 @@
     document.documentElement.classList.add('rgt-noscroll');
     liveFull = el;
     if (livePop) livePop.style.visibility = 'hidden';
-    bindLiveFull(el);
+    bindLiveFull(el); mulaiHias(el);
     liveSound(el);
     el.querySelector('.rgt-liveful-x').focus();
     requestAnimationFrame(function () { el.classList.add('is-in'); });
@@ -943,6 +946,21 @@
   // Tutup layar penuh tapi biarkan pop-up kecil tetap jalan (mis. saat membuka produk/keranjang).
   function minimizeLive() { closeLiveFull(); }
 
+  // Hiasan melayang di kanan bawah. Murni hiasan, tidak mewakili jumlah suka.
+  var hiasTimer = null;
+  function mulaiHias(el) {
+    clearInterval(hiasTimer);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ikon = [[I.heart, '#ff4d6d'], [I.ticket, '#c2570c'], [I.heart, '#ffb703'], [I.bag, '#6a8439'], [I.heart, '#ff8fab'], [I.bolt, '#ffd54a']], n = 0;
+    hiasTimer = setInterval(function () {
+      if (!liveFull || liveFull !== el) { clearInterval(hiasTimer); return; }
+      if (document.hidden || el.querySelector('.rgt-lsheet[aria-hidden="false"], .rgt-qsheet[aria-hidden="false"]')) return;
+      var x = ikon[n++ % ikon.length], h = document.createElement('span');
+      h.className = 'amr-hias'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = x[0]; h.style.background = x[1];
+      h.style.setProperty('--dx', (Math.random() * 44 - 30).toFixed(0) + 'px');
+      el.appendChild(h); setTimeout(function () { h.remove(); }, 3600);
+    }, 750);
+  }
   function bindLiveFull(el) {
     el.addEventListener('click', function (e) {
       var t = e.target;
@@ -960,7 +978,7 @@
       }
       if (t.closest('[data-lshare]')) {
         var url = location.href.split('#')[0] + '#/';
-        var title = (D.store.name || 'Amura') + ' sedang LIVE';
+        var title = (D.store.name || 'Amura') + (siaran() ? ' sedang LIVE' : ': ' + (D.store.live_judul || 'Promo'));
         if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { /* dibatalkan */ }); }
         else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast('Link live disalin'); }); }
         return;
