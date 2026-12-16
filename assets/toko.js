@@ -584,17 +584,17 @@
   /* ---------- Live layar penuh (tarik header ke bawah) ---------- */
   var liveNow = null;
   function siaran() { return !!liveNow && liveNow.kind === 'yt'; }
-  // Di luar jam siaran: jendela yang sama memutar video promo, tanpa tulisan LIVE.
+  // Di luar jam siaran: jendela yang sama memutar siaran ulang, tanpa tulisan LIVE.
   function mountPromo() {
     if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
-    setLiveNow({ kind: 'mp4', title: 'Promo ' + (D.store.name || 'Amura').split(' ')[0] });
+    setLiveNow({ kind: 'mp4', title: 'Siaran Ulang Live ' + (D.store.name || 'Amura').split(' ')[0] });
     if (liveKind === 'promo') return;
     removeLive();
     if (closedKey() === 'promo') return;
     var pop = basePop('mp4', 'promo');
-    pop.innerHTML = '<span class="rgt-livepop-badge amr-diam">PROMO</span><button type="button" class="rgt-livepop-close" aria-label="Tutup video promo">&times;</button>' +
-      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton video promo"><video src="' + esc(D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
-      '<button type="button" class="rgt-livepop-cta" data-liveopen="shop">Belanja &rsaquo;</button>';
+    pop.innerHTML = '<span class="rgt-livepop-badge amr-diam">SIARAN ULANG</span><button type="button" class="rgt-livepop-close" aria-label="Tutup siaran ulang">&times;</button>' +
+      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton siaran ulang"><video src="' + esc(D.store.live_klip || D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
+      '<button type="button" class="rgt-livepop-cta" data-liveopen>Tonton &rsaquo;</button>';
     document.body.appendChild(pop); livePop = pop; liveKind = 'promo'; aturPop();
     bindPopOpen(pop, makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta'));
   }
@@ -714,7 +714,7 @@
     el.className = 'rgt-liveful' + (chat ? ' has-chat chat-off' : '');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Promo ') + (D.store.name || ''));
+    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Siaran ulang ') + (D.store.name || ''));
     el.style.setProperty('--rgt-accent', getComputedStyle(app).getPropertyValue('--rgt-accent') || '#c2570c');
     var logo = D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '<span>' + esc((D.store.name || 'R').charAt(0)) + '</span>';
     var web = siaran() && !!(D.live && D.live.web);

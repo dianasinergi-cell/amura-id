@@ -51,6 +51,8 @@ class RGT_Front {
                 'info'      => RGT_Settings::store_info(),
                 'chat_url'  => $s['chat_url'],
                 'live_url'  => '',
+                // Cuplikan kecil tanpa suara untuk jendela melayang, hanya untuk video bawaan.
+                'live_klip' => $s['live_video'] === '/assets/banner/live-amura.mp4' ? '/assets/banner/live-klip.mp4' : '',
                 'live_video'=> $s['live_offline'] === 'video' ? $s['live_video'] : '',
             ),
             'live'         => array(

@@ -23,7 +23,7 @@ class RGT_Settings {
             'chat_url'        => '',
             'social_links'    => '',
             'live_url'        => '',
-            'live_video'      => '/assets/banner/promo.mp4',
+            'live_video'      => '/assets/banner/live-amura.mp4',
             'checkout_url'    => '',
             'live_source'     => 'youtube',
             'live_offline'    => 'video',
@@ -272,11 +272,11 @@ class RGT_Settings {
                     ?>
                 </table>
                 <h2>LIVE real-time (YouTube)</h2>
-                <p>Tulisan LIVE hanya tampil saat channel YouTube di bawah benar-benar sedang siaran. Di luar jam siaran, jendelanya memutar video promo. Kirim siaran dari OBS ke Shopee dan YouTube sekaligus.</p>
+                <p>Tulisan LIVE hanya tampil saat channel YouTube di bawah benar-benar sedang siaran. Di luar jam siaran, jendelanya memutar siaran ulang. Kirim siaran dari OBS ke Shopee dan YouTube sekaligus.</p>
                 <table class="form-table" role="presentation">
                     <?php
-                    self::select('live_offline', 'Saat tidak siaran', array('video' => 'Putar video promo', 'hide' => 'Sembunyikan'));
-                    self::field('live_video', 'Video promo', 'text', 'Alamat file MP4 tegak (9:16). Bawaan: <code>/assets/banner/promo.mp4</code>.');
+                    self::select('live_offline', 'Saat tidak siaran', array('video' => 'Putar siaran ulang', 'hide' => 'Sembunyikan'));
+                    self::field('live_video', 'Video siaran ulang', 'text', 'Alamat file MP4 tegak (9:16). Bawaan: <code>/assets/banner/live-amura.mp4</code>.');
                     self::select('live_chat', 'Komentar di layar live', array('web' => 'Komentar website', 'youtube' => 'Chat YouTube', 'no' => 'Tidak ada'));
                     self::field('chat_badwords', 'Kata yang dilarang di komentar', 'textarea', 'Satu kata per baris. Kata kasar umum, link, dan nomor HP sudah otomatis ditolak.');
                     self::field('yt_channel', 'Channel YouTube', 'text', 'Link channel atau @handle, mis. <code>https://www.youtube.com/@amuraofficial</code>.');
