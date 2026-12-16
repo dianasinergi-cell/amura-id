@@ -523,6 +523,34 @@ class RGT_Import {
         update_option(self::OPTION, $data, false);
     }
 
+    private static function kunci_ulasan($pid, $teks) {
+        return $pid . '|' . mb_substr(preg_replace('/[^a-z0-9]/', '', mb_strtolower((string) $teks)), 0, 50);
+    }
+
+    /** Pasang ulasan dari app/ulasan-shopee.json sekali per versi. Ulasan yang sudah ada dilengkapi, bukan digandakan. */
+    public static function pasang_ulasan() {
+        $d = json_decode((string) @file_get_contents(AMURA_DIR . '/app/ulasan-shopee.json'), true);
+        $v = (int) ($d['versi'] ?? 0);
+        if (!$v || (int) get_option('rgt_ulasan_versi') >= $v) { return; }
+        update_option('rgt_ulasan_versi', $v);
+        $ada = array();
+        foreach (get_posts(array('post_type' => RGT_Content::REVIEW, 'post_status' => 'any', 'numberposts' => -1)) as $r) {
+            $rinci = (string) get_post_meta($r->ID, '_rgt_rinci', true);
+            $ada[self::kunci_ulasan((int) get_post_meta($r->ID, '_rgt_product', true), $r->post_content . ($r->post_content === '' ? $rinci : ''))] = $r->ID;
+        }
+        foreach ((array) $d['ulasan'] as $u) {
+            $pid = self::find_existing(array('shopee_id' => $u['produk'], 'sample_key' => ''));
+            if (!$pid) { continue; }
+            $rinci = $u['rinci'] ? wp_json_encode($u['rinci']) : '';
+            $k = self::kunci_ulasan($pid, $u['isi'] === '' ? $rinci : $u['isi']);
+            $isi = array('post_type' => RGT_Content::REVIEW, 'post_title' => self::samar($u['nama']), 'post_content' => $u['isi']);
+            $id = isset($ada[$k]) ? wp_update_post($isi + array('ID' => $ada[$k])) : wp_insert_post($isi + array('post_status' => 'publish'));
+            if (!$id || is_wp_error($id)) { continue; }
+            $ada[$k] = $id;
+            foreach (array('product' => $pid, 'rating' => $u['bintang'], 'variant' => $u['varian'], 'source' => 'Shopee', 'tanggal' => $u['tanggal'], 'membantu' => $u['membantu'], 'balasan' => $u['balasan'], 'rinci' => $rinci, 'photos' => implode("\n", $u['foto'])) as $m => $x) { update_post_meta($id, '_rgt_' . $m, (string) $x); }
+        }
+    }
+
     private static function find_existing($p) {
         $found = get_posts(array(
             'post_type'   => RGT_Products::PT,

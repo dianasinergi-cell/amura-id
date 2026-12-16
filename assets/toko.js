@@ -9,6 +9,8 @@
   var D;
   try { D = JSON.parse(dataEl.textContent); } catch (e) { app.innerHTML = '<p>Data toko tidak bisa dibaca.</p>'; return; }
 
+  D.store.followers = tanpaPasar(D.store.followers);
+  (D.store.info || []).forEach(function (x) { x.value = String(x.value).replace(/shopee|tiktok(\s+shop)?/gi, 'marketplace'); });
   var products = (D.products || []).filter(function (p) { return p.stock !== 0; });
   // Jumlah per kategori dihitung dari produk yang tampil (produk habis tidak dihitung).
   (D.categories || []).forEach(function (c) {
@@ -167,6 +169,7 @@
     moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
     spark: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg>',
     tick: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    horn: '<svg viewBox="0 0 24 24"><path d="M4 9v6h3l8 4V5L7 9z" fill="currentColor"/><path d="M18 8.5a5 5 0 010 7M20.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>'
   };
 
@@ -282,7 +285,7 @@
     var meta = [];
     if (!(s.info || []).length) meta.push(products.length + ' Produk');
     if (s.rating) meta.push('<span class="rgt-cover-rate"><b>★</b>' + esc(String(s.rating).replace(',', '.')) + '</span>');
-    if (s.followers) meta.push(esc(/[a-z]{3}/.test(s.followers) ? s.followers.replace(/pengikut di shopee/i, 'Pengikut Shopee') : s.followers + ' Pengikut'));
+    if (s.followers) meta.push(esc(/[a-z]{3}/.test(s.followers) ? tanpaPasar(s.followers) : s.followers + ' Pengikut'));
     if (s.videos) meta.push(esc(s.videos) + ' Video');
     var icons = [I.users, I.bag, I.cart, I.heart];
     return '<header class="rgt-cover" data-cover>' +
@@ -587,7 +590,7 @@
   // Di luar jam siaran: jendela yang sama memutar siaran ulang, tanpa tulisan LIVE.
   function mountPromo() {
     if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
-    setLiveNow({ kind: 'mp4', title: 'Siaran Ulang Live ' + (D.store.name || 'Amura').split(' ')[0] });
+    setLiveNow({ kind: 'mp4', title: D.store.live_judul || D.store.name || 'Amura' });
     if (liveKind === 'promo') return;
     removeLive();
     if (closedKey() === 'promo') return;
@@ -636,13 +639,16 @@
 
   function pinnedCard() {
     var p = livePinned && bySlug[livePinned];
-    if (!p || !p.live) return '';
+    if (p && !p.live) p = null;
+    // Tayangan bawaan memperagakan Spotless; kalau tidak ada, pakai produk pertama di keranjang tayangan.
+    if (!p && !siaran()) p = liveProducts().filter(function (x) { return /spotless radiance/i.test(x.name); })[0] || liveProducts()[0];
+    if (!p) return '';
     var price = unitPrice(p, murah(p)), pct = discountPct(p, price, murah(p));
     var no = liveProducts().map(function (x) { return x.slug; }).indexOf(p.slug) + 1;
     return '<div class="rgt-lpin" data-lprod="' + esc(p.slug) + '" role="button" tabindex="0" aria-label="Produk yang sedang ditampilkan: ' + esc(p.name) + '">' +
       '<span class="rgt-lpin-img"><img src="' + esc(img(p)) + '" alt="">' + (no ? '<i>' + no + '</i>' : '') + (pct ? '<em>-' + pct + '%</em>' : '') +
-      '<span class="rgt-lpin-tag"><span class="rgt-bars"><i></i><i></i><i></i></span>Sedang ditampilkan</span></span><b>' + esc(p.name) + '</b>' +
-      '<span class="rgt-lpin-price">' + rp(price) + '</span>' +
+      '<span class="rgt-lpin-tag">' + (pct ? 'HEMAT ' + pct + '%' : 'Sedang ditampilkan') + '</span></span><b>' + esc(p.name) + '</b>' +
+      '<span class="rgt-lpin-price">' + rp(price) + (voucherMaks() ? I.ticket : '') + '</span>' +
       '<button type="button" class="rgt-lpin-buy" data-lquick="' + esc(p.slug) + '" data-mode="buy">Beli</button></div>';
   }
 
@@ -717,7 +723,7 @@
     el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Siaran ulang ') + (D.store.name || ''));
     el.style.setProperty('--rgt-accent', getComputedStyle(app).getPropertyValue('--rgt-accent') || '#c2570c');
     var logo = D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '<span>' + esc((D.store.name || 'R').charAt(0)) + '</span>';
-    var web = siaran() && !!(D.live && D.live.web);
+    var web = !!(D.live && D.live.web);
     if (web) el.classList.add('has-web');
     // Tata letak mengikuti Shopee Live: judul + toko di atas, produk tampil kiri atas, voucher kanan atas,
     // komentar kiri bawah, chip pintasan, lalu bar bawah (tas, komentar, lainnya, bagikan, suka).
@@ -727,14 +733,13 @@
     el.innerHTML = '<div class="rgt-liveful-media">' + media + '</div>' + chatHtml +
       '<div class="rgt-ls-top">' +
         '<div class="rgt-ls-title"><b>' + esc(title) + '</b><button type="button" class="rgt-liveful-x" aria-label="Tutup live">&times;</button></div>' +
-        '<div class="rgt-ls-store"><span class="rgt-liveful-logo">' + logo + '</span><span class="rgt-ls-name">' + esc(D.store.name || '') + '</span>' +
-          (web ? '<span class="rgt-lviewers" hidden aria-label="Jumlah penonton di website">' + I.users + '<b>0</b></span>' : '') +
+        '<div class="rgt-ls-store"><span class="rgt-liveful-logo">' + logo + '</span><span class="rgt-ls-name">' + esc(D.store.name || '') + (web ? '<small class="rgt-lviewers" hidden><b>0</b> Penonton</small>' : '') + '</span>' +
           '<button type="button" class="rgt-ls-follow' + (followed ? ' on' : '') + '" data-lfollow aria-pressed="' + followed + '">' + (followed ? '<span class="rgt-bars"><i></i><i></i><i></i></span>Mengikuti' : '+ Ikuti') + '</button></div>' +
       '</div>' +
       (maxV ? '<button type="button" class="rgt-ls-vbadge" data-lsheetopen aria-label="Lihat voucher"><span>' + (siaran() ? 'LIVE' : 'EKSTRA') + '</span><b>Diskon s.d.<br><strong>' + esc(rbShort(maxV)) + '</strong></b></button>' : '') +
       '<div class="rgt-liveful-pin" data-lpinwrap>' + pinnedCard() + '</div>' +
-      (web ? '<ul class="rgt-lcom" aria-live="polite" aria-label="Komentar live"><li class="is-sys">' + I.bolt + 'Selamat datang di Live ' + esc((D.store.name || 'Amura').split(' ')[0]) + '!</li></ul>' : '') +
-      '<div class="rgt-ls-chips">' +
+      (web ? '<ul class="rgt-lcom" aria-live="polite" aria-label="Komentar live"><li class="is-sys"><i>' + I.horn + '</i>Selamat datang di ' + esc(D.store.name || 'Amura') + '!</li>' + (maxV ? '<li class="is-sys is-pin"><i>' + I.ticket + '</i><span><em>Host</em><b>' + esc(D.store.name || 'Amura') + ':</b> Ada Voucher Ekstra s.d. ' + esc(rbShort(maxV)) + ', checkout sekarang!</span></li>' : '') + '</ul>' : '') +
+      '<div class="rgt-ls-chips"' + (chat ? '' : ' hidden') + '>' +
         '<button type="button" data-lsheetopen>' + I.ticket + (siaran() ? 'Live Voucher' : 'Voucher Ekstra') + '</button>' +
         '<a href="#/" data-lgo>' + esc((D.store.name || 'Amura').split(' ')[0]) + ' Official</a>' +
         (ship ? '<button type="button" data-lsheetopen>' + I.truck + 'Gratis Ongkir</button>' : '') +
@@ -764,7 +769,7 @@
     document.documentElement.classList.add('rgt-noscroll');
     liveFull = el;
     if (livePop) livePop.style.visibility = 'hidden';
-    bindLiveFull(el);
+    bindLiveFull(el); mulaiHias(el);
     liveSound(el);
     el.querySelector('.rgt-liveful-x').focus();
     requestAnimationFrame(function () { el.classList.add('is-in'); });
@@ -943,6 +948,21 @@
   // Tutup layar penuh tapi biarkan pop-up kecil tetap jalan (mis. saat membuka produk/keranjang).
   function minimizeLive() { closeLiveFull(); }
 
+  // Hiasan melayang di kanan bawah. Murni hiasan, tidak mewakili jumlah suka.
+  var hiasTimer = null;
+  function mulaiHias(el) {
+    clearInterval(hiasTimer);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ikon = [[I.heart, '#ff4d6d'], [I.ticket, '#c2570c'], [I.heart, '#ffb703'], [I.bag, '#6a8439'], [I.heart, '#ff8fab'], [I.bolt, '#ffd54a']], n = 0;
+    hiasTimer = setInterval(function () {
+      if (!liveFull || liveFull !== el) { clearInterval(hiasTimer); return; }
+      if (document.hidden || el.querySelector('.rgt-lsheet[aria-hidden="false"], .rgt-qsheet[aria-hidden="false"]')) return;
+      var x = ikon[n++ % ikon.length], h = document.createElement('span');
+      h.className = 'amr-hias'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = x[0]; h.style.background = x[1];
+      h.style.setProperty('--dx', (Math.random() * 44 - 30).toFixed(0) + 'px');
+      el.appendChild(h); setTimeout(function () { h.remove(); }, 3600);
+    }, 750);
+  }
   function bindLiveFull(el) {
     el.addEventListener('click', function (e) {
       var t = e.target;
@@ -960,7 +980,7 @@
       }
       if (t.closest('[data-lshare]')) {
         var url = location.href.split('#')[0] + '#/';
-        var title = (D.store.name || 'Amura') + ' sedang LIVE';
+        var title = (D.store.name || 'Amura') + (siaran() ? ' sedang LIVE' : ': ' + (D.store.live_judul || 'Promo'));
         if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { /* dibatalkan */ }); }
         else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast('Link live disalin'); }); }
         return;
@@ -1513,20 +1533,29 @@
   }
 
   /* ---------- ulasan ---------- */
+  // Nama marketplace tidak ditampilkan di label toko. Tulisan pembeli sendiri tidak diubah.
+  function tanpaPasar(t) { return String(t || '').replace(/\s*(di\s+)?(shopee|tiktok(\s+shop)?)/gi, '').trim(); }
   var reviews = (D.reviews || []).filter(function (x) { return bySlug[x.product]; });
-  var reviewState = { filter: 'all', more: false };
+  var reviewState = {}, ruteUlasan = '';
 
-  function reviewItem(rv) {
-    var idx = reviews.indexOf(rv);
-    var meta = [rv.tgl ? rv.tgl.split('-').reverse().join('-') : '', rv.skin, rv.variant ? 'Varian: ' + rv.variant : ''].filter(Boolean).join(' · ');
-    return '<li class="rgt-review"><div class="rgt-review-head"><span class="rgt-avatar" aria-hidden="true">' + esc((rv.name || '?').charAt(0).toUpperCase()) + '</span>' +
-      '<span><b>' + esc(rv.name) + '</b><span class="rgt-stars" aria-label="Rating ' + rv.rating + ' dari 5">' + starRow(rv.rating) + '</span></span>' +
-      (rv.source ? '<small class="rgt-review-src">dari ' + esc(rv.source) + '</small>' : '') + '</div>' +
-      (meta ? '<small class="rgt-review-meta">' + esc(meta) + '</small>' : '') +
-      (rv.text ? '<p>' + esc(rv.text) + '</p>' : '') +
-      (rv.photos.length ? '<div class="rgt-review-photos">' + rv.photos.map(function (ph, j) {
-        return '<button type="button" data-lightbox="' + idx + ':' + j + '" aria-label="Lihat foto ulasan ' + (j + 1) + '"><img src="' + esc(ph) + '" alt="" loading="lazy"></button>';
-      }).join('') + '</div>' : '') + '</li>';
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+  function tglUlasan(t) { var a = String(t || '').split('-'); return a.length === 3 ? a[2] + ' ' + BLN[a[1] - 1] + ' ' + a[0] : ''; }
+  // asing = ulasan milik produk lain: nama produknya selalu ditulis.
+  function reviewItem(rv, asing) {
+    var idx = reviews.indexOf(rv), p = bySlug[rv.product], n = rv.photos.length;
+    return '<li class="rgt-review amr-ul">' +
+      (asing === true && p ? '<a class="amr-ul-p" href="#/ulasan/' + encodeURIComponent(p.slug) + '"><img src="' + esc(img(p)) + '" alt=""><span>Ulasan untuk <b>' + esc(p.name) + '</b></span></a>' : '') +
+      '<div class="rgt-review-head"><span class="rgt-avatar" aria-hidden="true">' + esc((rv.name || '?').charAt(0).toUpperCase()) + '</span><b>' + esc(tanpaPasar(rv.name)) + '</b>' +
+      '</div>' +
+      '<span class="rgt-stars" role="img" aria-label="Rating ' + rv.rating + ' dari 5">' + starRow(rv.rating) + '</span>' +
+      (rv.variant ? '<small class="amr-ul-v">Variasi: ' + esc(rv.variant) + '</small>' : '') + (rv.skin ? '<small class="amr-ul-v">' + esc(rv.skin) + '</small>' : '') +
+      (rv.text ? '<p>' + esc(rv.text).replace(/\n/g, '<br>') + '</p>' : '') +
+      ((rv.rinci || []).length ? '<dl>' + rv.rinci.map(function (x) { return '<div><dt>' + esc(x[0]) + ':</dt> <dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (n ? '<div class="amr-ul-f n' + Math.min(n, 4) + '">' + rv.photos.slice(0, 4).map(function (ph, j) {
+        return '<button type="button" data-lightbox="' + idx + ':' + j + '" aria-label="Lihat foto ulasan ' + (j + 1) + '"><img src="' + esc(ph) + '" alt="" loading="lazy">' + (j === 3 && n > 4 ? '<i>+' + (n - 4) + '</i>' : '') + '</button>';
+      }).join('') + '</div>' : '') +
+      (rv.tgl || rv.bantu ? '<div class="amr-ul-b"><span>' + tglUlasan(rv.tgl) + '</span>' + (rv.bantu ? '<span>Membantu (' + rv.bantu + ')</span>' : '') + '</div>' : '') +
+      (rv.balas ? '<div class="amr-ul-r"><b>Respon Penjual:</b> ' + esc(rv.balas) + '</div>' : '') + '</li>';
   }
   function starRow(n) {
     var s = '';
@@ -1534,17 +1563,81 @@
     return s;
   }
 
+  function urutUlasan(l) { return l.slice().sort(function (a, b) { return (b.bantu || 0) - (a.bantu || 0) || (b.tgl || '').localeCompare(a.tgl || ''); }); }
+  function ulasanProduk(p) { return urutUlasan(reviews.filter(function (rv) { return rv.product === p.slug; })); }
+  // Ulasan produk lain di toko, yang sekategori didahulukan.
+  function ulasanLain(p) {
+    var sama = function (rv) { var q = bySlug[rv.product]; return q && q.categories.some(function (c) { return p.categories.indexOf(c) !== -1; }) ? 1 : 0; };
+    return urutUlasan(reviews.filter(function (rv) { return rv.product !== p.slug && bySlug[rv.product]; })).sort(function (a, b) { return sama(b) - sama(a); });
+  }
+  /* Penilaian dari TikTok Shop: ringkasan dan 3 contoh ikut di halaman, sisanya dimuat saat halaman ulasan dibuka. */
+  var TT = D.ulasan_tt || {}, ttIsi = {}, TT_PER = 20;
+  function ttBaris(slug, l) { return l.map(function (x) { return { name: 'Pembeli', rating: x[0], tgl: x[1], text: x[2], photos: [], rinci: [], product: slug, variant: '', source: 'TikTok Shop' }; }); }
+  function ttJumlah(t) { return t.b.reduce(function (a, n) { return a + n; }, 0); }
+  function ttRata(t) { return t.b.reduce(function (a, n, i) { return a + n * (i + 1); }, 0) / ttJumlah(t); }
+  function koma(n) { return n.toFixed(1).replace('.', ','); }
+  function ttMuat(p) {
+    var t = TT[p.slug];
+    if (!t || !t.f || ttIsi[p.slug]) return;
+    ttIsi[p.slug] = { muat: true, l: ttBaris(p.slug, t.c) };
+    fetch(t.f).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (l) { ttIsi[p.slug] = { l: ttBaris(p.slug, l) }; }).catch(function () { ttIsi[p.slug] = { gagal: true, l: ttBaris(p.slug, t.c) }; })
+      .then(function () { if (ruteUlasan === 'ulasan/' + p.slug && lastRoute.indexOf('ulasan/' + p.slug) !== -1) rerenderKeep(); });
+  }
+  // Cuplikan tiap produk untuk tab Penilaian Toko. Produk kembar yang memakai file sama hanya sekali.
+  function ttToko() {
+    var ada = {}, out = [];
+    for (var k = 0; k < 3; k++) Object.keys(TT).forEach(function (s) { var t = TT[s], x = t.c[k]; if (x && bySlug[s] && !ada[t.f + k]) { ada[t.f + k] = 1; out.push(ttBaris(s, [x])[0]); } });
+    return out;
+  }
+  function ttRingkas(p) {
+    var t = TT[p.slug]; if (!t) return '';
+    var n = ttJumlah(t);
+    return '<div class="amr-tt"><div><strong>' + n.toLocaleString('id-ID') + '</strong><small>penilaian<br>pembeli</small></div><ul>' + [5, 4, 3, 2, 1].map(function (b) {
+      var j = t.b[b - 1]; return '<li><span>' + b + ' ★</span><i><b style="width:' + (j / n * 100).toFixed(1) + '%"></b></i><span>' + j.toLocaleString('id-ID') + '</span></li>';
+    }).join('') + '</ul></div>';
+  }
   function productReviews(p) {
-    var list = reviews.filter(function (rv) { return rv.product === p.slug; }).sort(function (a, b) { return (b.tgl || '').localeCompare(a.tgl || ''); });
-    if (!list.length && !p.rating) return '';
-    var avg = p.rating || list.reduce(function (a, rv) { return a + rv.rating; }, 0) / list.length;
-    var withPhoto = list.filter(function (rv) { return rv.photos.length; }), f = reviewState.filter;
-    var shown = f === 'foto' ? withPhoto : list, limit = reviewState.more ? shown.length : 3;
-    return '<div class="amr-grup" id="rgt-reviews"><div class="amr-nilai-kepala"><strong>' + avg.toFixed(1) + '</strong><span class="rgt-star">★</span><h2>Penilaian Produk</h2></div>' +
-      (p.asal ? '<p class="amr-asal">Rating dan jumlah terjual dari toko Amura di ' + esc(p.asal) + '.</p>' : '') +
-      (withPhoto.length ? '<div class="amr-saring"><button type="button" data-review-filter="all" aria-pressed="' + (f === 'all') + '">Semua (' + list.length + ')</button><button type="button" data-review-filter="foto" aria-pressed="' + (f === 'foto') + '">Dengan Foto (' + withPhoto.length + ')</button></div>' : '') +
-      (list.length ? '<ul class="rgt-review-list">' + shown.slice(0, limit).map(reviewItem).join('') + '</ul>' : '<p class="amr-asal">Belum ada ulasan tertulis di sini.</p>') +
-      (shown.length > limit ? '<button type="button" class="amr-semua" data-review-more>Lihat semua ulasan (' + shown.length + ')</button>' : '') + '</div>';
+    var tt = TT[p.slug], asli = ulasanProduk(p), lain = ulasanLain(p), info = (D.ulasan_info || {})[p.slug] || {};
+    var list = asli.slice(0, 2).concat(tt ? ttBaris(p.slug, tt.c).slice(0, asli.length ? 1 : 2) : []), total = asli.length + (tt ? tt.n : 0);
+    if (!list.length && !p.rating && !tt && !lain.length) return '';
+    var avg = p.rating || (tt ? ttRata(tt) : asli.length ? asli.reduce(function (a, rv) { return a + rv.rating; }, 0) / asli.length : 0);
+    var url = '#/ulasan/' + encodeURIComponent(p.slug);
+    var foto = []; asli.forEach(function (rv) { rv.photos.forEach(function (ph, j) { foto.push([reviews.indexOf(rv) + ':' + j, ph]); }); });
+    var out = '<div class="amr-grup" id="rgt-reviews">' +
+      (avg ? '<a class="amr-nilai-kepala" href="' + url + '"><strong>' + avg.toFixed(1) + '</strong><span class="rgt-star">★</span><h2>Penilaian Produk' + (info.jumlah ? ' <small>(' + esc(info.jumlah) + ')</small>' : '') + '</h2>' + I.chev + '</a>' : '') +
+      '';
+    if ((info.rangkum || []).length || foto.length) {
+      out += '<div class="amr-rangkum"><b>' + ((info.rangkum || []).length ? 'Rangkuman Penilaian' : 'Foto Pembeli') + '</b>' +
+        ((info.rangkum || []).length ? '<ul>' + info.rangkum.map(function (x) { return '<li><b>' + esc(x[0]) + ':</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '') +
+        (foto.length ? '<div>' + foto.slice(0, 3).map(function (f, k) { return k === 2 && foto.length > 3 ? '<a href="' + url + '" aria-label="Lihat semua foto ulasan"><img src="' + esc(f[1]) + '" alt="" loading="lazy"><i>+' + (foto.length - 3) + '</i></a>' : '<button type="button" data-lightbox="' + f[0] + '" aria-label="Lihat foto ulasan"><img src="' + esc(f[1]) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';
+    }
+    if (list.length) {
+      out += '<ul class="rgt-review-list">' + list.map(function (rv) { return reviewItem(rv); }).join('') + '</ul><a class="amr-semua" href="' + url + '">Lihat semua ulasan (' + total.toLocaleString('id-ID') + ') ' + I.chev + '</a>';
+    } else {
+      out += '<p class="amr-asal">Belum ada ulasan tertulis untuk produk ini.</p>';
+      if (lain.length) out += '<h3 class="amr-ul-j">Penilaian produk lain di toko ini</h3><ul class="rgt-review-list">' + lain.slice(0, 3).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="' + url + '/toko">Lihat semua ulasan toko (' + reviews.length + ') ' + I.chev + '</a>';
+    }
+    return out + '</div>';
+  }
+
+  /* ---------- halaman Penilaian & Ulasan ---------- */
+  function viewUlasan(p, toko) {
+    var st = reviewState, isi = ttIsi[p.slug], tt = !toko && TT[p.slug], semua = toko ? urutUlasan(reviews).concat(ttToko()) : ulasanProduk(p).concat(isi ? isi.l : tt ? ttBaris(p.slug, tt.c) : []), url = '#/ulasan/' + encodeURIComponent(p.slug);
+    var berfoto = semua.filter(function (rv) { return rv.photos.length; });
+    var vs = semua.map(function (rv) { return rv.variant; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    var l = semua.filter(function (rv) { return (!st.foto || rv.photos.length) && (!st.bintang || rv.rating === +st.bintang) && (!st.variasi || rv.variant === st.variasi); });
+    var muat = tt && isi && isi.muat, hitung = function (n) { return muat ? '…' : n.toLocaleString('id-ID'); }, sisa = l.length - (st.n || TT_PER);
+    var price = unitPrice(p, murah(p)), soldOut = p.stock === 0 || !(price > 0);
+    return '<div class="amr-ulasan"><div class="rgt-page-head"><button type="button" class="rgt-icon-btn" data-back aria-label="Kembali">' + I.back + '</button><b>Penilaian &amp; Ulasan</b>' +
+      '<a class="rgt-cart-btn" href="#/keranjang" aria-label="Keranjang">' + I.cart + '<span class="rgt-cart-count"></span></a></div>' +
+      '<nav class="amr-ul-tab"><a href="' + url + '"' + (toko ? '' : ' class="on" aria-current="page"') + '>Penilaian Produk</a><a href="' + url + '/toko"' + (toko ? ' class="on" aria-current="page"' : '') + '>Penilaian Toko</a></nav>' + (toko ? '' : ttRingkas(p)) +
+      '<div class="amr-ul-s"><button type="button" data-ulfoto="" aria-pressed="' + !st.foto + '">Semua<small>(' + (muat ? (semua.length - isi.l.length + tt.n).toLocaleString('id-ID') : hitung(semua.length)) + ')</small></button><button type="button" data-ulfoto="1" aria-pressed="' + !!st.foto + '">Dgn Foto<small>(' + berfoto.length + ')</small></button>' +
+      '<label>Bintang ★<select data-ulpilih="bintang"><option value="">Semua</option>' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(st.bintang) === String(n) ? ' selected' : '') + '>' + n + ' (' + hitung(semua.filter(function (rv) { return rv.rating === n; }).length) + ')</option>'; }).join('') + '</select></label>' +
+      (vs.length ? '<label>Variasi<select data-ulpilih="variasi"><option value="">Semua</option>' + vs.map(function (v) { return '<option' + (st.variasi === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
+      (l.length ? '<ul class="rgt-review-list">' + l.slice(0, st.n || TT_PER).map(function (rv) { return reviewItem(rv, toko); }).join('') + '</ul>' + (muat ? '<p class="amr-ul-ket">Memuat ulasan lainnya…</p>' : sisa > 0 ? '<button type="button" class="amr-ul-lagi" data-ullagi>Tampilkan ulasan lainnya (' + sisa.toLocaleString('id-ID') + ')</button>' : '') + (isi && isi.gagal && !toko ? '<p class="amr-ul-ket">Sebagian ulasan gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>' : '') : '<div class="amr-ul-k"><p>' + (semua.length ? 'Tidak ada ulasan dengan saringan ini.' : 'Belum ada ulasan tertulis untuk produk ini.') + '</p>' + (semua.length || toko ? '' : '<a class="rgt-btn" href="' + url + '/toko">Lihat ulasan toko</a>') + '</div>') +
+      (semua.length ? '<p class="amr-ul-ket">Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
+      '<div class="rgt-spacer"></div><div class="rgt-buybar"><button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cart + '<span>Keranjang</span></button>' +
+      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'Stok Habis' : 'Beli Sekarang<b>' + rp(price) + '</b>') + '</button></div></div>';
   }
 
   function reviewStrip() {
@@ -1647,8 +1740,14 @@
     activeCat = p0 === 'kategori' ? r.parts[1] || '' : '';
 
     if (p0 === 'p' && bySlug[r.parts[1]]) {
-      if (!detailState.slug || detailState.slug !== r.parts[1]) { detailState = { slug: r.parts[1], variant: bySlug[r.parts[1]] ? murah(bySlug[r.parts[1]]) : 0, qty: 1 }; reviewState = { filter: 'all', more: false }; }
+      if (!detailState.slug || detailState.slug !== r.parts[1]) { detailState = { slug: r.parts[1], variant: bySlug[r.parts[1]] ? murah(bySlug[r.parts[1]]) : 0, qty: 1 };  }
       html = viewDetail(bySlug[r.parts[1]]);
+      isStore = false;
+    } else if (p0 === 'ulasan' && bySlug[r.parts[1]]) {
+      if (detailState.slug !== r.parts[1]) detailState = { slug: r.parts[1], variant: murah(bySlug[r.parts[1]]), qty: 1 };
+      if (ruteUlasan !== rute) { ruteUlasan = rute; reviewState = {}; }
+      if (r.parts[2] !== 'toko') ttMuat(bySlug[r.parts[1]]);
+      html = viewUlasan(bySlug[r.parts[1]], r.parts[2] === 'toko');
       isStore = false;
     } else if (p0 === 'rutinitas' && routineBySlug[r.parts[1]]) {
       html = viewRoutine(routineBySlug[r.parts[1]]);
@@ -1833,7 +1932,7 @@
       e.preventDefault();
       var atRoot = (location.hash || '#/').replace(/^#\/?/, '') === '';
       if (atRoot) window.location.href = D.beranda || '/';
-      else if (navCount > 0) history.back();
+      else if (navCount > 0 || (history.state && history.state.amr === 'produk')) history.back();
       else location.hash = '#/';
       return;
     }
@@ -1932,8 +2031,8 @@
     if (t.hasAttribute('data-geser')) { var gs = t.parentNode.querySelector('.rgt-hscroll'); gs.scrollBy({ left: gs.scrollLeft + gs.clientWidth >= gs.scrollWidth - 4 ? -gs.scrollWidth : gs.clientWidth * .8, behavior: 'smooth' }); return; }
     if (t.hasAttribute('data-desk')) { detailState.buka = !detailState.buka; rerenderKeep(); return; }
     if (t.hasAttribute('data-bagi')) { var lk = location.href; if (navigator.share) navigator.share({ url: lk }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lk).then(function () { toast('Link produk disalin'); }, function () { toast('Link belum bisa disalin'); }); return; }
-    if (t.hasAttribute('data-review-filter')) { reviewState = { filter: t.getAttribute('data-review-filter'), more: false }; rerenderKeep(); return; }
-    if (t.hasAttribute('data-review-more')) { reviewState.more = true; rerenderKeep(); return; }
+    if (t.hasAttribute('data-ullagi')) { reviewState.n = (reviewState.n || TT_PER) + TT_PER; rerenderKeep(); return; }
+    if (t.hasAttribute('data-ulfoto')) { reviewState.n = 0; reviewState.foto = t.getAttribute('data-ulfoto'); rerenderKeep(); return; }
     if (t.hasAttribute('data-quiz-opt')) {
       var qq = QUIZ[quiz.i], val = t.getAttribute('data-quiz-opt');
       if (qq.multi) {
@@ -1964,6 +2063,8 @@
   });
 
   app.addEventListener('change', function (e) {
+    var up = e.target.closest('[data-ulpilih]');
+    if (up) { reviewState.n = 0; reviewState[up.getAttribute('data-ulpilih')] = up.value; rerenderKeep(); return; }
     var t = e.target;
     if (t.hasAttribute('data-toggle')) {
       var l = cartLines()[+t.getAttribute('data-toggle')];
@@ -2030,6 +2131,20 @@
     if (!isi) return;
     history.replaceState(null, '', location.pathname + (location.hash || '#/produk'));
     tambahDariCheckout(isi);
+  })();
+
+  // Pengunjung yang masuk langsung dari link produk: halaman toko ditaruh sekali di belakangnya,
+  // jadi Kembali pertama ke toko dan Kembali kedua keluar. Bisa dimatikan di Pengaturan toko.
+  // Berlaku untuk semua asal pengunjung atas permintaan pemilik. Catatan: Google punya aturan soal ini (back button hijacking).
+  (function () {
+    var r = parseRoute(), dari = '';
+    try { dari = document.referrer ? new URL(document.referrer).host : ''; } catch (e) {}
+    if (!D.kembali_toko || r.parts[0] !== 'p' || !bySlug[r.parts[1]]) return;
+    if (history.state && history.state.amr) return; // muat ulang, atau kembali dari checkout
+    if (dari === location.host) return;
+    var alamat = location.pathname + location.search, produk = location.hash;
+    history.replaceState({ amr: 'toko' }, '', alamat + '#/');
+    history.pushState({ amr: 'produk' }, '', alamat + produk);
   })();
 
   render();

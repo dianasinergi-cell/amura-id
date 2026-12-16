@@ -38,6 +38,7 @@ class RGT_Front {
         $s = RGT_Settings::all();
         $stats = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $s['store_stats']))));
         return array(
+            'kembali_toko' => $s['kembali_toko'] !== 'tidak',
             'store' => array(
                 'name'      => $s['store_name'],
                 'logo'      => $s['store_logo'],
@@ -52,7 +53,8 @@ class RGT_Front {
                 'chat_url'  => $s['chat_url'],
                 'live_url'  => '',
                 // Cuplikan kecil tanpa suara untuk jendela melayang, hanya untuk video bawaan.
-                'live_klip' => $s['live_video'] === '/assets/banner/live-amura.mp4' ? '/assets/banner/live-klip.mp4' : '',
+                'live_klip' => $s['live_video'] === '/assets/banner/live-1212.mp4' ? '/assets/banner/live-1212-klip.mp4' : '',
+                'live_judul'=> $s['live_judul'],
                 'live_video'=> $s['live_offline'] === 'video' ? $s['live_video'] : '',
             ),
             'live'         => array(
@@ -81,6 +83,8 @@ class RGT_Front {
             'trust'        => self::trust($s['trust_badges']),
             'routines'     => RGT_Content::routines(),
             'reviews'      => RGT_Content::reviews(),
+            'ulasan_info'  => RGT_Content::ulasan_info(),
+            'ulasan_tt'    => RGT_Content::ulasan_tiktok(),
             'concerns'     => RGT_Content::concerns(),
             'skin_types'   => RGT_Content::skin_types(),
             'categories'   => RGT_Products::categories(),

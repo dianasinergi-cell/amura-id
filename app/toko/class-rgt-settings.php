@@ -23,10 +23,12 @@ class RGT_Settings {
             'chat_url'        => '',
             'social_links'    => '',
             'live_url'        => '',
-            'live_video'      => '/assets/banner/live-amura.mp4',
+            'live_video'      => '/assets/banner/live-1212.mp4',
             'checkout_url'    => '',
             'live_source'     => 'youtube',
+            'live_judul'      => '12.12 END YEAR SALE',
             'live_offline'    => 'video',
+            'kembali_toko'    => 'ya',
             'live_chat'       => 'web',
             'chat_badwords'   => '',
             'yt_channel'      => '',
@@ -50,6 +52,10 @@ class RGT_Settings {
         $saved = get_option(self::OPTION, array());
         if (!is_array($saved)) {
             $saved = array();
+        }
+        // Video bawaan versi lama sudah diganti; alamat lamanya diarahkan ke yang baru.
+        if (isset($saved['live_video']) && in_array($saved['live_video'], array('/assets/banner/promo.mp4', '/assets/banner/live-amura.mp4'), true)) {
+            unset($saved['live_video']);
         }
         return array_merge(self::defaults(), $saved);
     }
@@ -107,7 +113,7 @@ class RGT_Settings {
         if (!is_array($in)) {
             return $out;
         }
-        $text = array('video_text', 'store_name', 'store_rating', 'store_followers', 'store_videos', 'membership_title', 'badge_all', 'yt_channel', 'yt_api_key');
+        $text = array('live_judul', 'video_text', 'store_name', 'store_rating', 'store_followers', 'store_videos', 'membership_title', 'badge_all', 'yt_channel', 'yt_api_key');
         foreach ($text as $k) {
             if (isset($in[$k])) {
                 $out[$k] = sanitize_text_field(wp_unslash($in[$k]));
@@ -126,6 +132,7 @@ class RGT_Settings {
             }
         }
         $out['live_source'] = isset($in['live_source']) && $in['live_source'] === 'youtube' ? 'youtube' : 'video';
+        $out['kembali_toko'] = isset($in['kembali_toko']) && $in['kembali_toko'] === 'tidak' ? 'tidak' : 'ya';
         $out['live_offline'] = isset($in['live_offline']) && $in['live_offline'] === 'video' ? 'video' : 'hide';
         $out['live_chat'] = isset($in['live_chat']) && in_array($in['live_chat'], array('web', 'youtube', 'no'), true) ? $in['live_chat'] : 'web';
         if (isset($in['chat_badwords'])) {
@@ -265,6 +272,7 @@ class RGT_Settings {
                     self::field('store_videos', 'Jumlah video');
                     self::field('video_url', 'Link Video Produk', 'url', 'Baris "Video Produk" di kepala toko, mis. link TikTok, Instagram, atau YouTube. Kosongkan untuk menyembunyikan.');
                     self::field('video_text', 'Keterangan video', 'text', 'Teks kecil di sebelah kanan, mis. <code>Tonton di TikTok</code>.');
+                    self::select('kembali_toko', 'Tombol Kembali dari link produk', array('ya' => 'Ke toko dulu, baru keluar', 'tidak' => 'Langsung keluar'));
                     self::field('store_stats', 'Statistik toko', 'textarea', 'Satu baris satu statistik.');
                     self::field('store_info', 'Info toko', 'textarea', 'Panel di bawah kepala toko. Satu per baris: <code>Label|nilai</code>. Baris <code>*|teks</code> tampil sebagai keterangan kecil (sumber data). <code>{produk}</code> diganti otomatis dengan jumlah produk di website. Angka dari Shopee tidak ikut berubah sendiri, jadi perbarui sesekali dan tetap tulis "di Shopee" supaya pembeli tahu asalnya.');
                     self::field('accent', 'Warna utama', 'text', 'Kode hex. Bawaan #c2570c (oranye Amura).');
@@ -276,7 +284,8 @@ class RGT_Settings {
                 <table class="form-table" role="presentation">
                     <?php
                     self::select('live_offline', 'Saat tidak siaran', array('video' => 'Putar siaran ulang', 'hide' => 'Sembunyikan'));
-                    self::field('live_video', 'Video siaran ulang', 'text', 'Alamat file MP4 tegak (9:16). Bawaan: <code>/assets/banner/live-amura.mp4</code>.');
+                    self::field('live_judul', 'Judul tayangan', 'text', 'Tampil di kiri atas layar tayangan. Saat siaran YouTube, judulnya mengikuti judul siaran.');
+                    self::field('live_video', 'Video siaran ulang', 'text', 'Alamat file MP4 tegak (9:16). Bawaan: <code>/assets/banner/live-1212.mp4</code>.');
                     self::select('live_chat', 'Komentar di layar live', array('web' => 'Komentar website', 'youtube' => 'Chat YouTube', 'no' => 'Tidak ada'));
                     self::field('chat_badwords', 'Kata yang dilarang di komentar', 'textarea', 'Satu kata per baris. Kata kasar umum, link, dan nomor HP sudah otomatis ditolak.');
                     self::field('yt_channel', 'Channel YouTube', 'text', 'Link channel atau @handle, mis. <code>https://www.youtube.com/@amuraofficial</code>.');
