@@ -3,7 +3,7 @@
  * Salin file ini menjadi konfigurasi.lokal.php di server, lalu sesuaikan. Jangan pernah diunggah ke GitHub.
  * Kunci di sini mengalahkan isian di halaman admin. Hapus tanda // di depan baris untuk memakainya.
  */
-define('AMURA_URL', 'https://toko.amura.id');
+define('AMURA_URL', 'https://amura.id');
 
 // Isi true hanya bila domain memakai proxy Cloudflare (awan oranye).
 // define('AMURA_CLOUDFLARE', true);
