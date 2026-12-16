@@ -279,6 +279,7 @@ class RGC_Rest {
             $items[] = array(
                 'id' => $p['id'], 'name' => $p['name'], 'price' => $p['price'],
                 'qty' => $l['qty'], 'weight' => $p['weight'],
+                'asal' => max((int) $p['price'], (int) ($p['compare_price'] ?? 0)),
             );
             $subtotal += $p['price'] * $l['qty'];
         }
@@ -395,6 +396,7 @@ class RGC_Rest {
                 'name'  => $it['name'],
                 'qty'   => (int) $it['qty'],
                 'price' => (int) $it['price'],
+                'asal'  => max((int) $it['price'], (int) ($it['asal'] ?? 0)),
                 'image' => isset($products[$it['id']]) ? $products[$it['id']]['image'] : '',
             );
         }

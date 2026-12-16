@@ -37,7 +37,7 @@ class RGT_Settings {
             'store_info'      => "Produk|{produk}\nPengikut|92,2RB\nMengikuti|23\nRating|4.9 (166,9RB Penilaian)\nPerforma Chat|100% (Hitungan Jam)\nBergabung|9 Tahun Lalu\nNIB|**********813\n*|Data toko Amura di Shopee",
             'banners'         => '',
             'home_blocks'     => "banner|/assets/banner/kategori.jpg|#/kategori|Belanja per kategori\nbanner|/assets/banner/stay-young.jpg|#/produk|Stay Young Series\nproduk|Rekomendasi untukmu|favorit\nbanner|/assets/banner/atif.jpg|#/produk|ATIF Series\nproduk|Bebas noda hitam|paket-hemat\nproduk|Serum|serum\nproduk|Sunscreen|sunscreen",
-            'vouchers'        => "HEMAT15|nominal|15000|265000|0|Diskon Rp15RB|2026-12-31\nHEMAT10|nominal|10000|200000|0|Diskon Rp10RB|2026-12-31\nHEMAT7|nominal|7000|150000|0|Diskon Rp7RB|2026-12-31\nHEMAT5|nominal|5000|100000|0|Diskon Rp5RB|2026-12-31\nHEMAT3|nominal|3000|50000|0|Diskon Rp3RB|2026-12-31",
+            'vouchers'        => "HEMAT15|nominal|15000|265000|0|Diskon Rp15RB|2026-12-31\nHEMAT10|nominal|10000|200000|0|Diskon Rp10RB|2026-12-31\nHEMAT7|nominal|7000|150000|0|Diskon Rp7RB|2026-12-31\nHEMAT5|nominal|5000|100000|0|Diskon Rp5RB|2026-12-31",
             'trust_badges'    => "100% original|Langsung dari Amura",
             'membership_enabled' => '1',
             'membership_title'=> 'Gabung Brand Membership',

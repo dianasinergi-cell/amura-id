@@ -682,8 +682,24 @@
     updateSummary();
   }
 
+  // Ajakan menambah belanja: voucher berikutnya yang belum tercapai.
+  function renderAjak(P) {
+    var el = $('[data-rgcs-ajak]'), kini = bestTier(P.sub), dapat = kini ? tierAmount(kini, P.sub) : 0;
+    var next = P.sub > 0 ? (V.tiers || []).filter(function (v) { return v.min > P.sub && tierAmount(v, v.min) > dapat; })
+      .sort(function (a, b) { return a.min - b.min; })[0] : null;
+    el.hidden = !next;
+    if (!next) return;
+    var kurang = next.min - P.sub, pot = rbShort(tierAmount(next, next.min));
+    var isi = cartItems().map(function (i) { return i.id + ':' + i.qty; }).join(',');
+    el.innerHTML = '<div class="rgcs-ajak-t"><span class="rgcs-ajak-i">' + ICON_DISC + '</span><p><b>Dapatkan diskon ' + pot + ' untuk pembelian min. ' + rupiah(next.min) + '</b>' +
+      '<small>Tambah ' + rupiah(kurang) + ' lagi' + (dapat ? ', diskonmu naik dari ' + rbShort(dapat) : '') + '.</small></p></div>' +
+      '<div class="rgcs-ajak-b"><i style="width:' + Math.max(6, Math.round(P.sub / next.min * 100)) + '%"></i></div>' +
+      '<a href="' + esc((CFG.shopUrl || '/') + '?rg_tambah=' + encodeURIComponent(isi) + '#/produk') + '" data-tambah="' + esc(isi) + '">Tambah produk ›</a>';
+  }
+
   function updateSummary() {
     var P = pricing();
+    renderAjak(P);
     var sub = P.sub, ship = P.ship, fee = P.fee;
     var save = savings();
     renderVouchers(P);

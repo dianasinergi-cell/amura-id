@@ -66,6 +66,13 @@
         '<div class="rgcs-pbottom"><span class="rgcs-price">' + rupiah(it.price) + '</span><span class="rgct-qty">x' + it.qty + '</span></div></div></div>';
     }).join('');
 
+    // Selisih harga normal dan harga promo.
+    var hemat = o.items.reduce(function (n, i) { return n + Math.max(0, (i.asal || i.price) - i.price) * i.qty; }, 0);
+    // Setelah berhasil dibayar (atau COD): tawarkan voucher untuk belanja berikutnya.
+    var lagi = o.payment_status === 'paid' || o.payment_status === 'cod' ? (CFG.vouchers || []).slice().sort(function (a, b) { return a.min - b.min; })[0] : null;
+    var ajak = lagi ? '<div class="rgcs-card rgcs-ajak"><div class="rgcs-ajak-t"><p><b>Dapatkan ' + esc(lagi.label) + ' untuk pembelian berikutnya</b><small>' +
+      (lagi.min ? 'Min. belanja ' + rupiah(lagi.min) + '. ' : '') + 'Terpasang otomatis di checkout.</small></p></div><a href="' + esc(CFG.shopUrl || '/') + '">Belanja lagi ›</a></div>' : '';
+
     var actions = '';
     if (o.payment_status === 'pending' && o.snap_token && CFG.clientKey) {
       actions += '<button type="button" class="rgcs-submit rgcs-block" data-rgct-pay>Lanjutkan Pembayaran</button>';
@@ -95,15 +102,16 @@
 
       '<div class="rgcs-card rgcs-detail">' +
         '<div class="rgcs-detail-title">Rincian Pembayaran</div>' +
-        row('Subtotal Pesanan', rupiah(o.subtotal)) +
+        row('Subtotal Pesanan', rupiah(o.subtotal + hemat)) +
         row('Subtotal Pengiriman', rupiah(o.shipping_cost)) +
-        (o.voucher_product ? row('Voucher Diskon', '-' + rupiah(o.voucher_product), 'rgct-minus') : '') +
-        (o.voucher_shipping ? row('Voucher Ongkir', '-' + rupiah(o.voucher_shipping), 'rgct-minus') : '') +
         (o.service_fee ? row('Biaya Layanan', rupiah(o.service_fee)) : '') +
+        (hemat ? row('Diskon Produk', '-' + rupiah(hemat), 'rgct-minus') : '') +
+        (o.voucher_shipping ? row('Total Diskon Pengiriman', '-' + rupiah(o.voucher_shipping), 'rgct-minus') : '') +
+        (o.voucher_product ? row('Voucher Diskon', '-' + rupiah(o.voucher_product), 'rgct-minus') : '') +
         row('Total Pembayaran', rupiah(o.total), 'rgcs-row-total') +
       '</div>' +
 
-      '<div class="rgct-actions">' + actions + '</div>' +
+      ajak + '<div class="rgct-actions">' + actions + '</div>' +
       '<div class="rgcs-message" data-rgct-msg role="alert" hidden></div>';
 
     firePurchase(o);

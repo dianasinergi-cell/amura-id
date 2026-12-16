@@ -86,6 +86,7 @@ class RGC_Page {
             }, $products)),
             'limited'     => $atts['products'] !== '',
             'cartKey'     => 'rgt_cart',
+            'shopUrl'     => esc_url_raw(home_url('/')),
             'preselect'   => array_values(array_filter(array_map('sanitize_key', array_map('trim', explode(',', $atts['preselect']))))),
             'payMethods'  => $methods,
             'pixels'      => array_values(array_map(function ($p) {
@@ -151,6 +152,8 @@ class RGC_Page {
                     <span class="rgcs-chev-s" aria-hidden="true">›</span>
                 </button>
 
+                <div class="rgcs-card rgcs-ajak" data-rgcs-ajak hidden></div>
+
                 <div class="rgcs-card rgcs-paycard">
                     <button type="button" class="rgcs-sec-head" data-rgcs-open="pay">
                         <span>Metode Pembayaran</span><span class="rgcs-link">Lihat Semua ›</span>
@@ -162,10 +165,10 @@ class RGC_Page {
                     <div class="rgcs-detail-title">Rincian Pembayaran</div>
                     <div class="rgcs-row"><span>Subtotal Pesanan</span><span data-rgcs-subtotal>Rp0</span></div>
                     <div class="rgcs-row"><span>Subtotal Pengiriman</span><span data-rgcs-shipping>-</span></div>
-                    <div class="rgcs-row" data-rgcs-vprodrow hidden><span>Voucher Diskon</span><span class="rgcs-accent" data-rgcs-vprod>-Rp0</span></div>
-                    <div class="rgcs-row" data-rgcs-vshiprow hidden><span>Voucher Ongkir</span><span class="rgcs-accent" data-rgcs-vship>-Rp0</span></div>
                     <div class="rgcs-row" data-rgcs-feerow hidden><span>Biaya Layanan</span><span data-rgcs-fee>Rp0</span></div>
-                    <div class="rgcs-row" data-rgcs-saverow hidden><span>Total Diskon Produk</span><span class="rgcs-accent" data-rgcs-save>-Rp0</span></div>
+                    <div class="rgcs-row" data-rgcs-saverow hidden><span>Diskon Produk</span><span class="rgcs-accent" data-rgcs-save>-Rp0</span></div>
+                    <div class="rgcs-row" data-rgcs-vshiprow hidden><span>Total Diskon Pengiriman</span><span class="rgcs-accent" data-rgcs-vship>-Rp0</span></div>
+                    <div class="rgcs-row" data-rgcs-vprodrow hidden><span>Voucher Diskon</span><span class="rgcs-accent" data-rgcs-vprod>-Rp0</span></div>
                     <div class="rgcs-row rgcs-row-total"><span>Total Pembayaran</span><span data-rgcs-grand>Rp0</span></div>
                 </div>
 

@@ -47,6 +47,7 @@ class RGC_Thankyou {
             'snapJs'    => RGC_Midtrans::snap_js(),
             'clientKey' => (string) RGC_Settings::get('midtrans_client_key'),
             'adminWa'   => preg_replace('/\D+/', '', (string) RGC_Settings::get('admin_whatsapp')),
+            'vouchers'  => RGC_Settings::product_vouchers(),
             'waText'    => (string) $atts['wa_text'],
             'shopUrl'   => esc_url_raw($atts['shop_url']),
         ));

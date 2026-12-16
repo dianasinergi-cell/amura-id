@@ -1968,6 +1968,35 @@
     if (expired) render();
   }, 1000);
 
+  // Kembali dari checkout untuk menambah produk: barang yang tadi dibeli dimasukkan ke keranjang dulu.
+  function tambahDariCheckout(isi) {
+    var n = 0;
+    String(isi || '').split(',').slice(0, 50).forEach(function (x) {
+      var a = x.split(':'), id = a[0], q = Math.min(50, Math.max(1, parseInt(a[1], 10) || 1));
+      if (!id) return;
+      products.some(function (p) {
+        var v = -1;
+        (p.variants || []).some(function (y, i) { if (y.rgc_id === id) { v = i; return true; } return false; });
+        if (v < 0 && p.rgc_id === id) v = 0;
+        if (v < 0) return false;
+        if (p.stock != null) q = Math.min(q, p.stock);
+        if (q < 1) return true;
+        var line = cart.filter(function (c) { return c.slug === p.slug && c.variant === v; })[0];
+        if (line) { line.qty = Math.max(line.qty, q); line.on = true; }
+        else cart.push({ slug: p.slug, variant: v, vname: p.variants && p.variants[v] ? p.variants[v].name : '', qty: q, on: true });
+        n++;
+        return true;
+      });
+    });
+    if (n) { saveCart(); toast('Barangmu sudah di keranjang. Silakan tambah produk lain.'); }
+  }
+  (function () {
+    var isi = new URLSearchParams(location.search).get('rg_tambah');
+    if (!isi) return;
+    history.replaceState(null, '', location.pathname + (location.hash || '#/produk'));
+    tambahDariCheckout(isi);
+  })();
+
   render();
   liveShown = true;
   startLive();

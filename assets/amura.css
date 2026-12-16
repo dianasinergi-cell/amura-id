@@ -383,3 +383,11 @@ body{overflow-x:clip}.rgt-tabs a span{font-weight:400!important}.rgt-tabs a.on s
 .amr-vpita>span:first-child{white-space:nowrap}
 @media(max-width:899px){body:has(.amr-detail) .rgt-livepop:not([style*="left"]){top:78px!important;bottom:auto!important}.amr-vpita{font-size:14px;padding:10px 12px}.amr-vpita .rgt-digits i{font-size:12px;line-height:19px;padding:0 3px}.amr-vpita .rgt-digits b{padding:0 1px}}
 @media(max-width:370px){.amr-vpita{font-size:12.5px}}
+
+/* ===== 2.15: ajakan voucher di checkout dan rincian pembayaran ===== */
+.rgcs-ajak{background:#fff6ef!important;border:1px solid #f3d3bb!important}.rgcs-ajak[hidden]{display:none}.rgcs-ajak-t{display:flex;align-items:center;gap:11px}.rgcs-ajak-i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--hrg)}.rgcs-ajak-i svg{width:21px;height:21px}
+.rgcs-ajak p{margin:0;min-width:0}.rgcs-ajak b{display:block;font-weight:500;font-size:15px;line-height:1.35;color:#222}.rgcs-ajak small{display:block;font-size:13px;color:#555;margin-top:3px}
+.rgcs-ajak-b{height:6px;border-radius:6px;background:#f3dccb;margin:11px 0 0;overflow:hidden}.rgcs-ajak-b i{display:block;height:100%;border-radius:6px;background:var(--m)}
+.rgcs-ajak a{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:11px;border:1px solid var(--m);border-radius:3px;background:#fff;color:var(--m);font-size:15px;text-decoration:none}
+.rgcs-detail{gap:11px}.rgcs-detail .rgcs-detail-title{font:500 16px/1.4 var(--sans);margin-bottom:3px}.rgcs-detail .rgcs-row{font-size:14.5px;color:#555}.rgcs-detail .rgcs-row>span:last-child{color:#444}.rgcs-detail .rgcs-row>.rgcs-accent,.rgcs-detail .rgct-minus>span:last-child{color:var(--hrg)!important}
+.rgcs-detail .rgcs-row-total{font-size:15px;font-weight:500;color:#222;border-top:1px solid #e8e8e8;padding-top:13px;margin-top:2px}.rgcs-detail .rgcs-row-total>span:last-child{color:#222!important}
