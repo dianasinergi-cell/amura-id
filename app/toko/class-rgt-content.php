@@ -242,6 +242,24 @@ class RGT_Content {
         }
     }
 
+    /** Penilaian dari TikTok Shop per slug produk. Isi lengkapnya dimuat dari assets saat halaman ulasan dibuka. */
+    public static function ulasan_tiktok() {
+        $d = json_decode((string) @file_get_contents(AMURA_DIR . '/app/ulasan-tiktok.json'), true);
+        $out = array();
+        if (empty($d['produk'])) { return (object) $out; }
+        foreach (get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'publish', 'numberposts' => -1)) as $p) {
+            $i = $d['produk'][(string) get_post_meta($p->ID, '_rgt_shopee_id', true)] ?? null;
+            if (!$i) { continue; }
+            $out[$p->post_name] = array(
+                'b' => $i['bintang'],
+                'n' => (int) $i['teks'],
+                'c' => $i['contoh'],
+                'f' => $i['teks'] ? '/assets/ulasan-tiktok/' . $i['file'] . '.json?v=' . $d['versi'] : '',
+            );
+        }
+        return (object) $out;
+    }
+
     /** Jumlah penilaian dan rangkuman dari Shopee, per slug produk. */
     public static function ulasan_info() {
         $d = json_decode((string) @file_get_contents(AMURA_DIR . '/app/ulasan-shopee.json'), true);
