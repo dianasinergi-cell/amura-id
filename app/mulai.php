@@ -32,7 +32,7 @@ function get_option_safe() {
     try { return (string) get_option('amura_db'); } catch (PDOException $e) { return ''; }
 }
 
-define('RGT_VERSION', '2.15.1'); define('RGC_VERSION', '2.15.1');
+define('RGT_VERSION', '2.15.2'); define('RGC_VERSION', '2.15.2');
 define('RGT_DIR', AMURA_DIR . '/app/toko/'); define('RGT_URL', AMURA_URL . '/');
 define('RGC_URL', AMURA_URL . '/');
 

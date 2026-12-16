@@ -43,6 +43,19 @@ class RGC_Page {
         );
     }
 
+    /** Kalimat persetujuan, hanya menyebut halaman info yang sudah terbit. */
+    private static function setuju() {
+        $l = array();
+        foreach (get_posts(array('post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 20)) as $p) {
+            if (in_array($p->post_title, array('Syarat dan Ketentuan', 'Pengembalian Barang', 'Kebijakan Privasi'), true)) {
+                $l[] = '<a href="' . esc_url(get_permalink($p)) . '" target="_blank" rel="noopener">' . esc_html($p->post_title) . '</a>';
+            }
+        }
+        if (!$l) { return ''; }
+        $akhir = array_pop($l);
+        return '<p class="rgcs-setuju">Dengan klik "Buat Pesanan", saya telah membaca dan menyetujui ' . ($l ? implode(', ', $l) . ' dan ' : '') . $akhir . '.</p>';
+    }
+
     public function render($atts) {
         $atts = shortcode_atts(array(
             'products'  => '',
@@ -165,14 +178,16 @@ class RGC_Page {
                     <div class="rgcs-detail-title">Rincian Pembayaran</div>
                     <div class="rgcs-row"><span>Subtotal Pesanan</span><span data-rgcs-subtotal>Rp0</span></div>
                     <div class="rgcs-row"><span>Subtotal Pengiriman</span><span data-rgcs-shipping>-</span></div>
-                    <div class="rgcs-row" data-rgcs-feerow hidden><span>Biaya Layanan</span><span data-rgcs-fee>Rp0</span></div>
-                    <div class="rgcs-row" data-rgcs-saverow hidden><span>Diskon Produk</span><span class="rgcs-accent" data-rgcs-save>-Rp0</span></div>
-                    <div class="rgcs-row" data-rgcs-vshiprow hidden><span>Total Diskon Pengiriman</span><span class="rgcs-accent" data-rgcs-vship>-Rp0</span></div>
-                    <div class="rgcs-row" data-rgcs-vprodrow hidden><span>Voucher Diskon</span><span class="rgcs-accent" data-rgcs-vprod>-Rp0</span></div>
+                    <div class="rgcs-row"><span>Biaya Layanan <button type="button" class="rgcs-tanya" data-rgcs-tanya aria-expanded="false" aria-label="Tentang biaya layanan">?</button></span><span data-rgcs-fee>Rp0</span></div>
+                    <p class="rgcs-tanya-isi" data-rgcs-tanya-isi hidden></p>
+                    <div class="rgcs-row"><span>Diskon Produk</span><span data-rgcs-save>Rp0</span></div>
+                    <div class="rgcs-row"><span>Total Diskon Pengiriman</span><span data-rgcs-vship>Rp0</span></div>
+                    <div class="rgcs-row"><span>Voucher Diskon</span><span data-rgcs-vprod>Rp0</span></div>
                     <div class="rgcs-row rgcs-row-total"><span>Total Pembayaran</span><span data-rgcs-grand>Rp0</span></div>
                 </div>
 
                 <div class="rgcs-message" data-rgcs-message role="alert" hidden></div>
+                <?php echo self::setuju(); // phpcs:ignore ?>
                 <p class="rgcs-secure"><?php echo $shield; // phpcs:ignore ?> Pembayaran aman diproses oleh Midtrans</p>
                 <input type="text" class="rgcs-hp" data-rgcs-field="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             </div>

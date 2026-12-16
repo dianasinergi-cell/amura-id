@@ -707,16 +707,14 @@
     $('[data-rgcs-ordertotal]').textContent = rupiah(sub + ship);
     $('[data-rgcs-subtotal]').textContent = rupiah(sub + save);
     $('[data-rgcs-shipping]').textContent = state.rateKey ? rupiah(ship) : '-';
-    $('[data-rgcs-feerow]').hidden = !(isCod() && parseFloat(CFG.feePercent) > 0);
-    $('[data-rgcs-fee]').textContent = state.rateKey ? rupiah(fee) : '-';
-    $('[data-rgcs-vprodrow]').hidden = P.vProd <= 0;
-    $('[data-rgcs-vprod]').textContent = '-' + rupiah(P.vProd);
-    $('[data-rgcs-vshiprow]').hidden = P.vShip <= 0;
-    $('[data-rgcs-vship]').textContent = '-' + rupiah(P.vShip);
+    // Semua baris selalu tampil; yang tidak terpakai bernilai Rp0.
+    var potong = function (sel, n) { var el = $(sel); el.textContent = (n > 0 ? '-' : '') + rupiah(n); el.className = n > 0 ? 'rgcs-accent' : ''; };
+    $('[data-rgcs-fee]').textContent = rupiah(fee);
+    potong('[data-rgcs-vprod]', P.vProd);
+    potong('[data-rgcs-vship]', P.vShip);
     $('[data-rgcs-grand]').textContent = rupiah(P.total);
     $('[data-rgcs-total]').textContent = rupiah(P.total);
-    $('[data-rgcs-saverow]').hidden = save <= 0;
-    $('[data-rgcs-save]').textContent = '-' + rupiah(save);
+    potong('[data-rgcs-save]', save);
     var hemat = save + P.vProd + P.vShip;
     $('[data-rgcs-barsave]').hidden = hemat <= 0;
     $('[data-rgcs-barsaveval]').textContent = rupiah(hemat);
@@ -898,4 +896,10 @@
   $('[data-rgcs-rates]').addEventListener('click', onRateClick);
   $('[data-rgcs-vlist]').addEventListener('click', onVoucherToggle);
   $('[data-rgcs-submit]').addEventListener('click', submit);
+  $('[data-rgcs-tanya]').addEventListener('click', function () {
+    var isi = $('[data-rgcs-tanya-isi]'), pct = parseFloat(CFG.feePercent) || 0;
+    isi.textContent = pct > 0 ? 'Biaya ' + String(pct).replace('.', ',') + '% hanya untuk pesanan COD (bayar di tempat).' : 'Toko ini tidak mengenakan biaya layanan.';
+    isi.hidden = !isi.hidden;
+    this.setAttribute('aria-expanded', String(!isi.hidden));
+  });
 })();

@@ -51,6 +51,7 @@
     return 'https://wa.me/' + CFG.adminWa + '?text=' + encodeURIComponent(text);
   }
 
+  function potong(label, n) { return row(label, (n > 0 ? '-' : '') + rupiah(n), n > 0 ? 'rgct-minus' : ''); }
   function row(label, value, cls) {
     return '<div class="rgcs-row' + (cls ? ' ' + cls : '') + '"><span>' + esc(label) + '</span><span>' + value + '</span></div>';
   }
@@ -104,10 +105,10 @@
         '<div class="rgcs-detail-title">Rincian Pembayaran</div>' +
         row('Subtotal Pesanan', rupiah(o.subtotal + hemat)) +
         row('Subtotal Pengiriman', rupiah(o.shipping_cost)) +
-        (o.service_fee ? row('Biaya Layanan', rupiah(o.service_fee)) : '') +
-        (hemat ? row('Diskon Produk', '-' + rupiah(hemat), 'rgct-minus') : '') +
-        (o.voucher_shipping ? row('Total Diskon Pengiriman', '-' + rupiah(o.voucher_shipping), 'rgct-minus') : '') +
-        (o.voucher_product ? row('Voucher Diskon', '-' + rupiah(o.voucher_product), 'rgct-minus') : '') +
+        row('Biaya Layanan', rupiah(o.service_fee)) +
+        potong('Diskon Produk', hemat) +
+        potong('Total Diskon Pengiriman', o.voucher_shipping) +
+        potong('Voucher Diskon', o.voucher_product) +
         row('Total Pembayaran', rupiah(o.total), 'rgcs-row-total') +
       '</div>' +
 

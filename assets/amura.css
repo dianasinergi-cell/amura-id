@@ -400,3 +400,10 @@ body{overflow-x:clip}.rgt-tabs a span{font-weight:400!important}.rgt-tabs a.on s
 body.amr-gabung .rgt-livepop{display:none!important}body.amr-gabung{padding-bottom:70px}.amr-vsheet.gab{color:#444}
 @media(max-width:899px){body:has(.amr-detail) .amr-gbar{bottom:calc(54px + env(safe-area-inset-bottom));padding-bottom:9px}}
 @media(min-width:900px){.amr-gbar{left:50%;right:auto;bottom:22px;transform:translateX(-50%);width:min(620px,92vw);border:2px solid var(--m);border-radius:6px;padding:10px 14px}}
+
+/* ===== 2.15.2: kartu checkout membulat dan rincian lengkap ===== */
+.rgcs{background:#f4f4f4}.rgcs .rgcs-main{gap:10px;padding:10px 8px}.rgcs .rgcs-card{border-radius:12px!important;padding:16px 14px}
+.rgcs-detail{gap:13px!important;padding:18px 14px!important}.rgcs-detail .rgcs-detail-title{font:500 17px/1.35 var(--sans)!important;color:#222;margin-bottom:4px}.rgcs-detail .rgcs-row{font-size:15px!important;line-height:1.35;gap:12px}.rgcs-detail .rgcs-row-total{font-size:15.5px!important;padding-top:14px}
+.rgcs-tanya{display:inline-grid;place-items:center;position:relative;width:17px;height:17px;margin-left:3px;border:1px solid #8a8a8a;border-radius:50%;background:none;color:#777;font:500 11px/1 var(--sans);padding:0;cursor:pointer;vertical-align:1px}.rgcs-tanya::after{content:"";position:absolute;inset:-13px}.rgcs-tanya-isi{margin:-5px 0 0;font-size:13px;color:#777}.rgcs-tanya-isi[hidden]{display:none}
+.rgcs-setuju{margin:2px 8px 0;font-size:13.5px;line-height:1.45;color:#666}.rgcs-setuju a{color:#0a66c2;text-decoration:none}
+@media(max-width:899px){.rgcs-head{position:relative;justify-content:center!important}.rgcs-head .rgcs-back{position:absolute;left:12px;top:50%;transform:translateY(-50%)}}
