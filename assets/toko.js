@@ -1149,8 +1149,15 @@
       }).join('') + '</div></div>';
     }
     if (flashActive(p)) out += '<div class="rgt-flashbar"><span>' + I.bolt + 'FLASH SALE</span><span>Berakhir dalam ' + timerHtml(p.flash_end) + '</span></div>';
-    out += '<div class="amr-utama"><div class="amr-harga"><strong>' + (price > 0 ? '<small>Rp</small>' + Math.round(price).toLocaleString('id-ID') : 'Harga segera tersedia') + '</strong>' +
-      (orig > price ? '<s>' + rp(orig) + '</s>' : '') + (pct ? '<em>-' + pct + '%</em>' : '') + (p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + '</div>' +
+    // Harga setelah voucher untuk satu barang; hitungannya sama dengan yang dipakai saat checkout.
+    var vc = price > 0 ? activeVoucher(price) : null, pot = voucherDiscount(vc, price), nv = price > 0 && !pot ? nextVoucher(price, null) : null;
+    var vEnd = vc && vc.until ? Date.parse(vc.until + 'T23:59:59+07:00') : 0;
+    out += '<div class="amr-utama">' + (pot ? '<div class="amr-vpita"><span>' + I.ticket + 'Diskon ' + Math.max(1, Math.round(pot / price * 100)) + '%, Hemat ' + esc(rbShort(pot)) + '</span>' + (vEnd ? timerHtml(vEnd) : '') + '</div>' : '') +
+      '<div class="amr-harga"><strong>' + (price > 0 ? '<small>Rp</small>' + Math.round(price - pot).toLocaleString('id-ID') : 'Harga segera tersedia') + '</strong>' +
+      (pot ? '<i class="amr-dgn">' + I.ticket + 'Dengan Voucher</i>' : '') +
+      (pot && p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + (pot ? '<u></u><small class="amr-sblm">' + (orig > price ? 'Harga promo ' : 'Sebelum voucher ') + rp(price) + '</small>' : '') +
+      (orig > price ? '<s>' + rp(orig) + '</s>' : '') + (pct ? '<em>-' + pct + '%</em>' : '') + (!pot && p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + '</div>' +
+      (pot ? '<p class="amr-vket"><b>Hemat ' + rp(pot) + '</b>Min. belanja ' + rp(vc.min) + (vc.until ? ', s.d. ' + vc.until.split('-').reverse().join('.') : '') + '</p>' : nv ? '<p class="amr-vket ajak">' + I.ticket + 'Tambah belanja ' + rp(nv.min - price) + ' lagi untuk dapat ' + esc(nv.label) + '</p>' : '') +
       '<h1 class="rgt-dname"><i class="amr-resmi">Official</i>' + esc(p.name) + '</h1>' +
       (vs[vi] ? '<p class="amr-pilihan">Variasi: <b>' + esc(vs[vi].name) + '</b></p>' : '') + '</div>';
     var ong = shipVouchers()[0], tr = (D.trust || []).map(function (x) { return esc(x.title); });
@@ -1172,7 +1179,7 @@
     out += '<div class="rgt-spacer"></div><div class="rgt-buybar">' +
       (s.chat_url ? '<a class="rgt-buy-chat" href="' + esc(s.chat_url) + '" target="_blank" rel="noopener" aria-label="Chat penjual">' + I.chat + '<span>Chat</span></a>' : '') +
       '<button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cart + '<span>Keranjang</span></button>' +
-      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (p.stock === 0 ? 'Stok Habis' : !(price > 0) ? 'Belum Tersedia' : 'Beli Sekarang<b>' + rp(price) + '</b>') + '</button></div></div>';
+      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (p.stock === 0 ? 'Stok Habis' : !(price > 0) ? 'Belum Tersedia' : (pot ? 'Beli Dengan Voucher' : 'Beli Sekarang') + '<b>' + rp(price - pot) + '</b>') + '</button></div></div>';
     return out;
   }
 
@@ -1201,7 +1208,7 @@
       d.innerHTML = '<header><img src="' + esc(vimgOf(p, st.v)) + '" alt=""><div><b>' + rp(price) + (origOf(p, st.v) > price ? '<s>' + rp(origOf(p, st.v)) + '</s>' : '') + '</b>' + (p.stock != null ? '<small>Stok ' + p.stock + '</small>' : '') + '<small>' + esc(p.name) + '</small></div><button type="button" class="tutup" aria-label="Tutup">&times;</button></header>' +
         (vs.length ? '<ul>' + vs.map(function (v, i) { return '<li><button type="button" data-v="' + i + '" aria-pressed="' + (i === st.v) + '"><img src="' + esc(vimgOf(p, i)) + '" alt=""><span>' + esc(v.name) + '</span><b>' + rp(unitPrice(p, i)) + '</b></button></li>'; }).join('') + '</ul>' : '') +
         '<div class="jml"><span>Jumlah</span><div><button type="button" data-q="-1" aria-label="Kurangi">−</button><output>' + st.q + '</output><button type="button" data-q="1" aria-label="Tambah">+</button></div></div>' +
-        '<button type="button" class="ok">' + (buy ? 'Beli, ' : 'Masukkan keranjang, ') + rp(price * st.q) + '</button>';
+        (function (n) { var h = buy ? voucherDiscount(activeVoucher(n), n) : 0; return (h ? '<p class="amr-vsheet">' + I.ticket + '<span>Voucher Ekstra terpasang</span><b>-' + rp(h) + '</b></p>' : '') + '<button type="button" class="ok">' + (buy ? (h ? 'Beli Dengan Voucher, ' : 'Beli, ') : 'Masukkan keranjang, ') + rp(n - h) + '</button>'; })(price * st.q);
     }
     d.addEventListener('click', function (e) {
       if (e.target === d || e.target.closest('.tutup')) { d.close(); return; }
@@ -1638,7 +1645,7 @@
     activeCat = p0 === 'kategori' ? r.parts[1] || '' : '';
 
     if (p0 === 'p' && bySlug[r.parts[1]]) {
-      if (!detailState.slug || detailState.slug !== r.parts[1]) { detailState = { slug: r.parts[1], variant: 0, qty: 1 }; reviewState = { filter: 'all', more: false }; }
+      if (!detailState.slug || detailState.slug !== r.parts[1]) { detailState = { slug: r.parts[1], variant: bySlug[r.parts[1]] ? murah(bySlug[r.parts[1]]) : 0, qty: 1 }; reviewState = { filter: 'all', more: false }; }
       html = viewDetail(bySlug[r.parts[1]]);
       isStore = false;
     } else if (p0 === 'rutinitas' && routineBySlug[r.parts[1]]) {
