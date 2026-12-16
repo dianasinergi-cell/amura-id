@@ -32,7 +32,7 @@ function get_option_safe() {
     try { return (string) get_option('amura_db'); } catch (PDOException $e) { return ''; }
 }
 
-define('RGT_VERSION', '2.17.0'); define('RGC_VERSION', '2.17.0');
+define('RGT_VERSION', '2.18.0'); define('RGC_VERSION', '2.18.0');
 define('RGT_DIR', AMURA_DIR . '/app/toko/'); define('RGT_URL', AMURA_URL . '/');
 define('RGC_URL', AMURA_URL . '/');
 
@@ -53,6 +53,7 @@ if ((string) get_option('amura_db') !== '1') {
     amura_data_awal();
     update_option('amura_db', '1');
 }
+RGT_Import::pasang_ulasan();
 
 /* ---------- cadangan harian: 7 salinan terakhir di data/cadangan ---------- */
 add_action('shutdown', function () {

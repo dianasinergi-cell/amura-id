@@ -82,6 +82,7 @@ class RGT_Front {
             'trust'        => self::trust($s['trust_badges']),
             'routines'     => RGT_Content::routines(),
             'reviews'      => RGT_Content::reviews(),
+            'ulasan_info'  => RGT_Content::ulasan_info(),
             'concerns'     => RGT_Content::concerns(),
             'skin_types'   => RGT_Content::skin_types(),
             'categories'   => RGT_Products::categories(),

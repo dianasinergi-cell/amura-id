@@ -242,6 +242,17 @@ class RGT_Content {
         }
     }
 
+    /** Jumlah penilaian dan rangkuman dari Shopee, per slug produk. */
+    public static function ulasan_info() {
+        $d = json_decode((string) @file_get_contents(AMURA_DIR . '/app/ulasan-shopee.json'), true);
+        $out = array();
+        foreach ((array) ($d['info'] ?? array()) as $sid => $i) {
+            $f = get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'publish', 'numberposts' => 1, 'meta_key' => '_rgt_shopee_id', 'meta_value' => (string) $sid));
+            if ($f) { $out[$f[0]->post_name] = $i; }
+        }
+        return (object) $out;
+    }
+
     public static function reviews() {
         $posts = get_posts(array('post_type' => self::REVIEW, 'post_status' => 'publish', 'numberposts' => 1500, 'orderby' => 'date', 'order' => 'DESC'));
         $out = array();
@@ -270,6 +281,9 @@ class RGT_Content {
                 'skin'    => (string) get_post_meta($p->ID, '_rgt_skin', true),
                 'variant' => (string) get_post_meta($p->ID, '_rgt_variant', true),
                 'source'  => (string) get_post_meta($p->ID, '_rgt_source', true),
+                'rinci'   => (array) json_decode((string) get_post_meta($p->ID, '_rgt_rinci', true), true),
+                'bantu'   => (int) get_post_meta($p->ID, '_rgt_membantu', true),
+                'balas'   => (string) get_post_meta($p->ID, '_rgt_balasan', true),
                 'date'    => get_post_time('U', true, $p),
                 'tgl'     => (string) get_post_meta($p->ID, '_rgt_tanggal', true),
             );
