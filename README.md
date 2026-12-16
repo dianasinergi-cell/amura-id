@@ -24,3 +24,6 @@ Toko online Amura: PHP + SQLite, tanpa WordPress dan MySQL. Pembayaran lewat Mid
 cd /var/www/amura && sudo -u www-data git pull
 ```
 Cadangkan `data/` sebelum memperbarui.
+
+## Mengubah kode
+Cabang `main` dilindungi. Buat cabang baru, lalu ajukan Pull Request. Aturan lengkapnya ada di [CLAUDE.md](CLAUDE.md).
