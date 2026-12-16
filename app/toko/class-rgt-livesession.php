@@ -1,0 +1,163 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Menu "Sesi Live": pilih produk yang muncul di keranjang Live, urutannya,
+ * dan produk yang sedang ditampilkan host (pin).
+ */
+class RGT_LiveSession {
+    const SLUG = 'rgt-live-session';
+    const PIN  = 'rgt_live_pinned';
+
+    public static function init() {
+        add_action('admin_menu', array(__CLASS__, 'menu'), 25);
+        add_action('admin_post_rgt_live_save', array(__CLASS__, 'save'));
+        add_action('wp_ajax_rgt_live_pin', array(__CLASS__, 'ajax_pin'));
+    }
+
+    public static function menu() {
+        add_submenu_page('edit.php?post_type=' . RGT_Products::PT, 'Sesi Live', 'Sesi Live', 'edit_posts', self::SLUG, array(__CLASS__, 'page'));
+    }
+
+    /** Slug produk yang sedang di-pin (hanya bila masih terbit dan ikut Live). */
+    public static function pinned_slug() {
+        $id = (int) get_option(self::PIN);
+        if (!$id) {
+            return '';
+        }
+        $post = get_post($id);
+        if (!$post || $post->post_status !== 'publish' || $post->post_type !== RGT_Products::PT || get_post_meta($id, '_rgt_live', true) !== '1') {
+            return '';
+        }
+        return $post->post_name;
+    }
+
+    public static function save() {
+        if (!current_user_can('edit_posts')) {
+            wp_die('Tidak diizinkan.');
+        }
+        check_admin_referer('rgt_live_save');
+        $rows = isset($_POST['rgt_live']) && is_array($_POST['rgt_live']) ? wp_unslash($_POST['rgt_live']) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+        $n = 0;
+        foreach ($rows as $id => $r) {
+            $id = (int) $id;
+            if (!$id || get_post_type($id) !== RGT_Products::PT || !current_user_can('edit_post', $id)) {
+                continue;
+            }
+            $on = !empty($r['on']) ? '1' : '';
+            update_post_meta($id, '_rgt_live', $on);
+            $order = isset($r['order']) && $r['order'] !== '' ? (string) max(0, (int) $r['order']) : '';
+            update_post_meta($id, '_rgt_live_order', $order);
+            $n += $on ? 1 : 0;
+        }
+        $pin = isset($_POST['rgt_pin']) ? (int) $_POST['rgt_pin'] : 0;
+        update_option(self::PIN, $pin, false);
+        if (class_exists('RGT_LiveChat')) {
+            RGT_LiveChat::refresh();
+        }
+        wp_safe_redirect(add_query_arg(array('post_type' => RGT_Products::PT, 'page' => self::SLUG, 'saved' => $n), admin_url('edit.php')));
+        exit;
+    }
+
+    /** Ganti produk yang di-pin tanpa memuat ulang halaman (dipakai host saat live). */
+    public static function ajax_pin() {
+        check_ajax_referer('rgt_live_pin');
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error('Tidak diizinkan.', 403);
+        }
+        $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+        if ($id && get_post_meta($id, '_rgt_live', true) !== '1') {
+            wp_send_json_error('Centang dan simpan produk ini sebagai produk Live dulu.');
+        }
+        update_option(self::PIN, $id, false);
+        if (class_exists('RGT_LiveChat')) {
+            RGT_LiveChat::refresh();
+        }
+        wp_send_json_success(array('id' => $id));
+    }
+
+    public static function page() {
+        $posts = get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'publish', 'numberposts' => 500, 'orderby' => array('menu_order' => 'ASC', 'date' => 'DESC')));
+        $pin = (int) get_option(self::PIN);
+        $rows = array();
+        foreach ($posts as $post) {
+            $p = RGT_Products::to_array($post);
+            $rows[] = array('post' => $post, 'p' => $p);
+        }
+        usort($rows, function ($a, $b) {
+            if ($a['p']['live'] !== $b['p']['live']) {
+                return $a['p']['live'] ? -1 : 1;
+            }
+            $x = $a['p']['live_order'] ?: 9999;
+            $y = $b['p']['live_order'] ?: 9999;
+            return $x - $y;
+        });
+        $count = count(array_filter($rows, function ($r) {
+            return $r['p']['live'];
+        }));
+
+        echo '<div class="wrap"><h1>Sesi Live</h1>';
+        if (isset($_GET['saved'])) { // phpcs:ignore WordPress.Security.NonceVerification
+            echo '<div class="notice notice-success"><p>Disimpan. ' . (int) $_GET['saved'] . ' produk tampil di keranjang Live.</p></div>'; // phpcs:ignore
+        }
+        echo '<p>Centang produk yang muncul di <strong>keranjang Live</strong>, isi nomor urutnya, lalu Simpan. Saat live, klik <strong>Tampilkan</strong> pada produk yang sedang dibahas host: produk itu muncul sebagai kartu di layar live dan diberi label "Tampil" (pengunjung melihatnya dalam ±1 menit).</p>';
+        RGT_LiveChat::admin_panel();
+        echo '<h2>Produk Live</h2>';
+        echo '<p><input type="search" id="rgt-live-filter" placeholder="Cari produk…" style="min-width:280px"> <label><input type="checkbox" id="rgt-live-only"> Hanya yang dicentang (' . (int) $count . ')</label></p>';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        wp_nonce_field('rgt_live_save');
+        echo '<input type="hidden" name="action" value="rgt_live_save">';
+        echo '<table class="widefat striped" id="rgt-live-table"><thead><tr><th style="width:60px">Live</th><th style="width:80px">Urutan</th><th>Produk</th><th style="width:110px">Harga</th><th style="width:70px">Stok</th><th style="width:170px">Sedang ditampilkan</th></tr></thead><tbody>';
+        echo '<tr data-name=""><td></td><td></td><td><em>Tidak ada produk yang ditampilkan</em></td><td></td><td></td><td><label><input type="radio" name="rgt_pin" value="0"' . checked($pin, 0, false) . '> Tidak ada</label></td></tr>';
+        foreach ($rows as $r) {
+            $id = $r['post']->ID;
+            $p = $r['p'];
+            $thumb = $p['images'] ? $p['images'][0] : '';
+            echo '<tr data-name="' . esc_attr(strtolower($p['name'] . ' ' . get_post_meta($id, '_rgt_sku', true))) . '" data-on="' . ($p['live'] ? '1' : '0') . '">';
+            echo '<td><input type="checkbox" name="rgt_live[' . (int) $id . '][on]" value="1"' . checked($p['live'], true, false) . ' aria-label="Tampil di Live"></td>';
+            echo '<td><input type="number" min="0" name="rgt_live[' . (int) $id . '][order]" value="' . esc_attr($p['live_order'] ?: '') . '" style="width:64px" aria-label="Urutan"></td>';
+            echo '<td>' . ($thumb ? '<img src="' . esc_url($thumb) . '" width="36" height="36" style="vertical-align:middle;margin-right:8px;object-fit:cover" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') . esc_html($p['name']) . '</td>';
+            echo '<td>' . ($p['price'] ? 'Rp' . esc_html(number_format($p['price'], 0, ',', '.')) : '–') . '</td>';
+            echo '<td>' . ($p['stock'] === null ? '–' : (int) $p['stock']) . '</td>';
+            echo '<td><label><input type="radio" name="rgt_pin" value="' . (int) $id . '"' . checked($pin, $id, false) . '> Pin</label> ';
+            echo '<button type="button" class="button button-small" data-pin="' . (int) $id . '"' . ($p['live'] ? '' : ' disabled title="Centang Live dan simpan dulu"') . '>Tampilkan</button></td></tr>';
+        }
+        echo '</tbody></table>';
+        submit_button('Simpan Sesi Live');
+        echo '</form><p id="rgt-pin-status" role="status" aria-live="polite"></p></div>';
+        $cfg = array('ajax' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('rgt_live_pin'));
+        ?>
+<script>
+(function () {
+  var C = <?php echo wp_json_encode($cfg); ?>;
+  var q = document.getElementById('rgt-live-filter'), only = document.getElementById('rgt-live-only');
+  var rows = document.querySelectorAll('#rgt-live-table tbody tr[data-on]');
+  function filter() {
+    var t = q.value.trim().toLowerCase();
+    rows.forEach(function (r) {
+      var box = r.querySelector('input[type=checkbox]');
+      r.hidden = (t && r.getAttribute('data-name').indexOf(t) === -1) || (only.checked && !box.checked);
+    });
+  }
+  q.addEventListener('input', filter); only.addEventListener('change', filter);
+  document.getElementById('rgt-live-table').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pin]');
+    if (!b) return;
+    var fd = new FormData();
+    fd.append('action', 'rgt_live_pin'); fd.append('_ajax_nonce', C.nonce); fd.append('id', b.getAttribute('data-pin'));
+    var st = document.getElementById('rgt-pin-status');
+    st.textContent = 'Menyimpan…';
+    fetch(C.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.success) { st.textContent = res.data || 'Gagal.'; return; }
+      var radio = document.querySelector('input[name=rgt_pin][value="' + b.getAttribute('data-pin') + '"]');
+      if (radio) radio.checked = true;
+      st.textContent = 'Produk ditampilkan di layar live.';
+    }).catch(function () { st.textContent = 'Gagal tersambung.'; });
+  });
+})();
+</script>
+        <?php
+    }
+}

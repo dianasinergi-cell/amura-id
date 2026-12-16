@@ -1,0 +1,11 @@
+# Data pembeli, foto unggahan, dan kunci rahasia: jangan pernah masuk GitHub
+/data/
+/uploads/
+konfigurasi.lokal.php
+*.sqlite
+*.sqlite-*
+*.zip
+*.log
+.env
+.DS_Store
+Thumbs.db

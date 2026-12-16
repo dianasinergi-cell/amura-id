@@ -1,0 +1,163 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Integrasi dengan plugin Pengaturan Checkout:
+ * - produk toko bisa dipesan di checkout (harga dihitung dari data produk di server),
+ * - voucher toko (bertingkat + ongkir) dipakai sebagai voucher checkout,
+ * - URL checkout terisi otomatis dari halaman yang memuat [amura_checkout].
+ */
+class RGT_Checkout {
+    public static function init() {
+        add_filter('rgc_products', array(__CLASS__, 'products'));
+        add_filter('rgc_product_vouchers', array(__CLASS__, 'product_vouchers'));
+        add_filter('rgc_ship_vouchers', array(__CLASS__, 'ship_vouchers'));
+        add_action('rgc_order_paid', array(__CLASS__, 'take_stock'));
+        add_action('rgc_order_created', function ($o) {
+            if ($o->payment_type === 'cod') { self::take_stock($o); }
+        });
+    }
+
+    public static function active() {
+        return class_exists('RGC_Settings');
+    }
+
+    /** URL checkout: setting toko, atau halaman terbit pertama yang memuat shortcode checkout. */
+    public static function url() {
+        return home_url('/checkout/');
+    }
+
+    /**
+     * Berat kirim (gram). Pakai isian produk; bila kosong, perkiraan:
+     * berat default x jumlah item di SKU (paket berisi 3 produk = 3x).
+     */
+    public static function weight($post_id) {
+        $w = (int) get_post_meta($post_id, '_rgt_weight', true);
+        if ($w > 0) {
+            return $w;
+        }
+        $default = max(1, (int) RGT_Settings::get('weight_default'));
+        $sku = (string) get_post_meta($post_id, '_rgt_sku', true);
+        $items = 1;
+        if ($sku !== '' && class_exists('RGT_Shopee')) {
+            $items = max(1, count(RGT_Shopee::sku_tokens($sku)));
+            if (preg_match('/\s2$/', trim($sku))) {
+                $items = 2;
+            }
+        }
+        return $default * $items;
+    }
+
+    /** ID produk toko untuk setiap ID checkout (produk atau varian). */
+    public static function post_ids() {
+        $map = array();
+        foreach (get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'publish', 'posts_per_page' => 500)) as $post) {
+            $p = RGT_Products::to_array($post);
+            foreach (array_merge(array($p), $p['variants']) as $x) {
+                if ($x['rgc_id'] !== '' && !isset($map[sanitize_key($x['rgc_id'])])) {
+                    $map[sanitize_key($x['rgc_id'])] = $post->ID;
+                }
+            }
+        }
+        return $map;
+    }
+
+    /** Pesan error bila jumlah pesanan melebihi stok; string kosong bila cukup. */
+    public static function stock_error($lines) {
+        $map = self::post_ids();
+        $need = array();
+        foreach ($lines as $l) {
+            $pid = $map[$l['product']['id']] ?? 0;
+            if ($pid) { $need[$pid] = ($need[$pid] ?? 0) + $l['qty']; }
+        }
+        foreach ($need as $pid => $q) {
+            $s = (string) get_post_meta($pid, '_rgt_stock', true);
+            if ($s !== '' && $q > (int) $s) {
+                return 'Stok ' . get_the_title($pid) . ' tinggal ' . (int) $s . '. Kurangi jumlahnya dulu.';
+            }
+        }
+        return '';
+    }
+
+    /** Kurangi stok sekali per pesanan (saat lunas atau saat COD dibuat) dan tambah angka terjual. */
+    public static function take_stock($order) {
+        if (!get_option('amura_stock_' . $order->id)) {
+            update_option('amura_stock_' . $order->id, 1);
+            $map = self::post_ids();
+            foreach ((array) json_decode($order->items, true) as $it) {
+                $pid = $map[sanitize_key($it['id'])] ?? 0;
+                if (!$pid) { continue; }
+                $s = (string) get_post_meta($pid, '_rgt_stock', true);
+                if ($s !== '') { update_post_meta($pid, '_rgt_stock', (string) max(0, (int) $s - (int) $it['qty'])); }
+                update_post_meta($pid, '_rgt_sold', (string) ((int) get_post_meta($pid, '_rgt_sold', true) + (int) $it['qty']));
+            }
+        }
+    }
+
+    /** Produk toko untuk Pengaturan Checkout, dikunci dengan ID checkout. */
+    public static function products($list) {
+        static $cache = null;
+        if ($cache === null) {
+            $cache = array();
+            $posts = get_posts(array(
+                'post_type'      => RGT_Products::PT,
+                'post_status'    => 'publish',
+                'posts_per_page' => 500,
+                'no_found_rows'  => true,
+            ));
+            foreach ($posts as $post) {
+                $p = RGT_Products::to_array($post);
+                if ($p['stock'] === 0) {
+                    continue;
+                }
+                $flash = $p['flash_end'] && $p['flash_price'] > 0 ? (int) $p['flash_price'] : 0;
+                $base = array(
+                    'weight'        => self::weight($post->ID),
+                    'image'         => $p['images'] ? $p['images'][0] : '',
+                    'compare_price' => (int) $p['original'],
+                );
+                if ($p['rgc_id'] !== '') {
+                    $price = $flash ? $flash : (int) $p['price'];
+                    if ($price > 0) {
+                        $cache[$p['rgc_id']] = $base + array('name' => $p['name'], 'price' => $price);
+                    }
+                }
+                foreach ($p['variants'] as $v) {
+                    if ($v['rgc_id'] === '' || isset($cache[$v['rgc_id']])) {
+                        continue;
+                    }
+                    $price = $flash ? $flash : ($v['price'] ? (int) $v['price'] : (int) $p['price']);
+                    if ($price > 0) {
+                        $cache[$v['rgc_id']] = array_merge($base, $v['image'] !== '' ? array('image' => $v['image']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'], 'price' => $price);
+                    }
+                }
+            }
+        }
+        return array_merge((array) $list, $cache);
+    }
+
+    /** Voucher potongan toko (nominal/persen) menggantikan voucher produk checkout. */
+    public static function product_vouchers($list) {
+        $out = array();
+        foreach (RGT_Settings::vouchers() as $v) {
+            if (in_array($v['type'], array('nominal', 'persen'), true)) {
+                $out[] = $v;
+            }
+        }
+        return $out ? $out : $list;
+    }
+
+    /** Voucher ongkir toko (ongkir_cod / ongkir_tf) menggantikan setting ongkir checkout. */
+    public static function ship_vouchers($ship) {
+        foreach (RGT_Settings::vouchers() as $v) {
+            if ($v['type'] === 'ongkir_cod') {
+                $ship['cod'] = array('value' => (int) $v['value'], 'min' => (int) $v['min']);
+            } elseif ($v['type'] === 'ongkir_tf') {
+                $ship['online'] = array('value' => (int) $v['value'], 'min' => (int) $v['min']);
+            }
+        }
+        return $ship;
+    }
+}

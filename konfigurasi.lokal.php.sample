@@ -1,0 +1,18 @@
+<?php
+/**
+ * Salin file ini menjadi konfigurasi.lokal.php di server, lalu sesuaikan. Jangan pernah diunggah ke GitHub.
+ * Kunci di sini mengalahkan isian di halaman admin. Hapus tanda // di depan baris untuk memakainya.
+ */
+define('AMURA_URL', 'https://toko.amura.id');
+
+// Isi true hanya bila domain memakai proxy Cloudflare (awan oranye).
+// define('AMURA_CLOUDFLARE', true);
+
+// define('RGC_MIDTRANS_SERVER_KEY', '');
+// define('RGC_MIDTRANS_SIGNATURE_KEY', '');
+// define('RGC_MIDTRANS_CLIENT_KEY', '');
+// define('RGC_RAJAONGKIR_API_KEY', '');
+// define('RGC_LINCAH_API_TOKEN', '');
+// define('RGC_LINCAH_PARTNER_ID', '');
+// define('RGC_LINCAH_WEBHOOK_SECRET', '');
+// define('RGT_YOUTUBE_API_KEY', '');

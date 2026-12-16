@@ -1,0 +1,40 @@
+/* Pengaturan Checkout - halaman terima kasih (memakai variabel & kartu dari rgcs.css) */
+.rgct { padding-bottom: 24px; }
+.rgct .rgcs-head { position: static; }
+.rgct-loading { display: flex; align-items: center; gap: 10px; color: var(--rgcs-muted); }
+.rgct-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ddd; border-top-color: var(--rgcs-accent); animation: rgctSpin .8s linear infinite; }
+@keyframes rgctSpin { to { transform: rotate(360deg); } }
+
+.rgct-hero { text-align: center; padding: 26px 18px 20px; }
+.rgct-hero h2 { margin: 12px 0 6px; font-size: 19px; font-weight: 600; color: var(--rgcs-ink); }
+.rgct-hero p { margin: 0 auto; max-width: 360px; color: #555; font-size: 14px; }
+.rgct-badge {
+  display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%;
+  color: #fff; background: var(--rgcs-ship-line);
+}
+.rgct-hero.is-wait .rgct-badge { background: #f5a623; }
+.rgct-hero.is-fail .rgct-badge { background: #b3261e; }
+.rgct-amount { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rgcs-line); display: flex; flex-direction: column; gap: 2px; }
+.rgct-amount small { color: var(--rgcs-muted); font-size: 12px; }
+.rgct-amount strong { color: var(--rgcs-accent); font-size: 24px; font-weight: 600; }
+
+.rgct-info { display: flex; flex-direction: column; gap: 10px; }
+.rgct-info .rgcs-row { font-size: 13px; align-items: center; }
+.rgct-info .rgcs-row > span:last-child { color: var(--rgcs-ink); text-align: right; }
+.rgct-code { font-weight: 600; letter-spacing: .02em; }
+.rgct-copy {
+  margin-left: 6px; border: 1px solid var(--rgcs-accent); color: var(--rgcs-accent); background: #fff;
+  border-radius: 3px; font-size: 11px; padding: 1px 6px; cursor: pointer;
+}
+.rgct-items .rgcs-detail-title { margin-bottom: 12px; font-size: 15px; }
+.rgct-items .rgcs-product:last-child { padding-bottom: 0; }
+.rgct-qty { color: var(--rgcs-muted); font-size: 13px; }
+.rgct-minus span:last-child { color: var(--rgcs-accent); }
+
+.rgct-actions { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 0; }
+.rgct-actions .rgcs-submit { margin: 0; }
+.rgct-btn {
+  display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 6px;
+  border: 1px solid #ddd; background: #fff; color: var(--rgcs-ink) !important; text-decoration: none !important; font-size: 15px;
+}
+.rgct-wa { background: #25d366; border-color: #25d366; color: #fff !important; font-weight: 600; }
