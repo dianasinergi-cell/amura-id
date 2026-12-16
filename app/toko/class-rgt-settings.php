@@ -28,6 +28,7 @@ class RGT_Settings {
             'live_source'     => 'youtube',
             'live_judul'      => '12.12 END YEAR SALE',
             'live_offline'    => 'video',
+            'kembali_toko'    => 'ya',
             'live_chat'       => 'web',
             'chat_badwords'   => '',
             'yt_channel'      => '',
@@ -131,6 +132,7 @@ class RGT_Settings {
             }
         }
         $out['live_source'] = isset($in['live_source']) && $in['live_source'] === 'youtube' ? 'youtube' : 'video';
+        $out['kembali_toko'] = isset($in['kembali_toko']) && $in['kembali_toko'] === 'tidak' ? 'tidak' : 'ya';
         $out['live_offline'] = isset($in['live_offline']) && $in['live_offline'] === 'video' ? 'video' : 'hide';
         $out['live_chat'] = isset($in['live_chat']) && in_array($in['live_chat'], array('web', 'youtube', 'no'), true) ? $in['live_chat'] : 'web';
         if (isset($in['chat_badwords'])) {
@@ -270,6 +272,7 @@ class RGT_Settings {
                     self::field('store_videos', 'Jumlah video');
                     self::field('video_url', 'Link Video Produk', 'url', 'Baris "Video Produk" di kepala toko, mis. link TikTok, Instagram, atau YouTube. Kosongkan untuk menyembunyikan.');
                     self::field('video_text', 'Keterangan video', 'text', 'Teks kecil di sebelah kanan, mis. <code>Tonton di TikTok</code>.');
+                    self::select('kembali_toko', 'Tombol Kembali dari link produk', array('ya' => 'Ke toko dulu, baru keluar', 'tidak' => 'Langsung keluar'));
                     self::field('store_stats', 'Statistik toko', 'textarea', 'Satu baris satu statistik.');
                     self::field('store_info', 'Info toko', 'textarea', 'Panel di bawah kepala toko. Satu per baris: <code>Label|nilai</code>. Baris <code>*|teks</code> tampil sebagai keterangan kecil (sumber data). <code>{produk}</code> diganti otomatis dengan jumlah produk di website. Angka dari Shopee tidak ikut berubah sendiri, jadi perbarui sesekali dan tetap tulis "di Shopee" supaya pembeli tahu asalnya.');
                     self::field('accent', 'Warna utama', 'text', 'Kode hex. Bawaan #c2570c (oranye Amura).');

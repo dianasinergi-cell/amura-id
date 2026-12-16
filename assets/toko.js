@@ -1899,7 +1899,7 @@
       e.preventDefault();
       var atRoot = (location.hash || '#/').replace(/^#\/?/, '') === '';
       if (atRoot) window.location.href = D.beranda || '/';
-      else if (navCount > 0) history.back();
+      else if (navCount > 0 || (history.state && history.state.amr === 'produk')) history.back();
       else location.hash = '#/';
       return;
     }
@@ -2097,6 +2097,20 @@
     if (!isi) return;
     history.replaceState(null, '', location.pathname + (location.hash || '#/produk'));
     tambahDariCheckout(isi);
+  })();
+
+  // Pengunjung yang masuk langsung dari link produk: halaman toko ditaruh sekali di belakangnya,
+  // jadi Kembali pertama ke toko dan Kembali kedua keluar. Bisa dimatikan di Pengaturan toko.
+  // Pengunjung dari pencarian Google dilewati karena Google melarang cara ini.
+  (function () {
+    var r = parseRoute(), dari = '';
+    try { dari = document.referrer ? new URL(document.referrer).host : ''; } catch (e) {}
+    if (!D.kembali_toko || r.parts[0] !== 'p' || !bySlug[r.parts[1]]) return;
+    if (history.state && history.state.amr) return; // muat ulang, atau kembali dari checkout
+    if (dari === location.host || /(^|\.)google\.[a-z.]+$/.test(dari)) return;
+    var alamat = location.pathname + location.search, produk = location.hash;
+    history.replaceState({ amr: 'toko' }, '', alamat + '#/');
+    history.pushState({ amr: 'produk' }, '', alamat + produk);
   })();
 
   render();

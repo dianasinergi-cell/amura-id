@@ -38,6 +38,7 @@ class RGT_Front {
         $s = RGT_Settings::all();
         $stats = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $s['store_stats']))));
         return array(
+            'kembali_toko' => $s['kembali_toko'] !== 'tidak',
             'store' => array(
                 'name'      => $s['store_name'],
                 'logo'      => $s['store_logo'],
