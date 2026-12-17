@@ -224,7 +224,7 @@
 
   // Potongan voucher terbesar yang sedang berlaku, untuk tanda kecil di kartu produk.
   // Logo voucher: logo toko dengan tiket kecil.
-  function logoVoucher() { return '<span class="amr-vlogo">' + (D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '') + '<i>' + I.ticket + '</i></span><small>Ekstra</small>'; }
+  function logoVoucher() { return '<span class="amr-vlogo">' + (D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '') + '<i>' + I.ticket + '</i></span><small>Live</small>'; }
   function isShip(v) { return v.type === 'ongkir_cod' || v.type === 'ongkir_tf'; }
   function shopVouchers() { return (D.vouchers || []).filter(function (v) { return !isShip(v); }); }
   function shipVouchers() { return (D.vouchers || []).filter(isShip); }

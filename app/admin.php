@@ -89,7 +89,7 @@ function amura_bingkai($judul, $aktif, $isi) {
         'Pengaturan' => array('rgt-settings' => array('Toko', 'edit?page=rgt-settings'), 'rgc-settings' => array('Checkout', 'admin?page=rgc-settings'), 'akun' => array('Akun', 'akun')));
     echo '<body class="adm"><header class="adm-top"><button type="button" id="adm-menu" aria-label="Menu" aria-expanded="false">☰</button><a class="adm-logo" href="', esc_url(admin_url()), '">amura</a><a href="', esc_url(home_url('/')), '" target="_blank">Lihat toko</a></header><nav class="adm-nav" id="adm-nav">';
     if (amura_peran() === 'cs') { $m = array('Penjualan' => array('rgt-cs' => $m['Penjualan']['rgt-cs']), 'Pengaturan' => array('akun' => $m['Pengaturan']['akun'])); }
-    $baru = RGT_CS::belum_dibaca();
+    $baru = RGT_CS::belum_dibaca() + RGT_LiveChat::belum_dibaca();
     foreach ($m as $g => $l) {
         echo '<h2>', esc_html($g), '</h2>';
         foreach ($l as $k => $x) { echo '<a href="', esc_url(admin_url($x[1])), '"', $k === $aktif ? ' aria-current="page"' : '', '>', esc_html($x[0]), $k === 'rgt-cs' && $baru ? '<span class="adm-baru">' . $baru . '</span>' : '', '</a>'; }
