@@ -536,7 +536,8 @@ class RGT_Import {
         // Ribuan ulasan sekaligus: satu transaksi supaya cepat dan tidak terpasang setengah. Pengunjung lain yang datang bersamaan menunggu lalu melewatinya.
         global $wpdb;
         set_time_limit(180);
-        try { $wpdb->pdo->exec('BEGIN IMMEDIATE'); } catch (PDOException $e) { return; }
+        // BEGIN IMMEDIATE hanya dikenal SQLite. Di PostgreSQL antreannya memakai kunci yang lepas sendiri saat transaksi selesai.
+        try { $wpdb->pdo->exec($wpdb->driver === 'pgsql' ? 'BEGIN; SELECT pg_advisory_xact_lock(20261217)' : 'BEGIN IMMEDIATE'); } catch (PDOException $e) { return; }
         try {
             $r = $wpdb->rows('SELECT value FROM am_options WHERE name=?', 'rgt_ulasan_versi');
             if (!$r || (int) unserialize($r[0]->value, array('allowed_classes' => false)) < $v) { self::isi_ulasan($d, $v); }

@@ -24,7 +24,8 @@ class RGC_Formulir {
         if (get_option('rgc_formulir_db') === '1') { return; }
         global $wpdb;
         $id = $wpdb->driver === 'pgsql' ? 'BIGSERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; // PostgreSQL tidak kenal AUTOINCREMENT
-        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_rgc_formulir (id $id, kunci TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        $antre = $wpdb->driver === 'pgsql' ? 'SELECT pg_advisory_xact_lock(20261217);' : ''; // dua pengunjung bersamaan tidak boleh membuat tabel ini berebut
+        $wpdb->pdo->exec("$antre CREATE TABLE IF NOT EXISTS am_rgc_formulir (id $id, kunci TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                 name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
                 items TEXT NOT NULL DEFAULT '[]', subtotal INTEGER NOT NULL DEFAULT 0, utm TEXT NOT NULL DEFAULT '', order_id BIGINT NOT NULL DEFAULT 0, dihubungi TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '');
             CREATE INDEX IF NOT EXISTS am_formulir_phone ON am_rgc_formulir (phone); CREATE INDEX IF NOT EXISTS am_formulir_updated ON am_rgc_formulir (updated_at);
