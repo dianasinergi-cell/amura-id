@@ -23,9 +23,10 @@ class RGC_Formulir {
         add_action('admin_post_rgc_formulir_csv', array(__CLASS__, 'csv'));
         if (get_option('rgc_formulir_db') === '1') { return; }
         global $wpdb;
-        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_rgc_formulir (id INTEGER PRIMARY KEY AUTOINCREMENT, kunci TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        $id = $wpdb->driver === 'pgsql' ? 'BIGSERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; // PostgreSQL tidak kenal AUTOINCREMENT
+        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_rgc_formulir (id $id, kunci TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                 name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
-                items TEXT NOT NULL DEFAULT '[]', subtotal INTEGER NOT NULL DEFAULT 0, utm TEXT NOT NULL DEFAULT '', order_id INTEGER NOT NULL DEFAULT 0, dihubungi TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '');
+                items TEXT NOT NULL DEFAULT '[]', subtotal INTEGER NOT NULL DEFAULT 0, utm TEXT NOT NULL DEFAULT '', order_id BIGINT NOT NULL DEFAULT 0, dihubungi TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '');
             CREATE INDEX IF NOT EXISTS am_formulir_phone ON am_rgc_formulir (phone); CREATE INDEX IF NOT EXISTS am_formulir_updated ON am_rgc_formulir (updated_at);
             CREATE INDEX IF NOT EXISTS am_orders_phone ON am_rgc_orders (customer_phone);");
         update_option('rgc_formulir_db', '1');
@@ -80,7 +81,7 @@ class RGC_Formulir {
         if ($tab === 'belum') { $w[] = 'NOT ' . self::BELI; } elseif ($tab === 'hubungi') { $w[] = "f.dihubungi='' AND NOT " . self::BELI; } elseif ($tab === 'beli') { $w[] = self::BELI; }
         if ($cari !== '') {
             $x = '%' . $cari . '%'; $hp = preg_replace('/\D/', '', $cari);
-            $w[] = '(f.name LIKE ? OR f.phone LIKE ? OR f.address LIKE ? OR f.items LIKE ?)';
+            $w[] = '(lower(f.name) LIKE lower(?) OR f.phone LIKE ? OR lower(f.address) LIKE lower(?) OR lower(f.items) LIKE lower(?))';
             array_push($v, $x, strlen($hp) >= 4 ? '%' . preg_replace('/^62/', '0', $hp) . '%' : $x, $x, $x);
         }
         return array(implode(' AND ', $w), $v);
@@ -88,13 +89,13 @@ class RGC_Formulir {
 
     public static function angka() {
         global $wpdb;
-        $r = $wpdb->rows('SELECT COUNT(*) n, COALESCE(SUM(b),0) beli, COALESCE(SUM(CASE WHEN b=0 THEN subtotal ELSE 0 END),0) nilai FROM (SELECT f.subtotal, ' . self::BELI . ' b FROM am_rgc_formulir f WHERE f.updated_at>=?)', gmdate('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS))[0];
+        $r = $wpdb->rows('SELECT COUNT(*) n, COALESCE(SUM(b),0) beli, COALESCE(SUM(CASE WHEN b=0 THEN subtotal ELSE 0 END),0) nilai FROM (SELECT f.subtotal, CASE WHEN ' . self::BELI . ' THEN 1 ELSE 0 END AS b FROM am_rgc_formulir f WHERE f.updated_at>=?) x', gmdate('Y-m-d H:i:s', current_time('timestamp') - 30 * DAY_IN_SECONDS))[0];
         return array('isi' => (int) $r->n, 'beli' => (int) $r->beli, 'belum' => (int) $r->n - (int) $r->beli, 'nilai' => (int) $r->nilai);
     }
 
     private static function baris($tab, $cari, $n, $mulai) {
         global $wpdb; list($w, $v) = self::saring($tab, $cari);
-        return $wpdb->rows('SELECT f.*, ' . self::BELI . " beli, o2.payment_status bayar, o2.id oid FROM am_rgc_formulir f LEFT JOIN am_rgc_orders o2 ON o2.id=(SELECT MAX(o.id) FROM am_rgc_orders o WHERE o.id=f.order_id OR (o.customer_phone=f.phone AND o.created_at>=f.created_at)) WHERE $w ORDER BY f.updated_at DESC, f.id DESC LIMIT " . (int) $n . ' OFFSET ' . (int) $mulai, ...$v);
+        return $wpdb->rows('SELECT f.*, CASE WHEN ' . self::BELI . " THEN 1 ELSE 0 END AS beli, o2.payment_status bayar, o2.id oid FROM am_rgc_formulir f LEFT JOIN am_rgc_orders o2 ON o2.id=(SELECT MAX(o.id) FROM am_rgc_orders o WHERE o.id=f.order_id OR (o.customer_phone=f.phone AND o.created_at>=f.created_at)) WHERE $w ORDER BY f.updated_at DESC, f.id DESC LIMIT " . (int) $n . ' OFFSET ' . (int) $mulai, ...$v);
     }
 
     /** [kelas pil, tulisan] */
