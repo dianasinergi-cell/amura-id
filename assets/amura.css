@@ -491,3 +491,8 @@ button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inher
 .rgt-livepop .rgt-livepop-cta{min-height:34px;padding:0;gap:7px;background:#d32313;color:#fff!important;font:500 15.5px/1 var(--sans)}.rgt-livepop .rgt-bars{height:13px;gap:2.5px}.rgt-livepop .rgt-livepop-media img{display:block;width:100%;aspect-ratio:9/14;object-fit:cover}
 @media(max-width:899px){.rgt-livepop:not([style*="left"]){top:51%!important;bottom:auto!important}}
 @media(min-width:900px){.rgt-livepop{width:128px}}
+
+/* v2.22.1: bar beli merah seperti warna harga */
+.rgt-app .rgt-buybar .rgt-buy-now,.amr-detail>.rgt-buybar .rgt-buy-now{background:var(--hrg)!important}
+.rgt-app .rgt-buybar .rgt-buy-chat,.rgt-app .rgt-buybar .rgt-buy-cart{color:var(--hrg)!important}
+@media(min-width:900px){.amr-detail>.rgt-buybar .rgt-buy-cart{border-color:var(--hrg)!important;background:#fff3f4!important}}
