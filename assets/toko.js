@@ -651,7 +651,7 @@
 
   function liveProducts() {
     var l = products.filter(function (p) { return p.live && hasPrice(p); });
-    if (!l.length && !siaran()) l = products.filter(function (p) { return p.favorite && hasPrice(p); });
+    if (!l.length) l = products.filter(function (p) { return p.favorite && hasPrice(p); });
     return l.sort(function (a, b) {
       return (a.live_order || 9999) - (b.live_order || 9999) || a.order - b.order;
     });
