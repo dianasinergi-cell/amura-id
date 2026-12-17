@@ -13,14 +13,33 @@ define('MB_IN_BYTES', 1048576);
 define('ARRAY_A', 'ARRAY_A');
 
 /* ---------- database ---------- */
+/**
+ * SQLite (bawaan, file di data/) atau PostgreSQL bila konfigurasi.lokal.php berisi AMURA_DB_DSN
+ * ("pgsql:host=...;port=...;dbname=..."), AMURA_DB_USER, dan AMURA_DB_PASS.
+ */
 class AMR_DB {
-    public $prefix = 'am_', $posts = 'am_posts', $postmeta = 'am_postmeta', $last_error = '', $insert_id = 0;
+    public $prefix = 'am_', $posts = 'am_posts', $postmeta = 'am_postmeta', $last_error = '', $insert_id = 0, $driver = 'sqlite', $changes = 0;
     /** @var PDO */ public $pdo;
 
-    public function __construct($file) {
-        $this->pdo = new PDO('sqlite:' . $file, null, null, array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 10));
+    public function __construct($file, $user = null, $pass = null) {
+        $opt = array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 10);
+        if (strncmp((string) $file, 'pgsql:', 6) === 0) {
+            $this->driver = 'pgsql';
+            $this->pdo = new PDO($file, $user, $pass, $opt);
+            return;
+        }
+        $this->pdo = new PDO('sqlite:' . $file, null, null, $opt);
         $this->pdo->exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;');
         $this->pdo->sqliteCreateFunction('CONCAT', function (...$a) { return implode('', $a); });
+    }
+    /** PostgreSQL mengembalikan nama kolom huruf kecil: hasil dari am_posts diberi juga ->ID seperti di SQLite. */
+    private function fix($sql, $rows) {
+        if ($this->driver !== 'pgsql' || stripos($sql, 'am_posts') === false) { return $rows; }
+        foreach ($rows as $k => $r) {
+            if (is_object($r) && property_exists($r, 'id') && !property_exists($r, 'ID')) { $r->ID = $r->id; }
+            elseif (is_array($r) && array_key_exists('id', $r) && !array_key_exists('ID', $r)) { $rows[$k]['ID'] = $r['id']; }
+        }
+        return $rows;
     }
     public function prepare($sql, ...$args) {
         if (count($args) === 1 && is_array($args[0])) { $args = array_values($args[0]); }
@@ -31,14 +50,15 @@ class AMR_DB {
         }, $sql);
     }
     public function esc_like($s) { return str_replace('%', '', (string) $s); }
-    public function query($sql) { return $this->pdo->exec($sql); }
-    public function get_results($sql, $out = null) { return $this->pdo->query($sql)->fetchAll($out === ARRAY_A ? PDO::FETCH_ASSOC : PDO::FETCH_OBJ); }
+    public function query($sql) { $this->changes++; return $this->pdo->exec($sql); }
+    public function get_results($sql, $out = null) { return $this->fix($sql, $this->pdo->query($sql)->fetchAll($out === ARRAY_A ? PDO::FETCH_ASSOC : PDO::FETCH_OBJ)); }
     public function get_row($sql, $out = null) { $r = $this->get_results($sql, $out); return $r ? $r[0] : null; }
     public function get_var($sql) { $v = $this->pdo->query($sql)->fetchColumn(); return $v === false ? null : $v; }
     private function run($sql, $vals) {
         try {
             $st = $this->pdo->prepare($sql);
             $st->execute(array_values($vals));
+            $this->changes++;
             return $st->rowCount();
         } catch (PDOException $e) {
             $this->last_error = $e->getMessage();
@@ -48,17 +68,18 @@ class AMR_DB {
     }
     public function insert($t, $d) {
         $n = $this->run("INSERT INTO $t (" . implode(',', array_keys($d)) . ') VALUES (' . implode(',', array_fill(0, count($d), '?')) . ')', $d);
-        $this->insert_id = (int) $this->pdo->lastInsertId();
+        try { $this->insert_id = (int) $this->pdo->lastInsertId(); } catch (PDOException $e) { $this->insert_id = 0; }
         return $n;
     }
     public function update($t, $d, $w) {
         return $this->run("UPDATE $t SET " . implode('=?,', array_keys($d)) . '=? WHERE ' . implode('=? AND ', array_keys($w)) . '=?', array_merge(array_values($d), array_values($w)));
     }
     public function exec($sql, ...$v) { return $this->run($sql, $v); }
-    public function rows($sql, ...$v) { $st = $this->pdo->prepare($sql); $st->execute($v); return $st->fetchAll(PDO::FETCH_OBJ); }
+    public function rows($sql, ...$v) { $st = $this->pdo->prepare($sql); $st->execute($v); return $this->fix($sql, $st->fetchAll(PDO::FETCH_OBJ)); }
 }
 
 function amura_install_db($db) {
+    if ($db->driver === 'pgsql') { amura_install_db_pg($db); return; }
     $db->pdo->exec("
     CREATE TABLE IF NOT EXISTS am_options (name TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS am_transients (name TEXT PRIMARY KEY, value TEXT NOT NULL, exp INTEGER NOT NULL);
@@ -75,6 +96,31 @@ function amura_install_db($db) {
         customer_name TEXT NOT NULL, customer_phone TEXT NOT NULL, customer_email TEXT NOT NULL DEFAULT '', address TEXT NOT NULL, district_code TEXT NOT NULL, district_label TEXT NOT NULL DEFAULT '',
         note TEXT, items TEXT NOT NULL, subtotal INTEGER NOT NULL DEFAULT 0, shipping_cost INTEGER NOT NULL DEFAULT 0, service_fee INTEGER NOT NULL DEFAULT 0,
         voucher_product INTEGER NOT NULL DEFAULT 0, voucher_shipping INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, courier TEXT NOT NULL DEFAULT '',
+        courier_service TEXT NOT NULL DEFAULT '', courier_label TEXT NOT NULL DEFAULT '', payment_status TEXT NOT NULL DEFAULT 'pending', payment_type TEXT NOT NULL DEFAULT '',
+        snap_token TEXT NOT NULL DEFAULT '', paid_at TEXT, lincah_order_id TEXT NOT NULL DEFAULT '', lincah_no_order TEXT NOT NULL DEFAULT '', resi TEXT NOT NULL DEFAULT '',
+        shipping_status TEXT NOT NULL DEFAULT '', utm TEXT, tracking TEXT, log TEXT);
+    CREATE INDEX IF NOT EXISTS am_orders_status ON am_rgc_orders (payment_status);
+    ");
+}
+
+/** Skema yang sama untuk PostgreSQL (kolom ID am_posts bernama id; nama kolom PostgreSQL huruf kecil). */
+function amura_install_db_pg($db) {
+    $db->pdo->exec("
+    CREATE TABLE IF NOT EXISTS am_options (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS am_transients (name TEXT PRIMARY KEY, value TEXT NOT NULL, exp BIGINT NOT NULL);
+    CREATE TABLE IF NOT EXISTS am_users (id BIGSERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, pass TEXT NOT NULL, ver BIGINT NOT NULL DEFAULT 1);
+    CREATE TABLE IF NOT EXISTS am_posts (id BIGSERIAL PRIMARY KEY, post_type TEXT NOT NULL, post_status TEXT NOT NULL DEFAULT 'draft', post_title TEXT NOT NULL DEFAULT '',
+        post_name TEXT NOT NULL DEFAULT '', post_content TEXT NOT NULL DEFAULT '', post_excerpt TEXT NOT NULL DEFAULT '', menu_order BIGINT NOT NULL DEFAULT 0,
+        guid TEXT NOT NULL DEFAULT '', post_date TEXT NOT NULL, post_date_gmt TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS am_posts_type ON am_posts (post_type, post_status);
+    CREATE TABLE IF NOT EXISTS am_postmeta (meta_id BIGSERIAL PRIMARY KEY, post_id BIGINT NOT NULL REFERENCES am_posts(id) ON DELETE CASCADE, meta_key TEXT NOT NULL, meta_value TEXT, UNIQUE(post_id, meta_key));
+    CREATE INDEX IF NOT EXISTS am_meta_kv ON am_postmeta (meta_key, meta_value);
+    CREATE TABLE IF NOT EXISTS am_terms (term_id BIGSERIAL PRIMARY KEY, slug TEXT UNIQUE NOT NULL, name TEXT NOT NULL, image TEXT NOT NULL DEFAULT '', urut BIGINT NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS am_term_rel (post_id BIGINT NOT NULL REFERENCES am_posts(id) ON DELETE CASCADE, term_id BIGINT NOT NULL REFERENCES am_terms(term_id) ON DELETE CASCADE, PRIMARY KEY(post_id, term_id));
+    CREATE TABLE IF NOT EXISTS am_rgc_orders (id BIGSERIAL PRIMARY KEY, order_code TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        customer_name TEXT NOT NULL, customer_phone TEXT NOT NULL, customer_email TEXT NOT NULL DEFAULT '', address TEXT NOT NULL, district_code TEXT NOT NULL, district_label TEXT NOT NULL DEFAULT '',
+        note TEXT, items TEXT NOT NULL, subtotal BIGINT NOT NULL DEFAULT 0, shipping_cost BIGINT NOT NULL DEFAULT 0, service_fee BIGINT NOT NULL DEFAULT 0,
+        voucher_product BIGINT NOT NULL DEFAULT 0, voucher_shipping BIGINT NOT NULL DEFAULT 0, total BIGINT NOT NULL DEFAULT 0, courier TEXT NOT NULL DEFAULT '',
         courier_service TEXT NOT NULL DEFAULT '', courier_label TEXT NOT NULL DEFAULT '', payment_status TEXT NOT NULL DEFAULT 'pending', payment_type TEXT NOT NULL DEFAULT '',
         snap_token TEXT NOT NULL DEFAULT '', paid_at TEXT, lincah_order_id TEXT NOT NULL DEFAULT '', lincah_no_order TEXT NOT NULL DEFAULT '', resi TEXT NOT NULL DEFAULT '',
         shipping_status TEXT NOT NULL DEFAULT '', utm TEXT, tracking TEXT, log TEXT);
@@ -362,7 +408,7 @@ function get_posts($a) {
     $s = $a['post_status'] ?? 'publish';
     if ($s !== 'any') { $w[] = 'p.post_status=?'; $v[] = $s; }
     if (isset($a['meta_key'])) { $j = ' JOIN am_postmeta m ON m.post_id=p.ID AND m.meta_key=? AND m.meta_value=?'; array_unshift($v, $a['meta_key'], (string) $a['meta_value']); }
-    $col = array('menu_order' => 'p.menu_order', 'date' => 'p.post_date_gmt', 'title' => 'p.post_title COLLATE NOCASE');
+    $col = array('menu_order' => 'p.menu_order', 'date' => 'p.post_date_gmt', 'title' => 'lower(p.post_title)');
     $ob = $a['orderby'] ?? 'date'; $o = array();
     foreach (is_array($ob) ? $ob : array($ob => $a['order'] ?? 'DESC') as $k => $d) { if (isset($col[$k])) { $o[] = $col[$k] . (strtoupper($d) === 'ASC' ? ' ASC' : ' DESC'); } }
     $o[] = 'p.ID DESC';
@@ -463,18 +509,18 @@ function wp_insert_term($name, $t, $a = array()) { global $wpdb; $wpdb->insert('
 function wp_set_object_terms($id, $slugs, $t) {
     global $wpdb;
     $wpdb->exec('DELETE FROM am_term_rel WHERE post_id=?', $id);
-    foreach ((array) $slugs as $s) { if ($tid = term_exists($s)) { $wpdb->exec('INSERT OR IGNORE INTO am_term_rel VALUES(?,?)', $id, $tid); } }
+    foreach ((array) $slugs as $s) { if ($tid = term_exists($s)) { $wpdb->exec('INSERT INTO am_term_rel VALUES(?,?) ON CONFLICT DO NOTHING', $id, $tid); } }
 }
 function get_the_terms($p, $t) {
     global $wpdb; static $all = null; static $n = -1;
-    $c = (int) $wpdb->get_var('SELECT total_changes()');
+    $c = (int) $wpdb->changes; // jumlah tulis lewat AMR_DB pada request ini (pengganti total_changes() SQLite)
     if ($all === null || $n !== $c) {
         $all = array(); $n = $c;
         foreach ($wpdb->rows('SELECT r.post_id, t.* FROM am_term_rel r JOIN am_terms t ON t.term_id=r.term_id ORDER BY t.urut') as $r) { $all[$r->post_id][] = $r; }
     }
     return $all[$p->ID] ?? array();
 }
-function get_terms($a) { global $wpdb; return $wpdb->rows('SELECT t.*, (SELECT COUNT(*) FROM am_term_rel r WHERE r.term_id=t.term_id) count FROM am_terms t ORDER BY t.urut, t.name'); }
+function get_terms($a) { global $wpdb; return $wpdb->rows('SELECT t.*, (SELECT COUNT(*) FROM am_term_rel r WHERE r.term_id=t.term_id) AS count FROM am_terms t ORDER BY t.urut, t.name'); }
 function get_term_meta($id, $k, $s = true) { global $wpdb; $r = $wpdb->rows('SELECT image FROM am_terms WHERE term_id=?', $id); return $r ? $r[0]->image : ''; }
 
 /* ---------- admin & aset ---------- */

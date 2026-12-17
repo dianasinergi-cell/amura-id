@@ -595,7 +595,7 @@ class RGT_Import {
         $id = $wpdb->get_var($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
             "SELECT p.ID FROM {$wpdb->posts} p
              LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_rgt_shopee_id'
-             WHERE p.post_type = %s AND p.post_status NOT IN ('trash','auto-draft') AND p.post_title LIKE %s AND m.meta_id IS NULL
+             WHERE p.post_type = %s AND p.post_status NOT IN ('trash','auto-draft') AND lower(p.post_title) LIKE lower(%s) AND m.meta_id IS NULL
              ORDER BY p.ID ASC LIMIT 1",
             RGT_Products::PT,
             $like

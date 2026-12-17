@@ -6,7 +6,7 @@ require __DIR__ . '/inti.php';
 /* ---------- data & kunci ---------- */
 (function () {
     global $wpdb;
-    foreach (array('pdo_sqlite', 'curl', 'dom', 'mbstring') as $x) {
+    foreach (array(defined('AMURA_DB_DSN') ? 'pdo_pgsql' : 'pdo_sqlite', 'curl', 'dom', 'mbstring') as $x) {
         if (!extension_loaded($x)) { http_response_code(500); exit('Server belum siap: aktifkan ekstensi PHP "' . $x . '" di panel hosting.'); }
     }
     $dir = AMURA_DIR . '/data';
@@ -24,7 +24,8 @@ require __DIR__ . '/inti.php';
     define('AMURA_KODE', $r['kode']);
     $db = $dir . '/' . $r['db'];
     define('AMURA_DBFILE', $db);
-    $wpdb = new AMR_DB($db);
+    // PostgreSQL bila AMURA_DB_DSN diisi di konfigurasi.lokal.php; selain itu SQLite di data/.
+    $wpdb = defined('AMURA_DB_DSN') ? new AMR_DB(AMURA_DB_DSN, defined('AMURA_DB_USER') ? AMURA_DB_USER : null, defined('AMURA_DB_PASS') ? AMURA_DB_PASS : null) : new AMR_DB($db);
     if (get_option_safe() !== '1') { amura_install_db($wpdb); }
 })();
 function get_option_safe() {
@@ -58,6 +59,8 @@ RGT_Import::pasang_harga();
 
 /* ---------- cadangan harian: 7 salinan terakhir di data/cadangan ---------- */
 add_action('shutdown', function () {
+    global $wpdb;
+    if ($wpdb->driver !== 'sqlite') { return; } // PostgreSQL: dicadangkan pg_dump di server
     if (get_option('amura_cadangan') === wp_date('Y-m-d')) { return; }
     update_option('amura_cadangan', wp_date('Y-m-d'));
     if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }

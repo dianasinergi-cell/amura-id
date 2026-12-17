@@ -8,6 +8,11 @@ define('AMURA_URL', 'https://amura.id');
 // Isi true hanya bila domain memakai proxy Cloudflare (awan oranye).
 // define('AMURA_CLOUDFLARE', true);
 
+// Database PostgreSQL (kosongkan = SQLite di folder data/):
+// define('AMURA_DB_DSN', 'pgsql:host=127.0.0.1;port=5432;dbname=amura');
+// define('AMURA_DB_USER', 'amura_app');
+// define('AMURA_DB_PASS', '');
+
 // define('RGC_MIDTRANS_SERVER_KEY', '');
 // define('RGC_MIDTRANS_SIGNATURE_KEY', '');
 // define('RGC_MIDTRANS_CLIENT_KEY', '');
