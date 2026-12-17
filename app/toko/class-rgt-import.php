@@ -238,6 +238,7 @@ class RGT_Import {
                 $h['baru']++;
             }
         }
+        RGT_Content::lupakan_ringkas();
         update_option('rgt_ulasan_hasil', $h, false);
         wp_safe_redirect(self::page_url(array('ulasan' => 1)));
         exit;
@@ -532,19 +533,35 @@ class RGT_Import {
         $d = json_decode((string) @file_get_contents(AMURA_DIR . '/app/ulasan-shopee.json'), true);
         $v = (int) ($d['versi'] ?? 0);
         if (!$v || (int) get_option('rgt_ulasan_versi') >= $v) { return; }
+        // Ribuan ulasan sekaligus: satu transaksi supaya cepat dan tidak terpasang setengah. Pengunjung lain yang datang bersamaan menunggu lalu melewatinya.
+        global $wpdb;
+        set_time_limit(180);
+        try { $wpdb->pdo->exec('BEGIN IMMEDIATE'); } catch (PDOException $e) { return; }
+        try {
+            $r = $wpdb->rows('SELECT value FROM am_options WHERE name=?', 'rgt_ulasan_versi');
+            if (!$r || (int) unserialize($r[0]->value, array('allowed_classes' => false)) < $v) { self::isi_ulasan($d, $v); }
+            $wpdb->pdo->exec('COMMIT');
+        } catch (Throwable $e) {
+            $wpdb->pdo->exec('ROLLBACK');
+            error_log('amura ulasan: ' . $e->getMessage());
+        }
+        RGT_Content::lupakan_ringkas();
+    }
+
+    private static function isi_ulasan($d, $v) {
         update_option('rgt_ulasan_versi', $v);
-        $ada = array();
+        $ada = array(); $nomor = array();
         foreach (get_posts(array('post_type' => RGT_Content::REVIEW, 'post_status' => 'any', 'numberposts' => -1)) as $r) {
             $rinci = (string) get_post_meta($r->ID, '_rgt_rinci', true);
             $ada[self::kunci_ulasan((int) get_post_meta($r->ID, '_rgt_product', true), $r->post_content . ($r->post_content === '' ? $rinci : ''))] = $r->ID;
         }
         foreach ((array) $d['ulasan'] as $u) {
-            $pid = self::find_existing(array('shopee_id' => $u['produk'], 'sample_key' => ''));
+            $pid = $nomor[$u['produk']] = $nomor[$u['produk']] ?? self::find_existing(array('shopee_id' => $u['produk'], 'sample_key' => ''));
             if (!$pid) { continue; }
             $rinci = $u['rinci'] ? wp_json_encode($u['rinci']) : '';
             $k = self::kunci_ulasan($pid, $u['isi'] === '' ? $rinci : $u['isi']);
             $isi = array('post_type' => RGT_Content::REVIEW, 'post_title' => self::samar($u['nama']), 'post_content' => $u['isi']);
-            $id = isset($ada[$k]) ? wp_update_post($isi + array('ID' => $ada[$k])) : wp_insert_post($isi + array('post_status' => 'publish'));
+            $id = isset($ada[$k]) ? wp_update_post($isi + array('ID' => $ada[$k])) : wp_insert_post($isi + array('post_status' => 'publish', 'post_name' => 'ulasan-' . count($ada) . '-' . substr(md5($k), 0, 8)));
             if (!$id || is_wp_error($id)) { continue; }
             $ada[$k] = $id;
             foreach (array('product' => $pid, 'rating' => $u['bintang'], 'variant' => $u['varian'], 'source' => 'Shopee', 'tanggal' => $u['tanggal'], 'membantu' => $u['membantu'], 'balasan' => $u['balasan'], 'rinci' => $rinci, 'photos' => implode("\n", $u['foto'])) as $m => $x) { update_post_meta($id, '_rgt_' . $m, (string) $x); }

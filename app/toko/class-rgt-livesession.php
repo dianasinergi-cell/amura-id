@@ -38,7 +38,7 @@ class RGT_LiveSession {
     /** Tanda LIVE manual, untuk siaran di Shopee, TikTok, atau tempat lain. Null kalau mati atau waktunya habis. */
     public static function tanda() {
         $t = get_option('rgt_live_tanda');
-        return is_array($t) && !empty($t['url']) && (int) $t['until'] > time() ? array('url' => $t['url'], 'until' => (int) $t['until'] * 1000) : null;
+        return is_array($t) && !empty($t['url']) && (int) $t['until'] > time() ? array('url' => $t['url'], 'until' => (int) $t['until'] * 1000, 'yt' => RGT_Live::dari_link($t['url'])) : null;
     }
 
     public static function simpan_tanda() {
@@ -46,6 +46,7 @@ class RGT_LiveSession {
         check_admin_referer('rgt_live_tanda');
         $lama = (array) get_option('rgt_live_tanda');
         $url = esc_url_raw(trim((string) wp_unslash($_POST['url'] ?? '')));
+        if ($url === '') { $url = RGT_Live::CHANNEL; }
         $h = 'mati';
         if (!empty($_POST['nyala'])) {
             $ok = (bool) preg_match('#^https://[a-z0-9.-]+\.[a-z]{2,}(/|$)#i', $url);
@@ -67,10 +68,10 @@ class RGT_LiveSession {
         wp_nonce_field('rgt_live_tanda');
         echo '<input type="hidden" name="action" value="rgt_live_tanda">';
         if ($t) {
-            echo '<p><strong>Menyala</strong> sampai pukul ' . esc_html(wp_date('H:i', (int) ($t['until'] / 1000))) . '. Pengunjung yang mengetuk jendela LIVE dibawa ke <a href="' . esc_url($t['url']) . '" target="_blank" rel="noopener">link siaran</a>.</p><button class="button" name="mati" value="1">Matikan sekarang</button>';
+            echo '<p><strong>Menyala</strong> sampai pukul ' . esc_html(wp_date('H:i', (int) ($t['until'] / 1000))) . '. ' . ($t['yt'] ? 'Siaran YouTube diputar langsung di website, dari ' : 'Pengunjung yang mengetuk jendela LIVE dibawa ke ') . '<a href="' . esc_url($t['url']) . '" target="_blank" rel="noopener">link ini</a>.</p><button class="button" name="mati" value="1">Matikan sekarang</button>';
         } else {
-            echo '<p>Nyalakan saat host benar-benar sedang siaran di Shopee, TikTok, atau tempat lain. Mati sendiri setelah waktunya habis.</p>';
-            echo '<label class="baris">Link siaran<input type="url" name="url" required placeholder="https://" value="' . esc_attr($lama['url'] ?? '') . '"></label><label class="baris">Lama siaran<select name="jam">';
+            echo '<p>Nyalakan saat host benar-benar sedang siaran. Mati sendiri setelah waktunya habis.</p><p><strong>YouTube:</strong> siarannya diputar langsung di website. Kosongkan link untuk memakai siaran yang sedang berjalan di channel Amura, atau tempel link videonya.<br><strong>Shopee, TikTok, dan lainnya:</strong> tempel link siaran. Pengunjung dibawa ke sana saat mengetuk jendela LIVE.</p>';
+            echo '<label class="baris">Link siaran<input type="url" name="url" placeholder="Kosong = channel YouTube Amura" value="' . esc_attr(($lama['url'] ?? '') === RGT_Live::CHANNEL || RGT_Live::dari_link($lama['url'] ?? '') ? '' : ($lama['url'] ?? '')) . '"></label><label class="baris">Lama siaran<select name="jam">';
             foreach (array(1, 2, 3, 4, 6, 8, 12) as $j) { echo '<option value="' . $j . '"' . ($j === 2 ? ' selected' : '') . '>' . $j . ' jam</option>'; }
             echo '</select></label><button class="button button-primary" name="nyala" value="1">Nyalakan tanda LIVE</button>';
         }

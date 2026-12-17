@@ -10,6 +10,8 @@ if (!defined('ABSPATH')) {
  */
 class RGT_Live {
     const NS = 'toko/v1';
+    // Channel resmi Amura, dipakai kalau isian channel di Pengaturan kosong.
+    const CHANNEL = 'https://www.youtube.com/@amurabeautycare', CHANNEL_ID = 'UCOlMszRAa06up9PsXnbrkQQ';
 
     public static function init() {
         add_action('rest_api_init', function () {
@@ -22,8 +24,19 @@ class RGT_Live {
     }
 
     public static function enabled() {
-        return trim((string) RGT_Settings::get('yt_channel')) !== ''
-            && self::api_key() !== '';
+        return self::api_key() !== '';
+    }
+
+    private static function channel() {
+        return trim((string) RGT_Settings::get('yt_channel')) ?: self::CHANNEL;
+    }
+
+    /** Nomor video (11 huruf) atau nomor channel (UC…) dari link YouTube. Kosong kalau bukan link YouTube yang bisa diputar. */
+    public static function dari_link($url) {
+        if (!preg_match('#^https://(?:(?:www\.|m\.)?youtube\.com|youtu\.be)/#i', $url)) { return ''; }
+        if (preg_match('#(?:youtu\.be/|/live/|/shorts/|/embed/|[?&]v=)([0-9A-Za-z_-]{11})(?![0-9A-Za-z_-])#', $url, $m)) { return $m[1]; }
+        if (preg_match('#/channel/(UC[0-9A-Za-z_-]{22})#', $url, $m)) { return $m[1]; }
+        return stripos($url . '/', self::CHANNEL . '/') === 0 || stripos($url, self::CHANNEL . '?') === 0 ? self::CHANNEL_ID : '';
     }
 
     private static function api_key() {
@@ -91,7 +104,7 @@ class RGT_Live {
 
     /** ID channel (UC…) dari isian: ID, link /channel/UC…, atau @handle / link @handle. */
     public static function channel_id() {
-        $raw = trim((string) RGT_Settings::get('yt_channel'));
+        $raw = self::channel();
         if (preg_match('/(UC[0-9A-Za-z_-]{22})/', $raw, $m)) {
             return $m[1];
         }
@@ -99,6 +112,7 @@ class RGT_Live {
             return new WP_Error('yt', 'Isi channel dengan link channel YouTube atau @handle.');
         }
         $handle = $m[1];
+        if (strcasecmp('https://www.youtube.com/@' . $handle, self::CHANNEL) === 0) { return self::CHANNEL_ID; }
         $saved = get_option('rgt_yt_channel_resolved');
         if (is_array($saved) && $saved['handle'] === $handle) {
             return $saved['id'];

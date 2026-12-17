@@ -218,7 +218,55 @@ class RGT_LiveChat {
         return rest_ensure_response(array('ok' => true, 'v' => count($v)));
     }
 
-    /* ---------- host (menu Sesi Live) ---------- */
+    /* ---------- host (menu Sesi Live dan Chat Pembeli) ---------- */
+
+    /** reply (id = komentar yang dibalas, boleh 0), delete, block, clear. */
+    public static function tindakan($op, $id = 0, $text = '') {
+        $d = self::data();
+        $k = null;
+        foreach ($d['messages'] as $m) { if ((int) $m['id'] === (int) $id) { $k = $m; } }
+        if ($op === 'reply') {
+            $text = self::clean_text($text, 200);
+            if ($text === '') { return; }
+            if ($k && $k['role'] !== 'host') { $text = '@' . $k['name'] . ' ' . $text; }
+            self::session_check($d);
+            $d['seq']++;
+            $host = trim(strtok((string) RGT_Settings::get('store_name'), ' ')) ?: 'Host';
+            $d['messages'][] = array('id' => $d['seq'], 'name' => $host, 'text' => $text, 'role' => 'host', 'who' => '', 't' => time());
+        } elseif ($op === 'block' && $k && $k['who'] !== '') {
+            $bl = (array) get_option(self::BLOCKED, array());
+            $bl[] = $k['who'];
+            update_option(self::BLOCKED, array_values(array_unique(array_slice($bl, -500))), false);
+            // Blokir = hapus semua komentar orang itu.
+            $d['messages'] = array_values(array_filter($d['messages'], function ($x) use ($k) { return $x['who'] !== $k['who']; }));
+        } elseif ($op === 'delete' && $k) {
+            $d['messages'] = array_values(array_filter($d['messages'], function ($x) use ($id) { return (int) $x['id'] !== (int) $id; }));
+        } elseif ($op === 'clear') {
+            $d['messages'] = array();
+        } else {
+            return;
+        }
+        self::save($d);
+    }
+
+    /** Komentar penonton yang belum dibuka admin di Chat Pembeli. */
+    public static function belum_dibaca() {
+        if (!self::enabled()) { return 0; }
+        $b = (int) get_option('rgt_live_baca');
+        return count(array_filter(self::data()['messages'], function ($m) use ($b) { return $m['role'] !== 'host' && (int) $m['id'] > $b; }));
+    }
+
+    /** Isi untuk halaman Chat Pembeli. $buka: admin sedang membuka komentar live. */
+    public static function untuk_admin($buka) {
+        if (!self::enabled()) { return null; }
+        $d = self::data(); $m = $d['messages']; $a = $m ? end($m) : null;
+        if ($buka && $a && (int) $a['id'] > (int) get_option('rgt_live_baca')) { update_option('rgt_live_baca', (int) $a['id'], false); }
+        return array(
+            'baru' => self::belum_dibaca(), 'penonton' => self::viewers(),
+            'akhir' => $a ? ($a['role'] === 'host' ? 'Anda: ' : $a['name'] . ': ') . mb_substr($a['text'], 0, 60) : 'Belum ada komentar', 't' => $a ? wp_date('H:i', $a['t']) : '',
+            'pesan' => $buka ? array_map(function ($x) { return array('id' => (int) $x['id'], 'n' => $x['name'], 'x' => $x['text'], 'h' => $x['role'] === 'host' ? 1 : 0, 't' => wp_date('j M H:i', $x['t'])); }, $m) : null,
+        );
+    }
 
     public static function ajax_admin() {
         check_ajax_referer('rgt_chat_admin');
@@ -227,40 +275,8 @@ class RGT_LiveChat {
         }
         $op = isset($_POST['op']) ? sanitize_key(wp_unslash($_POST['op'])) : 'list';
         $d = self::data();
-        if ($op === 'reply') {
-            $text = self::clean_text(isset($_POST['text']) ? wp_unslash($_POST['text']) : '', 200); // phpcs:ignore
-            if ($text !== '') {
-                self::session_check($d);
-                $d['seq']++;
-                $host = trim(strtok((string) RGT_Settings::get('store_name'), ' ')) ?: 'Host';
-                $d['messages'][] = array('id' => $d['seq'], 'name' => $host, 'text' => $text, 'role' => 'host', 'who' => '', 't' => time());
-                self::save($d);
-            }
-        } elseif ($op === 'delete' || $op === 'block') {
-            $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
-            foreach ($d['messages'] as $m) {
-                if ($op === 'block' && (int) $m['id'] === $id && $m['who'] !== '') {
-                    $bl = (array) get_option(self::BLOCKED, array());
-                    $bl[] = $m['who'];
-                    update_option(self::BLOCKED, array_values(array_unique(array_slice($bl, -500))), false);
-                    $who = $m['who'];
-                    // Blokir = hapus semua komentar orang itu.
-                    $d['messages'] = array_values(array_filter($d['messages'], function ($x) use ($who) {
-                        return $x['who'] !== $who;
-                    }));
-                    break;
-                }
-            }
-            if ($op === 'delete') {
-                $d['messages'] = array_values(array_filter($d['messages'], function ($x) use ($id) {
-                    return (int) $x['id'] !== $id;
-                }));
-            }
-            self::save($d);
-        } elseif ($op === 'clear') {
-            $d['messages'] = array();
-            self::save($d);
-        }
+        self::tindakan($op, isset($_POST['id']) ? (int) $_POST['id'] : 0, isset($_POST['text']) ? wp_unslash($_POST['text']) : ''); // phpcs:ignore
+        $d = self::data();
         wp_send_json_success(array(
             'viewers'  => self::viewers(),
             'messages' => array_map(function ($m) {
