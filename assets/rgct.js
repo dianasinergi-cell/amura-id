@@ -109,6 +109,7 @@
         potong('Diskon Produk', hemat) +
         potong('Total Diskon Pengiriman', o.voucher_shipping) +
         potong('Voucher Diskon', o.voucher_product) +
+        (o.voucher_toko ? potong('Voucher Toko', o.voucher_toko) : '') +
         row('Total Pembayaran', rupiah(o.total), 'rgcs-row-total') +
       '</div>' +
 

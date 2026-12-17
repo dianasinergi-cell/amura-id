@@ -31,6 +31,7 @@ class RGC_Admin {
     public function menu() {
         add_menu_page('Pengaturan Checkout', 'Pengaturan Checkout', self::CAP, 'rgc-orders', array($this, 'page_orders'), 'dashicons-cart', 56);
         add_submenu_page('rgc-orders', 'Order', 'Order', self::CAP, 'rgc-orders', array($this, 'page_orders'));
+        add_submenu_page('rgc-orders', 'Formulir Pembeli', 'Formulir Pembeli', self::CAP, 'rgc-formulir', array('RGC_Formulir', 'page'));
         add_submenu_page('rgc-orders', 'Pengaturan', 'Pengaturan', self::CAP, 'rgc-settings', array($this, 'page_settings'));
     }
 
@@ -82,6 +83,7 @@ class RGC_Admin {
                 <div class="rgc-stat"><span>Lunas</span><strong><?php echo (int) $st['paid']; ?></strong></div>
                 <div class="rgc-stat"><span>COD</span><strong><?php echo (int) $st['cod']; ?></strong></div>
                 <div class="rgc-stat"><span>Menunggu bayar</span><strong><?php echo (int) $st['pending']; ?></strong></div>
+                <a class="rgc-stat" href="<?php echo esc_url(admin_url('admin?page=rgc-formulir')); ?>"><span>Isi formulir, belum beli</span><strong><?php echo RGC_Formulir::angka()['belum']; ?></strong></a>
                 <div class="rgc-stat rgc-stat--accent"><span>Omzet (lunas + COD)</span><strong><?php echo esc_html(rgc_rupiah($st['revenue'])); ?></strong></div>
             </div>
             <div class="rgc-toolbar">
@@ -178,6 +180,7 @@ class RGC_Admin {
                         <?php endforeach; ?>
                         <tr><td>Ongkir <?php echo esc_html($o->courier_label); ?></td><td style="text-align:right"><?php echo esc_html(rgc_rupiah($o->shipping_cost)); ?></td></tr>
                         <?php if (!empty($o->voucher_product)) : ?><tr><td>Voucher Produk</td><td style="text-align:right">-<?php echo esc_html(rgc_rupiah($o->voucher_product)); ?></td></tr><?php endif; ?>
+                        <?php if (!empty($o->voucher_toko)) : ?><tr><td>Voucher Toko, kode <?php echo esc_html($o->voucher_kode); ?></td><td style="text-align:right">-<?php echo esc_html(rgc_rupiah($o->voucher_toko)); ?></td></tr><?php endif; ?>
                         <?php if (!empty($o->voucher_shipping)) : ?><tr><td>Voucher Ongkir</td><td style="text-align:right">-<?php echo esc_html(rgc_rupiah($o->voucher_shipping)); ?></td></tr><?php endif; ?>
                         <?php if (!empty($o->service_fee)) : ?><tr><td>Biaya Layanan</td><td style="text-align:right"><?php echo esc_html(rgc_rupiah($o->service_fee)); ?></td></tr><?php endif; ?>
                         <tr><td><strong>Total</strong></td><td style="text-align:right"><strong><?php echo esc_html(rgc_rupiah($o->total)); ?></strong></td></tr>

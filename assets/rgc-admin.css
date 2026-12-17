@@ -119,3 +119,22 @@
 
 .rgc-admin a.button { text-decoration: none; }
 .rgc-sec h2 + p.description { margin-top: -6px; }
+
+/* Formulir Pembeli */
+a.rgc-stat { text-decoration: none; color: inherit; }
+.rgc-forms { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rgc-forms header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rgc-forms header b { font-size: 16px; overflow-wrap: anywhere; }
+.rgc-forms time { margin-left: auto; color: var(--muted); font-size: 13px; }
+.rgc-forms dl { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; margin: 12px 0; }
+.rgc-forms dt { color: var(--muted); font-size: 12.5px; }
+.rgc-forms dd { margin: 2px 0 0; overflow-wrap: anywhere; line-height: 1.45; }
+.rgc-forms form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.rgc-forms form label { flex: 1 1 200px; font-size: 12.5px; color: var(--muted); }
+.rgc-forms form label input { display: block; width: 100%; margin-top: 2px; }
+.rgc-hal { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 782px) { .rgc-forms dl { grid-template-columns: minmax(0, 1fr); gap: 10px; } .rgc-forms time { margin-left: 0; width: 100%; } }
+.rgc-admin .rgc-stats { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+.rgc-forms .rgc-card { margin: 0; }
+.rgc-form .rgc-top .button { white-space: nowrap; }
+@media (max-width: 782px) { .rgc-form .rgc-top { flex-direction: column; align-items: flex-start; } .rgc-form .rgc-filter { overflow-x: auto; max-width: 100%; } .rgc-form .rgc-filter li { flex: none; white-space: nowrap; } }

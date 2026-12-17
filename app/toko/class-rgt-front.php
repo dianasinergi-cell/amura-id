@@ -39,6 +39,7 @@ class RGT_Front {
         $stats = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $s['store_stats']))));
         return array(
             'cs'           => esc_url_raw(rest_url(RGT_Live::NS . '/cs')),
+            'urutan'       => array_diff_key((array) json_decode((string) @file_get_contents(__DIR__ . '/../urutan.json'), true), array('_catatan' => 1)),
             'kembali_toko' => $s['kembali_toko'] !== 'tidak',
             'store' => array(
                 'name'      => $s['store_name'],

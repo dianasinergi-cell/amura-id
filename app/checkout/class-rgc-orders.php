@@ -19,6 +19,22 @@ class RGC_Orders {
         return $prefix . '-' . gmdate('ymd') . '-' . strtoupper(wp_generate_password(6, false, false));
     }
 
+    /** Kolom untuk kode voucher toko (v2.26.0). */
+    public static function pasang() {
+        if (get_option('rgc_orders_kode') === '1') { return; }
+        global $wpdb;
+        foreach (array('voucher_toko INTEGER NOT NULL DEFAULT 0', "voucher_kode TEXT NOT NULL DEFAULT ''") as $k) {
+            try { $wpdb->pdo->exec("ALTER TABLE am_rgc_orders ADD COLUMN $k"); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) { throw $e; } }
+        }
+        update_option('rgc_orders_kode', '1');
+    }
+
+    /** Berapa kali sebuah kode terpakai: order lunas, COD, dan yang masih menunggu bayar kurang dari sehari. */
+    public static function pakai_kode($kode) {
+        global $wpdb;
+        return (int) $wpdb->rows("SELECT COUNT(*) n FROM am_rgc_orders WHERE voucher_kode=? AND (payment_status IN ('paid','cod') OR (payment_status='pending' AND created_at>=?))", $kode, gmdate('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS))[0]->n;
+    }
+
     public static function create($data) {
         global $wpdb;
         $now = current_time('mysql');

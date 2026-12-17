@@ -32,6 +32,7 @@
     pay: METHODS.length ? METHODS[0].key : '',
     useProd: true,
     useShip: true,
+    kode: null,
     pending: null,
     busy: false
   };
@@ -285,10 +286,13 @@
     var ship = state.rateKey ? state.shipping : 0;
     var best = bestTier(sub);
     var vProd = state.useProd && best ? tierAmount(best, sub) : 0;
+    var vKode = state.kode ? tierAmount(state.kode, sub) : 0;
+    if (vKode > 0 && !state.kode.gabung) vProd = 0;
+    vKode = Math.min(vKode, sub - vProd);
     var shipMin = (isCod() ? V.shipCodMin : V.shipOnlineMin) || 0;
     var vShip = state.rateKey && state.useShip && sub >= shipMin ? Math.min(ship, (isCod() ? V.shipCod : V.shipOnline) || 0) : 0;
-    var fee = state.rateKey && isCod() ? serviceFee(sub - vProd, ship - vShip) : 0;
-    return { sub: sub, ship: ship, vProd: vProd, vShip: vShip, fee: fee, total: sub - vProd + ship - vShip + fee };
+    var fee = state.rateKey && isCod() ? serviceFee(sub - vProd - vKode, ship - vShip) : 0;
+    return { sub: sub, ship: ship, vProd: vProd, vKode: vKode, vShip: vShip, fee: fee, total: sub - vProd - vKode + ship - vShip + fee };
   }
   function itemCount() {
     return cartItems().reduce(function (n, i) { return n + i.qty; }, 0);
@@ -332,6 +336,7 @@
       state.district = { code: li.getAttribute('data-code'), label: li.textContent };
       input.value = li.textContent;
       list.hidden = true;
+      rememberAddress(); jadwalFormulir();
     }
     list.addEventListener('mousedown', function (e) { e.preventDefault(); pick(e.target.closest('li')); });
     list.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pick(e.target.closest('li')); } });
@@ -355,20 +360,43 @@
       if (box && !box.checked) { localStorage.removeItem(ADDR_KEY); return; }
       localStorage.setItem(ADDR_KEY, JSON.stringify({
         v: 1, name: field('name').value.trim(), phone: field('phone').value.trim(), email: field('email').value.trim(),
-        address: field('address').value.trim(), district: state.district
+        address: field('address').value.trim(), district: state.district, cari: field('district_search').value.trim()
       }));
     } catch (e) { /* mode privat */ }
   }
+
+  // Isian formulir juga disimpan di toko setelah nomor WhatsApp lengkap, supaya pesanan yang belum selesai bisa dibantu admin.
+  var FORM_KEY = 'rgcs_formulir', formT = 0, formKirim = false, formLagi = false, formLalu = '';
+  function formToken(v) {
+    try { if (v === undefined) return localStorage.getItem(FORM_KEY) || ''; if (v) localStorage.setItem(FORM_KEY, v); else localStorage.removeItem(FORM_KEY); } catch (e) { /* mode privat */ }
+    if (v !== undefined) state.form = v; return state.form || '';
+  }
+  function formPost(b) {
+    return fetch(CFG.rest + '/formulir', { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.ok ? r.json() : {}; });
+  }
+  function simpanFormulir() {
+    clearTimeout(formT);
+    if (state.selesai || !/^(08|628|8)\d{7,12}$/.test(field('phone').value.replace(/\D/g, ''))) return;
+    var b = Object.assign({
+      name: field('name').value.trim(), phone: field('phone').value.trim(), email: field('email').value.trim(), address: field('address').value.trim(),
+      district_label: state.district.label || field('district_search').value.trim(), note: field('note').value.trim(), website: field('website').value, items: cartItems()
+    }, utmParams()), s = JSON.stringify(b);
+    if (s === formLalu) return;
+    if (formKirim) { formLagi = true; return; }
+    formKirim = true; formLalu = s; b.token = formToken();
+    formPost(b).then(function (r) { if (r.token && !state.selesai) formToken(r.token); }).catch(function () { formLalu = ''; }).then(function () { formKirim = false; if (formLagi) { formLagi = false; simpanFormulir(); } });
+  }
+  function jadwalFormulir() { clearTimeout(formT); formT = setTimeout(simpanFormulir, 1200); }
   function restoreAddress() {
     var a;
     try { a = JSON.parse(localStorage.getItem(ADDR_KEY) || 'null'); } catch (e) { a = null; }
-    if (!a || !a.district || !a.district.code) return;
+    if (!a || !a.district) return;
     field('name').value = a.name || '';
     field('phone').value = a.phone || '';
     field('email').value = a.email || '';
     field('address').value = a.address || '';
-    field('district_search').value = a.district.label || '';
-    state.district = { code: a.district.code, label: a.district.label || '' };
+    field('district_search').value = a.district.label || a.cari || '';
+    state.district = { code: a.district.code || '', label: a.district.label || '' };
     var f = $('[data-rgcs-forget]');
     if (f) f.hidden = false;
     if (addressError()) return;
@@ -378,6 +406,7 @@
   }
   function forgetAddress() {
     try { localStorage.removeItem(ADDR_KEY); } catch (e) { /* abaikan */ }
+    clearTimeout(formT); if (formToken()) formPost({ token: formToken(), hapus: 1 }).catch(function () {}); formToken(''); formLalu = '';
     ['name', 'phone', 'email', 'address', 'district_search'].forEach(function (n) { field(n).value = ''; });
     state.district = { code: '', label: '' };
     state.addrSaved = '';
@@ -395,7 +424,7 @@
     var changedDistrict = state.addrSaved !== state.district.code;
     state.addrSaved = state.district.code;
     state.pending = null;
-    rememberAddress();
+    rememberAddress(); simpanFormulir();
     renderAddress();
     closeSheets();
     showMessage('');
@@ -625,7 +654,8 @@
         if (m) v.min = 'Min. belanja ' + rbShort(m);
       }
       // Satu voucher produk saja: yang potongannya terbesar.
-      v.selected = v.applicable && (v.sec === 'ship' ? state.useShip : (state.useProd && v.tier === best));
+      v.selected = v.applicable && (v.sec === 'ship' ? state.useShip : (P.vProd > 0 && v.tier === best));
+      if (v.sec === 'disc' && v.applicable && P.vKode > 0 && !state.kode.gabung) { v.applicable = false; v.reason = 'Tidak bisa digabung dengan kode ' + state.kode.code; }
       if (v.sec === 'disc' && v.applicable && v.tier !== best) { v.applicable = false; v.reason = 'Sudah memakai voucher yang lebih besar'; }
     });
     return list;
@@ -642,6 +672,24 @@
       '<span class="rgcs-check' + (v.selected ? ' is-on' : '') + '" aria-hidden="true"></span></button>';
   }
 
+  // Baris Voucher Toko: hanya untuk kode yang diketik pembeli. Voucher otomatis ada di baris Voucher.
+  function renderKode(P) {
+    var k = state.kode, on = $('[data-rgcs-kodeon]');
+    $('[data-rgcs-vtoko]').innerHTML = P.vKode > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vKode) + '</span>' : '<span class="rgcs-muted">' + (k ? 'Belum memenuhi syarat' : 'Masukkan kode') + '</span>';
+    on.hidden = !k;
+    on.innerHTML = k ? '<div><b>' + esc(k.code) + '</b><small>' + esc(P.vKode > 0 ? k.label + ', hemat ' + rupiah(P.vKode) : 'Belanja minimal ' + rupiah(k.min) + ' untuk memakai kode ini') + '</small></div><button type="button" data-kodehapus>Lepas</button>' : '';
+  }
+  function pakaiKode(e) {
+    e.preventDefault();
+    var f = field('kode'), b = $('[data-rgcs-kodepakai]'), kode = f.value.trim();
+    if (!kode) { showMessage('Ketik kode vouchernya dulu.', 'error', '[data-rgcs-kode-msg]'); return; }
+    b.disabled = true; showMessage('', null, '[data-rgcs-kode-msg]');
+    api('/voucher', { method: 'POST', body: { kode: kode, items: cartItems() } }).then(function (r) {
+      state.kode = r.voucher; state.pending = null; f.value = ''; updateSummary(); closeSheets();
+    }).catch(function (x) { showMessage(x.message, 'error', '[data-rgcs-kode-msg]'); }).then(function () { b.disabled = false; });
+  }
+  function lepasKode() { state.kode = null; state.pending = null; updateSummary(); }
+
   function renderVouchers(P) {
     var list = voucherList(P);
     var card = $('[data-rgcs-vouchercard]');
@@ -650,13 +698,9 @@
 
     // Baris Voucher di checkout: chip nominal yang terpakai.
     var chips = '';
-    if (P.vProd > 0) chips += '<span class="rgcs-vchip">1 voucher terpakai</span>';
+    if (P.vProd > 0) chips += '<span class="rgcs-vchip">-' + rbShort(P.vProd) + '</span>';
     if (P.vShip > 0) chips += '<span class="rgcs-vchip is-ship">Diskon Ongkir</span>';
     else if (state.useShip && !state.rateKey && list.some(function (v) { return v.sec === 'ship' && v.applicable; })) chips += '<span class="rgcs-vchip is-ship">Diskon Ongkir</span>';
-    // Voucher Toko = potongan produk, di dalam kartu toko. Baris Voucher = ringkasan semua voucher.
-    var adaToko = list.some(function (v) { return v.sec === 'disc'; });
-    $('[data-rgcs-vtokorow]').hidden = !adaToko;
-    $('[data-rgcs-vtoko]').innerHTML = P.vProd > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vProd) + '</span>' : '<span class="rgcs-muted">Pilih voucher</span>';
     $('[data-rgcs-vchips]').innerHTML = chips || '<span class="rgcs-muted">Pilih voucher</span>';
 
     // Halaman Pilih Voucher.
@@ -724,6 +768,7 @@
     var sub = P.sub, ship = P.ship, fee = P.fee;
     var save = savings();
     renderVouchers(P);
+    renderKode(P);
     $('[data-rgcs-count]').textContent = 'Total ' + itemCount() + ' Produk';
     $('[data-rgcs-ordertotal]').textContent = rupiah(sub + ship);
     $('[data-rgcs-subtotal]').textContent = rupiah(sub + save);
@@ -732,11 +777,12 @@
     var potong = function (sel, n) { var el = $(sel); el.textContent = (n > 0 ? '-' : '') + rupiah(n); el.className = n > 0 ? 'rgcs-accent' : ''; };
     $('[data-rgcs-fee]').textContent = rupiah(fee);
     potong('[data-rgcs-vprod]', P.vProd);
+    potong('[data-rgcs-vkode]', P.vKode);
     potong('[data-rgcs-vship]', P.vShip);
     $('[data-rgcs-grand]').textContent = rupiah(P.total);
     $('[data-rgcs-total]').textContent = rupiah(P.total);
     potong('[data-rgcs-save]', save);
-    var hemat = save + P.vProd + P.vShip;
+    var hemat = save + P.vProd + P.vKode + P.vShip;
     $('[data-rgcs-barsave]').hidden = hemat <= 0;
     $('[data-rgcs-barsaveval]').textContent = rupiah(hemat);
     setBusy(state.busy);
@@ -808,6 +854,7 @@
 
   function finish(order, status) {
     clearStoreCart();
+    state.selesai = true; clearTimeout(formT); formToken('');
     if (CFG.thankyouUrl) {
       var sep = CFG.thankyouUrl.indexOf('?') === -1 ? '?' : '&';
       window.location.href = CFG.thankyouUrl + sep + 'order=' + encodeURIComponent(order.order_code) + '&status=' + status;
@@ -868,10 +915,12 @@
       rate_key: state.rateKey,
       use_voucher_product: state.useProd,
       use_voucher_shipping: state.useShip,
+      voucher_kode: state.kode ? state.kode.code : '',
       pixels: (CFG.pixels || []).map(function (p) { return p.key; }),
       fbp: cookie('_fbp'),
       fbc: fbc(),
-      payment_method: state.pay
+      payment_method: state.pay,
+      formulir: formToken()
     }, utmParams());
 
     if (isCod()) {
@@ -881,6 +930,7 @@
         finish(res, 'cod');
       }).catch(function (e2) {
         setBusy(false);
+        if (e2.status === 410) lepasKode();
         if (e2.status === 409) loadRates();
         showMessage(e2.message);
       });
@@ -892,6 +942,7 @@
       openSnap(res[0]);
     }).catch(function (e2) {
       setBusy(false);
+      if (e2.status === 410) lepasKode();
       if (e2.status === 409) loadRates();
       showMessage(e2.message);
     });
@@ -901,6 +952,13 @@
   ['name', 'phone', 'email', 'address', 'note', 'drop_name', 'drop_phone'].forEach(function (n) {
     field(n).addEventListener('input', function () { state.pending = null; if (n.indexOf('drop_') === 0) showMessage(''); });
   });
+
+  // Simpan otomatis saat mengetik, saat memilih di checkout, dan saat halaman ditinggalkan.
+  ['name', 'phone', 'email', 'address', 'district_search', 'note'].forEach(function (n) {
+    field(n).addEventListener('input', function () { if (n !== 'note') rememberAddress(); jadwalFormulir(); });
+  });
+  root.addEventListener('click', function (e) { if (!e.target.closest('.rgcs-back,[data-rgcs-submit],[data-rgcs-forget]')) jadwalFormulir(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && formT) simpanFormulir(); });
 
   $('[data-rgcs-drop]').addEventListener('change', function () { $('[data-rgcs-dropisi]').hidden = !this.checked; state.pending = null; });
 
@@ -930,6 +988,8 @@
   $('[data-rgcs-shipopts]').addEventListener('click', onRateClick);
   $('[data-rgcs-rates]').addEventListener('click', onRateClick);
   $('[data-rgcs-vlist]').addEventListener('click', onVoucherToggle);
+  $('[data-rgcs-kodeform]').addEventListener('submit', pakaiKode);
+  $('[data-rgcs-kodeon]').addEventListener('click', function (e) { if (e.target.closest('[data-kodehapus]')) lepasKode(); });
   $('[data-rgcs-submit]').addEventListener('click', submit);
   $('[data-rgcs-tanya]').addEventListener('click', function () {
     var isi = $('[data-rgcs-tanya-isi]'), pct = parseFloat(CFG.feePercent) || 0;
