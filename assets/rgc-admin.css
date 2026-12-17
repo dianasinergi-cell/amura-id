@@ -138,3 +138,25 @@ a.rgc-stat { text-decoration: none; color: inherit; }
 .rgc-forms .rgc-card { margin: 0; }
 .rgc-form .rgc-top .button { white-space: nowrap; }
 @media (max-width: 782px) { .rgc-form .rgc-top { flex-direction: column; align-items: flex-start; } .rgc-form .rgc-filter { overflow-x: auto; max-width: 100%; } .rgc-form .rgc-filter li { flex: none; white-space: nowrap; } }
+
+/* Voucher Toko Saya */
+.rgc-vlist { list-style: none; margin: 0; padding: 0; }
+.rgc-vlist header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rgc-vlist header div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rgc-vlist code { font-size: 18px; font-weight: 700; padding: 6px 12px; border: 1px dashed #c2570c; border-radius: 8px; }
+.rgc-vlist h2 { margin: 12px 0 8px; }
+.rgc-vlist dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 0 0 16px; }
+.rgc-vlist dt { font-size: 13px; color: #6b5560; }
+.rgc-vlist dd { margin: 2px 0 0; line-height: 1.5; }
+.rgc-vlist form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rgc-vform { max-width: 720px; }
+.rgc-vform label { display: block; margin-bottom: 14px; font-weight: 600; }
+.rgc-vform label[hidden] { display: none; }
+.rgc-vform input:not([type=hidden]), .rgc-vform select { display: block; width: 100%; margin-top: 6px; font-weight: 400; }
+.rgc-vform small { display: block; margin-top: 4px; font-weight: 400; color: #6b5560; }
+.rgc-vkode { display: flex; gap: 8px; align-items: flex-end; }
+.rgc-vkode input { flex: 1; min-width: 0; }
+.rgc-vkode button { white-space: nowrap; }
+.rgc-v2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+@media (max-width: 600px) { .rgc-v2 { grid-template-columns: 1fr; } }
+.rgc-vform .rgc-card h2 { margin: 0 0 14px; }

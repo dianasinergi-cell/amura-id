@@ -29,12 +29,6 @@ class RGC_Orders {
         update_option('rgc_orders_kode', '1');
     }
 
-    /** Berapa kali sebuah kode terpakai: order lunas, COD, dan yang masih menunggu bayar kurang dari sehari. */
-    public static function pakai_kode($kode) {
-        global $wpdb;
-        return (int) $wpdb->rows("SELECT COUNT(*) n FROM am_rgc_orders WHERE voucher_kode=? AND (payment_status IN ('paid','cod') OR (payment_status='pending' AND created_at>=?))", $kode, gmdate('Y-m-d H:i:s', current_time('timestamp') - DAY_IN_SECONDS))[0]->n;
-    }
-
     public static function create($data) {
         global $wpdb;
         $now = current_time('mysql');
@@ -115,8 +109,8 @@ class RGC_Orders {
         }
         if ($args['search'] !== '') {
             $like = '%' . $wpdb->esc_like($args['search']) . '%';
-            $where[] = '(lower(order_code) LIKE lower(%s) OR lower(customer_name) LIKE lower(%s) OR lower(customer_phone) LIKE lower(%s) OR lower(resi) LIKE lower(%s))';
-            array_push($params, $like, $like, $like, $like);
+            $where[] = '(lower(order_code) LIKE lower(%s) OR lower(customer_name) LIKE lower(%s) OR lower(customer_phone) LIKE lower(%s) OR lower(resi) LIKE lower(%s) OR voucher_kode = %s)';
+            array_push($params, $like, $like, $like, $like, strtoupper($args['search']));
         }
         $offset = max(0, ((int) $args['page'] - 1) * (int) $args['per_page']);
         $sql_where = implode(' AND ', $where);
