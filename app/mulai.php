@@ -32,7 +32,7 @@ function get_option_safe() {
     try { return (string) get_option('amura_db'); } catch (PDOException $e) { return ''; }
 }
 
-define('RGT_VERSION', '2.28.0'); define('RGC_VERSION', '2.28.0');
+define('RGT_VERSION', '2.30.0'); define('RGC_VERSION', '2.30.0');
 define('RGT_DIR', AMURA_DIR . '/app/toko/'); define('RGT_URL', AMURA_URL . '/');
 define('RGC_URL', AMURA_URL . '/');
 
@@ -52,6 +52,12 @@ if ((string) get_option('amura_db') !== '1') {
     require __DIR__ . '/data-awal.php';
     amura_data_awal();
     update_option('amura_db', '1');
+}
+// Pindahan dari daftar akun CS lama ke peran per akun. Akun lain yang sudah ada tetap superadmin.
+if (get_option('amura_peran') === false) {
+    $cs = array_map('intval', (array) get_option('amura_cs_akun', array())); $peran = array();
+    foreach ($wpdb->rows('SELECT id FROM am_users') as $x) { $peran[(int) $x->id] = in_array((int) $x->id, $cs, true) ? 'cs' : 'superadmin'; }
+    update_option('amura_peran', $peran);
 }
 RGT_Import::pasang_ulasan();
 RGT_Import::pasang_harga();

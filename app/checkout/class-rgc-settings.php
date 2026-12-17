@@ -27,6 +27,7 @@ class RGC_Settings {
             'shipping_provider'  => 'tetap',
             'tetap_jawa' => 10000,
             'tetap_luar' => 25000,
+            'tetap_per_kg' => 'no',
             'tetap_etd_jawa' => '2-3',
             'tetap_etd_luar' => '4-7',
             // RajaOngkir (Komerce API V2)
