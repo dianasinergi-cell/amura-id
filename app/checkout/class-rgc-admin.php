@@ -75,7 +75,7 @@ class RGC_Admin {
         <div class="wrap rgc-admin">
             <div class="rgc-top">
                 <div><h1>Order</h1><p class="rgc-sub">30 hari terakhir</p></div>
-                <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=rgc-settings')); ?>">Pengaturan</a>
+                <?php if (amura_peran() === 'superadmin') : ?><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=rgc-settings')); ?>">Pengaturan</a><?php endif; ?>
             </div>
             <?php $this->notice(); ?>
             <div class="rgc-stats">
@@ -424,6 +424,7 @@ class RGC_Admin {
                     $this->field('tetap_etd_jawa', 'Estimasi Pulau Jawa (hari)', $s);
                     $this->field('tetap_luar', 'Ongkir luar Jawa (Rp)', $s, 'number', 'Per pesanan.');
                     $this->field('tetap_etd_luar', 'Estimasi luar Jawa (hari)', $s);
+                    $this->field('tetap_per_kg', 'Hitung per kg', $s, 'checkbox', 'Aktif: tarif di atas dikali berat paket. Sampai 1,3 kg dihitung 1 kg, sampai 2,3 kg dihitung 2 kg, dan seterusnya. Mati: satu tarif per pesanan, berapa pun beratnya.', array('label' => 'Kalikan tarif dengan berat paket'));
                     ?>
                 </table>
                 </section>
@@ -701,7 +702,7 @@ class RGC_Admin {
                 $new[$k] = max(0, (int) $in[$k]);
             }
         }
-        foreach (array('midtrans_production', 'lincah_sandbox', 'lincah_auto_ship', 'cod_enabled') as $k) {
+        foreach (array('midtrans_production', 'lincah_sandbox', 'lincah_auto_ship', 'cod_enabled', 'tetap_per_kg') as $k) {
             $new[$k] = (isset($in[$k]) && $in[$k] === 'yes') ? 'yes' : 'no';
         }
         if (isset($in['shipping_provider']) && in_array($in['shipping_provider'], array('tetap', 'lincah', 'rajaongkir'), true)) {

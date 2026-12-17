@@ -50,6 +50,42 @@ class RGT_Checkout {
         return $default * $items;
     }
 
+    /** Isi paket dari file Shopee: {SKU: jumlah}. Kosong kalau variasi atau produknya tidak ada di daftar. */
+    public static function isi($kode) {
+        static $d = null;
+        if ($d === null) { $d = (array) (json_decode((string) @file_get_contents(AMURA_DIR . '/app/isi-paket.json'), true)['isi'] ?? array()); }
+        return (array) ($d[$kode] ?? array());
+    }
+
+    /** Berat satuan per SKU, dari kolom Berat kirim di produk yang dijual satuan. */
+    private static function berat_satuan() {
+        static $b = null;
+        if ($b !== null) { return $b; }
+        $b = array();
+        foreach (get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'any', 'posts_per_page' => -1)) as $p) {
+            $w = (int) get_post_meta($p->ID, '_rgt_weight', true);
+            if ($w < 1) { continue; }
+            $kode = array((string) get_post_meta($p->ID, '_rgt_shopee_id', true));
+            if (preg_match_all('/shp-(\d+)/', (string) get_post_meta($p->ID, '_rgt_variants', true), $m)) { $kode = $m[1]; }
+            foreach ($kode as $k) {
+                $isi = self::isi($k);
+                if (count($isi) === 1 && reset($isi) === 1) { $b += array(key($isi) => $w); }
+            }
+        }
+        return $b;
+    }
+
+    /** Berat satu pilihan (gram) = jumlah berat semua isinya. Contoh: paket berisi 4 produk = berat keempatnya. */
+    public static function berat_pilihan($post_id, $rgc_id = '') {
+        $sendiri = (int) get_post_meta($post_id, '_rgt_weight', true) > 0;
+        if (preg_match('/^shp-(\d+)$/', (string) $rgc_id, $m) && self::isi($m[1])) { $isi = self::isi($m[1]); }
+        else { $isi = $sendiri ? array() : self::isi((string) get_post_meta($post_id, '_rgt_shopee_id', true)); }
+        if (!$isi) { return self::weight($post_id); }
+        $s = self::berat_satuan(); $bawaan = max(1, (int) RGT_Settings::get('weight_default')); $w = 0;
+        foreach ($isi as $sku => $n) { $w += ($s[$sku] ?? $bawaan) * $n; }
+        return $w;
+    }
+
     /** ID produk toko untuk setiap ID checkout (produk atau varian). */
     public static function post_ids() {
         $map = array();
@@ -114,7 +150,7 @@ class RGT_Checkout {
                 }
                 $flash = $p['flash_end'] && $p['flash_price'] > 0 ? (int) $p['flash_price'] : 0;
                 $base = array(
-                    'weight'        => self::weight($post->ID),
+                    'weight'        => self::berat_pilihan($post->ID, $p['rgc_id']),
                     'image'         => $p['images'] ? $p['images'][0] : '',
                     'compare_price' => (int) $p['original'],
                 );
@@ -130,7 +166,7 @@ class RGT_Checkout {
                     }
                     $price = $flash ? $flash : ($v['price'] ? (int) $v['price'] : (int) $p['price']);
                     if ($price > 0) {
-                        $cache[$v['rgc_id']] = array_merge($base, $v['image'] !== '' ? array('image' => $v['image']) : array(), !empty($v['original']) ? array('compare_price' => (int) $v['original']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'], 'variant' => $v['name'], 'price' => $price);
+                        $cache[$v['rgc_id']] = array_merge($base, array('weight' => self::berat_pilihan($post->ID, $v['rgc_id'])), $v['image'] !== '' ? array('image' => $v['image']) : array(), !empty($v['original']) ? array('compare_price' => (int) $v['original']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'], 'variant' => $v['name'], 'price' => $price);
                     }
                 }
             }

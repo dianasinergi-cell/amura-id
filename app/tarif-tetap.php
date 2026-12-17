@@ -23,7 +23,8 @@ class AMR_TarifTetap {
         $jawa = $cek(self::JAWA);
         if (!$jawa && !$cek(self::LUAR)) { return new WP_Error('wilayah', 'Wilayah tidak dikenal. Pilih ulang provinsi.'); }
         $k = $jawa ? 'jawa' : 'luar';
+        $kg = RGC_Settings::get('tetap_per_kg') === 'yes' ? max(1, (int) ceil(((int) $paket['weight_grams'] - 300) / 1000)) : 1;
         return array(array('key' => 'reguler', 'courier' => 'reguler', 'courier_name' => 'Reguler', 'service' => 'REG', 'service_name' => '',
-            'cost' => (int) RGC_Settings::get('tetap_' . $k), 'etd' => (string) RGC_Settings::get('tetap_etd_' . $k)));
+            'cost' => (int) RGC_Settings::get('tetap_' . $k) * $kg, 'etd' => (string) RGC_Settings::get('tetap_etd_' . $k)));
     }
 }
