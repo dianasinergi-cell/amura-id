@@ -31,10 +31,11 @@ class RGT_CS {
     private static function pasang() {
         if (get_option('rgt_cs_db') === '1') { return; }
         global $wpdb;
-        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_cs (id INTEGER PRIMARY KEY AUTOINCREMENT, kunci TEXT UNIQUE NOT NULL, nama TEXT NOT NULL, who TEXT NOT NULL DEFAULT '', dibuat INTEGER NOT NULL, terakhir INTEGER NOT NULL,
+        $id = $wpdb->driver === 'pgsql' ? 'BIGSERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; // PostgreSQL tidak kenal AUTOINCREMENT
+        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_cs (id $id, kunci TEXT UNIQUE NOT NULL, nama TEXT NOT NULL, who TEXT NOT NULL DEFAULT '', dibuat INTEGER NOT NULL, terakhir INTEGER NOT NULL,
                 baca_admin INTEGER NOT NULL DEFAULT 0, baca_pembeli INTEGER NOT NULL DEFAULT 0, blokir INTEGER NOT NULL DEFAULT 0);
             CREATE INDEX IF NOT EXISTS am_cs_terakhir ON am_cs (terakhir);
-            CREATE TABLE IF NOT EXISTS am_cs_pesan (id INTEGER PRIMARY KEY AUTOINCREMENT, cs_id INTEGER NOT NULL REFERENCES am_cs(id) ON DELETE CASCADE, dari TEXT NOT NULL, isi TEXT NOT NULL, produk TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS am_cs_pesan (id $id, cs_id BIGINT NOT NULL REFERENCES am_cs(id) ON DELETE CASCADE, dari TEXT NOT NULL, isi TEXT NOT NULL, produk TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL);
             CREATE INDEX IF NOT EXISTS am_cs_pesan_cs ON am_cs_pesan (cs_id, id);");
         update_option('rgt_cs_db', '1');
     }
