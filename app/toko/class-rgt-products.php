@@ -16,7 +16,7 @@ class RGT_Products {
             'price'          => array('Harga jual (Rp)', 'number', 'Harga normal yang dibayar pembeli. '),
             'price_original' => array('Harga coret (Rp)', 'number', 'Harga sebelum diskon. Kosongkan jika tidak ada.'),
             'rgc_id'         => array('ID checkout', 'text', 'ID produk di Pengaturan Checkout → Pengaturan → Produk, mis. <code>kgs-serum</code>. Terisi otomatis saat produk disimpan.'),
-            'weight'         => array('Berat kirim (gram)', 'number', 'Untuk ongkir. Kosongkan untuk memakai berat default di Pengaturan Toko.'),
+            'weight'         => array('Berat kirim (gram)', 'number', 'Untuk ongkir. Di produk satuan, isi berat 1 pcs beserta kemasannya. Berat paket dan bundling dihitung otomatis dari isinya, jadi di sana boleh dikosongkan.'),
             'bpom'           => array('No. BPOM', 'text', 'Mis. NA18230100123. Tampil di halaman produk.'),
             'sold'           => array('Terjual', 'number', 'Isi dengan angka penjualan yang sebenarnya. Kosongkan untuk menyembunyikan.'),
             'rating'         => array('Rating', 'text', 'Mis. 4.9'),
