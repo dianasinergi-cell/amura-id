@@ -268,6 +268,16 @@ class RGT_Content {
             $f = get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'publish', 'numberposts' => 1, 'meta_key' => '_rgt_shopee_id', 'meta_value' => (string) $sid));
             if ($f) { $out[$f[0]->post_name] = $i; }
         }
+        // "paket" di berkas memakai nomor Shopee; di toko dipakai slug produknya.
+        foreach ($out as $k => $i) {
+            if (empty($i['paket'])) { continue; }
+            $l = array();
+            foreach ((array) $i['paket'] as $sid) {
+                $f = get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'publish', 'numberposts' => 1, 'meta_key' => '_rgt_shopee_id', 'meta_value' => (string) $sid));
+                if ($f) { $l[] = $f[0]->post_name; }
+            }
+            $out[$k]['paket'] = $l;
+        }
         return (object) $out;
     }
 

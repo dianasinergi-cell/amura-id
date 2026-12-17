@@ -167,6 +167,7 @@ class RGC_Admin {
                         <a href="<?php echo esc_url('https://wa.me/' . $wa); ?>" target="_blank"><?php echo esc_html($o->customer_phone); ?></a><br>
                         <?php echo esc_html($o->customer_email); ?></p>
                     <p><?php echo nl2br(esc_html($o->address)); ?><br><?php echo esc_html($o->district_label); ?></p>
+                    <?php $drop = json_decode((string) $o->utm, true) ?: array(); if (!empty($drop['dropship_name'])) : ?><p><strong>Kirim sebagai Dropshipper</strong><br>Pengirim di label: <?php echo esc_html($drop['dropship_name'] . ' (' . ($drop['dropship_phone'] ?? '') . ')'); ?></p><?php endif; ?>
                     <?php if ($o->note) : ?><p><em>Catatan: <?php echo esc_html($o->note); ?></em></p><?php endif; ?>
                 </div>
                 <div class="rgc-card">

@@ -154,6 +154,8 @@
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     cart: '<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19" r="1.5" fill="currentColor"/></svg>',
+    chat2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 3.8c4.3 0 7.6 2.8 7.6 6.3s-3.3 6.3-7.6 6.3c-.9 0-1.7-.1-2.5-.3L3.4 17.6l.8-3.3C2.800 13.200 2 11.700 2 10.100c0-3.500 3.300-6.300 7.600-6.300z"/><path d="M19.300 9.300c1.700 1.100 2.700 2.700 2.700 4.500 0 1.500-.7 2.800-1.800 3.800l.6 2.700-3.200-1.200c-.7.200-1.400.3-2.200.3-1.900 0-3.600-.6-4.800-1.600"/><g fill="currentColor" stroke="none"><circle cx="6.500" cy="10.100" r=".95"/><circle cx="9.600" cy="10.100" r=".95"/><circle cx="12.700" cy="10.100" r=".95"/></g></svg>',
+    cartplus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 4h2.700l2.700 12h10.600l2.600-9.200H5.900M13 9v4.600M10.700 11.300h4.600"/><g fill="currentColor" stroke="none"><circle cx="9.300" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/></g></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/></svg>',
     chev: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     sort: '<svg viewBox="0 0 24 24"><path d="M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4m0 16l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -272,7 +274,7 @@
       }).join('') + '</div>' : '') +
       '<div class="rgt-hero-actions">' +
       '<button type="button" class="rgt-follow' + (followed ? ' on' : '') + '" data-follow>' + (followed ? 'Mengikuti' : '+ Ikuti') + '</button>' +
-      (s.chat_url ? '<a class="rgt-chat" href="' + esc(s.chat_url) + '" target="_blank" rel="noopener">' + I.chat + 'Chat</a>' : '') +
+      '<a class="rgt-chat" href="#/chat" data-chat>' + I.chat + 'Chat</a>' +
       '</div></div>';
   }
 
@@ -302,7 +304,7 @@
         '<div class="rgt-cover-info"><h1><button type="button" data-info aria-expanded="' + infoBuka + '">' + esc(s.name) + I.chev + '</button></h1>' +
         '<p>' + meta.join('<i></i>') + '</p><small>Toko resmi Amura</small></div>' +
         '<div class="amr-aksi"><button type="button" class="rgt-cover-follow' + (followed ? ' on' : '') + '" data-follow>' + (followed ? 'Mengikuti' : '+ Ikuti') + '</button>' +
-        (s.chat_url ? '<a class="rgt-cover-chat" href="' + esc(s.chat_url) + '" target="_blank" rel="noopener">' + I.chat + '<span>Chat</span></a>' : '') + '</div>' +
+        '<a class="rgt-cover-chat" href="#/chat" data-chat>' + I.chat + '<span>Chat</span></a>' + '</div>' +
       '</div>' +
       (s.stats && s.stats.length ? '<div class="rgt-cover-stats">' + s.stats.slice(0, 4).map(function (x, i) {
         return '<span>' + (icons[i] || '') + esc(x) + '</span>';
@@ -485,7 +487,7 @@
   // Bar atas untuk layar lebar, di semua halaman toko.
   function barAtas(q) {
     var s = D.store;
-    return '<div class="amr-bar"><div class="amr-bar1"><a href="#/">Beranda</a><a href="#/produk">Semua Produk</a><a href="#/kategori">Kategori</a><i></i>' + (s.chat_url ? '<a href="' + esc(s.chat_url) + '" target="_blank" rel="noopener">Bantuan</a>' : '') + '<a href="#/keranjang">Keranjang Saya</a></div>' +
+    return '<div class="amr-bar"><div class="amr-bar1"><a href="#/">Beranda</a><a href="#/produk">Semua Produk</a><a href="#/kategori">Kategori</a><i></i>' + '<a href="#/chat" data-chat>Chat Penjual</a>' + '<a href="#/keranjang">Keranjang Saya</a></div>' +
       '<div class="amr-bar2"><a class="amr-merek" href="#/"><b>amura</b><span>Official Store</span></a><form data-search><input type="search" name="q" aria-label="Cari di toko ini" placeholder="Cari di toko ini" value="' + esc(q || '') + '"><button type="submit" aria-label="Cari">' + I.search + '</button></form>' +
       '<a class="rgt-cart-btn" href="#/keranjang" aria-label="Keranjang">' + I.cart + '<span class="rgt-cart-count"></span></a></div></div>';
   }
@@ -587,17 +589,34 @@
   /* ---------- Live layar penuh (tarik header ke bawah) ---------- */
   var liveNow = null;
   function siaran() { return !!liveNow && liveNow.kind === 'yt'; }
-  // Di luar jam siaran: jendela yang sama memutar siaran ulang, tanpa tulisan LIVE.
+  // Di luar jam siaran: jendela yang sama memutar video promo, tanpa tulisan LIVE.
+  var BATANG = '<span class="rgt-bars"><i></i><i></i><i></i></span>';
+  // Admin menyalakan tanda LIVE di Sesi Live: jendela bertuliskan LIVE dan membuka link siaran. Mati sendiri saat waktunya habis.
+  function tandaLive() { var t = D.live && D.live.tanda; return t && t.until > now() ? t : null; }
+  function mountTanda(t) {
+    if (liveKind === 'tanda') return;
+    removeLive();
+    if (closedKey() === 'tanda' + t.until) return;
+    var pop = basePop('mp4', 'tanda' + t.until), ke = ' href="' + esc(t.url) + '" target="_blank" rel="noopener"', v = D.store.live_klip || D.store.live_video;
+    pop.innerHTML = '<span class="rgt-livepop-badge">LIVE</span><button type="button" class="rgt-livepop-close" aria-label="Tutup pop-up live">&times;</button>' +
+      '<a class="rgt-livepop-media"' + ke + ' aria-label="Tonton live ' + esc(D.store.name || '') + '">' + (v ? '<video src="' + esc(v) + '" autoplay muted loop playsinline></video>' : '<img src="' + esc(D.store.logo || '') + '" alt="">') + '</a>' +
+      '<a class="rgt-livepop-cta"' + ke + '>' + BATANG + 'Live &rsaquo;</a>';
+    document.body.appendChild(pop); livePop = pop; liveKind = 'tanda'; aturPop();
+    var geser = makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta');
+    pop.addEventListener('click', function (e) { if (geser() && e.target.closest('a')) e.preventDefault(); });
+    setTimeout(function () { if (liveKind === 'tanda') { removeLive(); mountPromo(); } }, Math.min(t.until - now() + 500, 2147483000));
+  }
   function mountPromo() {
+    var tanda = tandaLive(); if (tanda) { setLiveNow(null); mountTanda(tanda); return; }
     if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
     setLiveNow({ kind: 'mp4', title: D.store.live_judul || D.store.name || 'Amura' });
     if (liveKind === 'promo') return;
     removeLive();
     if (closedKey() === 'promo') return;
     var pop = basePop('mp4', 'promo');
-    pop.innerHTML = '<span class="rgt-livepop-badge amr-diam">SIARAN ULANG</span><button type="button" class="rgt-livepop-close" aria-label="Tutup siaran ulang">&times;</button>' +
-      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton siaran ulang"><video src="' + esc(D.store.live_klip || D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
-      '<button type="button" class="rgt-livepop-cta" data-liveopen>Tonton &rsaquo;</button>';
+    pop.innerHTML = '<span class="rgt-livepop-badge">VIDEO</span><button type="button" class="rgt-livepop-close" aria-label="Tutup video">&times;</button>' +
+      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton video"><video src="' + esc(D.store.live_klip || D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
+      '<button type="button" class="rgt-livepop-cta" data-liveopen>' + BATANG + 'Tonton &rsaquo;</button>';
     document.body.appendChild(pop); livePop = pop; liveKind = 'promo'; aturPop();
     bindPopOpen(pop, makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta'));
   }
@@ -720,7 +739,7 @@
     el.className = 'rgt-liveful' + (chat ? ' has-chat chat-off' : '');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Siaran ulang ') + (D.store.name || ''));
+    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Video ') + (D.store.name || ''));
     el.style.setProperty('--rgt-accent', getComputedStyle(app).getPropertyValue('--rgt-accent') || '#c2570c');
     var logo = D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '<span>' + esc((D.store.name || 'R').charAt(0)) + '</span>';
     var web = !!(D.live && D.live.web);
@@ -758,7 +777,7 @@
       '<div class="rgt-ls-menu" hidden>' +
         '<a href="#/keranjang" data-lgo>' + I.cart + 'Keranjang belanja <span data-lcartcount>' + (cartCount() || '') + '</span></a>' +
         (D.store.live_url ? '<a href="' + esc(D.store.live_url) + '" target="_blank" rel="noopener">' + I.bolt + 'Tonton di tempat lain</a>' : '') +
-        (D.store.chat_url ? '<a href="' + esc(D.store.chat_url) + '" target="_blank" rel="noopener">' + I.chat + 'Chat penjual</a>' : '') +
+        '<a href="#/chat" data-chat>' + I.chat + 'Chat penjual</a>' +
       '</div>' +
       '<div class="rgt-lsheet" role="dialog" aria-label="Keranjang Live" aria-hidden="true"></div>' +
       '<div class="rgt-qsheet" role="dialog" aria-label="Pilih varian dan jumlah" aria-hidden="true"></div>' +
@@ -1196,12 +1215,95 @@
     if (inRoutines.length) out += '<div class="amr-grup"><h2>Bagian dari Rutinitas</h2>' + inRoutines.map(routineCard).join('') + '</div>';
     var related = products.filter(function (x) { return x.slug !== p.slug && x.categories.some(function (c) { return p.categories.indexOf(c) !== -1; }); }).slice(0, 10);
     if (related.length) out += '<div class="amr-grup amr-serupa"><h2>Kamu Mungkin Juga Suka</h2>' + grid(related) + '</div>';
-    out += '<div class="rgt-spacer"></div><div class="rgt-buybar">' +
-      (s.chat_url ? '<a class="rgt-buy-chat" href="' + esc(s.chat_url) + '" target="_blank" rel="noopener" aria-label="Chat penjual">' + I.chat + '<span>Chat</span></a>' : '') +
-      '<button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cart + '<span>Keranjang</span></button>' +
-      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (p.stock === 0 ? 'Stok Habis' : !(price > 0) ? 'Belum Tersedia' : (sudahGabung() ? 'Gabung & Checkout<b>+' + rp(price) + '</b>' : (pot ? 'Beli Dengan Voucher' : 'Beli Sekarang') + '<b>' + rp(price - pot) + '</b>')) + '</button></div></div>';
+    out += '<div class="rgt-spacer"></div>' + buyBar(p, price, soldOut) + '</div>';
     return out;
   }
+
+  // Bar bawah halaman produk dan halaman ulasan: chat, keranjang, beli.
+  function buyBar(p, price, soldOut) {
+    var pot = price > 0 ? voucherDiscount(activeVoucher(price), price) : 0;
+    return '<div class="rgt-buybar">' +
+      '<a class="rgt-buy-chat" href="#/chat" data-chat="' + esc(p.slug) + '" role="button" aria-label="Chat penjual">' + I.chat2 + '<span>Chat</span></a>' +
+      '<button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cartplus + '<span>Keranjang</span></button>' +
+      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (p.stock === 0 ? 'Stok Habis' : !(price > 0) ? 'Belum Tersedia' : (sudahGabung() ? 'Gabung & Checkout<b>+' + rp(price) + '</b>' : (pot ? 'Beli Dengan Voucher' : 'Beli Sekarang') + '<b>' + rp(price - pot) + '</b>')) + '</button></div>';
+  }
+
+  /* ---------- chat pembeli dengan admin ---------- */
+  var cs = { d: null, m: [], akhir: 0, t: 0, produk: '', baca: 0, galat: '' };
+  function csData() { var x = store.get('amura_chat', null); return x && x.k ? x : null; }
+  function csApi(path, b) {
+    return fetch(D.cs + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), credentials: 'omit' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.message || 'Pesan gagal dikirim. Coba lagi.'); e.kode = r.status; throw e; } return j; });
+    });
+  }
+  function csTerima(m) { (m || []).forEach(function (x) { if (x.id > cs.akhir) { cs.m.push(x); cs.akhir = x.id; } }); }
+  function csTanda(n) { document.documentElement.classList.toggle('cs-baru', n > 0); }
+  function csProduk(slug, tombol) {
+    var p = bySlug[slug]; if (!p) return '';
+    var v = murah(p);
+    return '<div class="cs-prod"><img src="' + esc(vimgOf(p, v)) + '" alt=""><div><span>' + esc(p.name) + '</span><b>' + rp(unitPrice(p, v)) + '</b></div>' + (tombol ? '<button type="button" data-cs="lepas" aria-label="Jangan sertakan produk ini">&times;</button>' : '') + '</div>';
+  }
+  function csJam(t) { var d = new Date(t * 1000), h = new Date(); return (d.toDateString() === h.toDateString() ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ') + ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2); }
+  function csIsi() {
+    if (!cs.d) return;
+    var l = cs.d.querySelector('[data-csl]');
+    l.innerHTML = '<p class="cs-ket">Tulis pertanyaan Anda di sini. Admin akan membalas di chat ini, jadi buka lagi halaman ini dari perangkat yang sama.</p>' + cs.m.map(function (x) {
+      return '<div class="' + (x.d === 'admin' ? 'dia' : 'kita') + '">' + (x.p ? csProduk(x.p) : '') + (x.x ? '<p>' + esc(x.x) + '</p>' : '') + '<small>' + csJam(x.t) + (x.d !== 'admin' && x.id <= cs.baca ? ' · Dibaca' : '') + '</small></div>';
+    }).join('');
+    l.scrollTop = l.scrollHeight;
+    cs.d.querySelector('[data-csp]').innerHTML = cs.produk ? '<small>Ikut terkirim bersama pesan Anda</small>' + csProduk(cs.produk, true) : '';
+    cs.d.querySelector('[data-csn]').hidden = !!csData();
+  }
+  function csGalat(t) { if (!cs.d) return; var e = cs.d.querySelector('[data-cse]'); e.textContent = t || ''; e.hidden = !t; }
+  function csBaca() {
+    var x = csData(); if (!x || !cs.d || document.hidden) return;
+    csApi('/baca', { token: x.k, after: cs.akhir }).then(function (r) {
+      var n = cs.m.length, b = cs.baca; csTerima(r.m); cs.baca = r.dibaca || 0; csTanda(0);
+      if (cs.m.length !== n || cs.baca !== b) csIsi();
+    }).catch(function (e) { if (e.kode === 404) { store.set('amura_chat', null); cs.m = []; cs.akhir = 0; csIsi(); } });
+  }
+  function csIntip() {
+    var x = csData(); if (!x || cs.d || document.hidden) return;
+    csApi('/baca', { token: x.k, intip: 1 }).then(function (r) { csTanda(r.baru || 0); }).catch(function () {});
+  }
+  function csKirim(teks, produk) {
+    var x = csData(), d = cs.d, nama = d.querySelector('#cs-nama'), b = d.querySelector('.cs-kirim');
+    if (b.disabled) return;
+    if (!x && nama.value.trim().length < 2) { csGalat('Isi nama dulu.'); nama.focus(); return; }
+    if (!teks && !produk) return;
+    b.disabled = true; csGalat('');
+    csApi('', { token: x ? x.k : '', name: x ? '' : nama.value.trim(), text: teks, produk: produk || '', after: cs.akhir, website: d.querySelector('[name=website]').value }).then(function (r) {
+      if (r.token) store.set('amura_chat', { k: r.token });
+      csTerima(r.m); var t = d.querySelector('#cs-teks'); if (teks && t.value.trim() === teks) t.value = '';
+      if (produk) cs.produk = '';
+      csIsi(); if (teks) t.focus();
+    }).catch(function (e) {
+      if (e.kode === 400 && x && /nama/i.test(e.message)) { store.set('amura_chat', null); csIsi(); csGalat('Chat lama sudah dihapus. Isi nama untuk memulai lagi.'); return; }
+      csGalat(e.kode ? e.message : 'Koneksi terputus. Pesan belum terkirim.');
+    }).then(function () { b.disabled = false; });
+  }
+  function bukaChat(slug) {
+    if (cs.d) return;
+    var rt = parseRoute().parts; if (!slug && rt[0] === 'p') slug = rt[1];
+    var d = document.createElement('dialog'), s = D.store; cs.d = d; cs.produk = bySlug[slug] ? slug : '';
+    d.className = 'cs-chat'; d.setAttribute('aria-label', 'Chat penjual');
+    d.innerHTML = '<header><button type="button" data-cs="tutup" aria-label="Tutup chat">' + I.back + '</button>' + (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '') + '<div><b>' + esc(s.name) + '</b><small>Chat dengan admin</small></div></header>' +
+      '<div class="cs-l" data-csl role="log" aria-live="polite"></div><div data-csp></div><p class="cs-e" data-cse role="alert" hidden></p>' +
+      '<form><div data-csn><label for="cs-nama">Nama Anda</label><input id="cs-nama" maxlength="40" autocomplete="name"></div><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="cs-hp">' +
+      '<div class="cs-b"><label class="cs-hp" for="cs-teks">Tulis pesan</label><textarea id="cs-teks" rows="1" maxlength="1000" placeholder="Tulis pesan"></textarea><button class="cs-kirim">Kirim</button></div></form>';
+    d.addEventListener('click', function (e) {
+      if (e.target === d) { d.close(); return; }
+      var t = e.target.closest('[data-cs]'); if (!t) return;
+      if (t.getAttribute('data-cs') === 'tutup') d.close(); else { cs.produk = ''; csIsi(); d.querySelector('#cs-teks').focus(); }
+    });
+    var f = d.querySelector('form'), t = d.querySelector('#cs-teks');
+    f.addEventListener('submit', function (e) { e.preventDefault(); var x = t.value.trim(); if (x) csKirim(x, cs.produk); });
+    t.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); f.requestSubmit(); } });
+    d.addEventListener('close', function () { clearInterval(cs.t); cs.d = null; d.remove(); });
+    document.body.appendChild(d); d.showModal(); csIsi(); csBaca(); cs.t = setInterval(csBaca, 4000);
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-chat]'); if (t) { e.preventDefault(); e.stopPropagation(); bukaChat(t.getAttribute('data-chat')); } }, true);
+  setInterval(csIntip, 30000); setTimeout(csIntip, 2500);
 
   function qtyControl(q, key) {
     return '<div class="rgt-qty" data-qtykey="' + key + '"><button type="button" data-qty="-1" aria-label="Kurangi">−</button><span>' + q + '</span><button type="button" data-qty="1" aria-label="Tambah">+</button></div>';
@@ -1563,7 +1665,11 @@
     return s;
   }
 
-  function urutUlasan(l) { return l.slice().sort(function (a, b) { return (b.bantu || 0) - (a.bantu || 0) || (b.tgl || '').localeCompare(a.tgl || ''); }); }
+  // Terbaik di atas: bintang tertinggi, lalu yang paling membantu, ada fotonya, tulisannya lengkap, dan terbaru.
+  function urutUlasan(l) {
+    var isi = function (rv) { return Math.floor(Math.min((rv.text || '').length + (rv.rinci || []).join('').length, 200) / 40); };
+    return l.slice().sort(function (a, b) { return b.rating - a.rating || (b.bantu || 0) - (a.bantu || 0) || (b.photos.length ? 1 : 0) - (a.photos.length ? 1 : 0) || isi(b) - isi(a) || (b.tgl || '').localeCompare(a.tgl || ''); });
+  }
   function ulasanProduk(p) { return urutUlasan(reviews.filter(function (rv) { return rv.product === p.slug; })); }
   // Ulasan produk lain di toko, yang sekategori didahulukan.
   function ulasanLain(p) {
@@ -1617,12 +1723,18 @@
       out += '<p class="amr-asal">Belum ada ulasan tertulis untuk produk ini.</p>';
       if (lain.length) out += '<h3 class="amr-ul-j">Penilaian produk lain di toko ini</h3><ul class="rgt-review-list">' + lain.slice(0, 3).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="' + url + '/toko">Lihat semua ulasan toko (' + reviews.length + ') ' + I.chev + '</a>';
     }
+    // Paket yang berisi produk lain: ulasan produk itu ditampilkan dengan labelnya sendiri.
+    var isiPaket = (info.paket || []).map(function (k) { return bySlug[k]; }).filter(function (q) { return q && ulasanProduk(q).length; });
+    if (isiPaket.length) out += '<h3 class="amr-ul-j">Ulasan produk yang ada di pilihan paket ini</h3>' + isiPaket.map(function (q) {
+      var lq = ulasanProduk(q);
+      return '<ul class="rgt-review-list">' + lq.slice(0, isiPaket.length > 1 ? 1 : 2).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="#/ulasan/' + encodeURIComponent(q.slug) + '">Lihat semua ulasannya (' + (lq.length + (TT[q.slug] ? TT[q.slug].n : 0)).toLocaleString('id-ID') + ') ' + I.chev + '</a>';
+    }).join('');
     return out + '</div>';
   }
 
   /* ---------- halaman Penilaian & Ulasan ---------- */
   function viewUlasan(p, toko) {
-    var st = reviewState, isi = ttIsi[p.slug], tt = !toko && TT[p.slug], semua = toko ? urutUlasan(reviews).concat(ttToko()) : ulasanProduk(p).concat(isi ? isi.l : tt ? ttBaris(p.slug, tt.c) : []), url = '#/ulasan/' + encodeURIComponent(p.slug);
+    var st = reviewState, isi = ttIsi[p.slug], tt = !toko && TT[p.slug], semua = urutUlasan(toko ? reviews.concat(ttToko()) : ulasanProduk(p).concat(isi ? isi.l : tt ? ttBaris(p.slug, tt.c) : [])), url = '#/ulasan/' + encodeURIComponent(p.slug);
     var berfoto = semua.filter(function (rv) { return rv.photos.length; });
     var vs = semua.map(function (rv) { return rv.variant; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     var l = semua.filter(function (rv) { return (!st.foto || rv.photos.length) && (!st.bintang || rv.rating === +st.bintang) && (!st.variasi || rv.variant === st.variasi); });
@@ -1635,9 +1747,8 @@
       '<label>Bintang ★<select data-ulpilih="bintang"><option value="">Semua</option>' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(st.bintang) === String(n) ? ' selected' : '') + '>' + n + ' (' + hitung(semua.filter(function (rv) { return rv.rating === n; }).length) + ')</option>'; }).join('') + '</select></label>' +
       (vs.length ? '<label>Variasi<select data-ulpilih="variasi"><option value="">Semua</option>' + vs.map(function (v) { return '<option' + (st.variasi === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
       (l.length ? '<ul class="rgt-review-list">' + l.slice(0, st.n || TT_PER).map(function (rv) { return reviewItem(rv, toko); }).join('') + '</ul>' + (muat ? '<p class="amr-ul-ket">Memuat ulasan lainnya…</p>' : sisa > 0 ? '<button type="button" class="amr-ul-lagi" data-ullagi>Tampilkan ulasan lainnya (' + sisa.toLocaleString('id-ID') + ')</button>' : '') + (isi && isi.gagal && !toko ? '<p class="amr-ul-ket">Sebagian ulasan gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>' : '') : '<div class="amr-ul-k"><p>' + (semua.length ? 'Tidak ada ulasan dengan saringan ini.' : 'Belum ada ulasan tertulis untuk produk ini.') + '</p>' + (semua.length || toko ? '' : '<a class="rgt-btn" href="' + url + '/toko">Lihat ulasan toko</a>') + '</div>') +
-      (semua.length ? '<p class="amr-ul-ket">Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
-      '<div class="rgt-spacer"></div><div class="rgt-buybar"><button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cart + '<span>Keranjang</span></button>' +
-      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'Stok Habis' : 'Beli Sekarang<b>' + rp(price) + '</b>') + '</button></div></div>';
+      (semua.length ? '<p class="amr-ul-ket">Diurutkan dari bintang tertinggi. Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
+      '<div class="rgt-spacer"></div>' + buyBar(p, price, soldOut) + '</div>';
   }
 
   function reviewStrip() {
@@ -1735,6 +1846,7 @@
     var r = parseRoute();
     var p0 = r.parts[0] || '';
     var html, isStore = true;
+    if (p0 === 'chat') { history.replaceState(history.state, '', '#/'); setTimeout(bukaChat, 0); r = parseRoute(); p0 = ''; }
     var rute = r.parts.join('/');
     if (rute !== ruteLalu) { halaman = 1; ruteLalu = rute; }
     activeCat = p0 === 'kategori' ? r.parts[1] || '' : '';

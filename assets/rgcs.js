@@ -204,8 +204,9 @@
         : '<span class="rgcs-thumb" aria-hidden="true">' + esc(p.name.charAt(0)) + '</span>';
       var strike = p.compare > p.price ? '<s class="rgcs-strike">' + rupiah(p.compare) + '</s>' : '';
       return '<div class="rgcs-product is-off" data-id="' + esc(p.id) + '">' + thumb +
-        '<div class="rgcs-pinfo"><span class="rgcs-pname">' + esc(p.name) + '</span>' +
-        '<div class="rgcs-pbottom"><span class="rgcs-prices"><span class="rgcs-price">' + rupiah(p.price) + '</span>' + strike + '</span>' +
+        '<div class="rgcs-pinfo"><span class="rgcs-pname">' + esc(p.variant ? p.name.slice(0, -(' - ' + p.variant).length) : p.name) + '</span>' +
+        (p.variant ? '<span class="rgcs-pvar">' + esc(p.variant) + '</span>' : '') +
+        '<div class="rgcs-pbottom"><span class="rgcs-prices"><span class="rgcs-price" data-harga>' + rupiah(p.price) + '</span>' + strike + '</span>' +
         '<div class="rgcs-qty">' +
           '<button type="button" data-step="-1" aria-label="Kurangi">&minus;</button>' +
           '<input type="number" min="0" max="50" value="0" inputmode="numeric" aria-label="Jumlah ' + esc(p.name) + '">' +
@@ -409,6 +410,7 @@
       '<span class="rgcs-addr-name">' + esc(field('name').value.trim()) + ' <small>(+62) ' + esc(phone) + '</small></span>' +
       '<span class="rgcs-addr-text">' + esc(field('address').value.trim()) + '</span>' +
       '<span class="rgcs-addr-text">' + esc(state.district.label.toUpperCase()) + ', ID</span>';
+    $('[data-rgcs-minitext]').innerHTML = '<b>' + esc(field('name').value.trim()) + '</b> ' + esc(field('address').value.trim());
   }
 
   // ------------------------------------------------------------------
@@ -564,7 +566,7 @@
     $('[data-rgcs-payinline]').innerHTML = items.slice(0, 5).map(function (it) {
       return '<button type="button" class="rgcs-payrow' + (it.sel ? ' is-sel' : '') + '" data-pay="' + esc(it.sel && it.m.group === VA_GROUP ? '__va' : it.key) + '">' +
         payIcon(it.m) + '<span class="rgcs-payrow-info"><span>' + esc(it.title) + '</span>' +
-        (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span>' +
+        (/qris/.test(it.m.key) ? '<small class="rgcs-qris"><b>DANA</b><b>GoPay</b><b>OVO</b><b>BCA</b>+ lainnya</small>' : it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span>' +
         '<span class="rgcs-check" aria-hidden="true"></span></button>';
     }).join('');
   }
@@ -648,9 +650,13 @@
 
     // Baris Voucher di checkout: chip nominal yang terpakai.
     var chips = '';
-    if (P.vProd > 0) chips += '<span class="rgcs-vchip">-' + rbShort(P.vProd) + '</span>';
+    if (P.vProd > 0) chips += '<span class="rgcs-vchip">1 voucher terpakai</span>';
     if (P.vShip > 0) chips += '<span class="rgcs-vchip is-ship">Diskon Ongkir</span>';
     else if (state.useShip && !state.rateKey && list.some(function (v) { return v.sec === 'ship' && v.applicable; })) chips += '<span class="rgcs-vchip is-ship">Diskon Ongkir</span>';
+    // Voucher Toko = potongan produk, di dalam kartu toko. Baris Voucher = ringkasan semua voucher.
+    var adaToko = list.some(function (v) { return v.sec === 'disc'; });
+    $('[data-rgcs-vtokorow]').hidden = !adaToko;
+    $('[data-rgcs-vtoko]').innerHTML = P.vProd > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vProd) + '</span>' : '<span class="rgcs-muted">Pilih voucher</span>';
     $('[data-rgcs-vchips]').innerHTML = chips || '<span class="rgcs-muted">Pilih voucher</span>';
 
     // Halaman Pilih Voucher.
@@ -687,19 +693,34 @@
     var el = $('[data-rgcs-ajak]'), kini = bestTier(P.sub), dapat = kini ? tierAmount(kini, P.sub) : 0;
     var next = P.sub > 0 ? (V.tiers || []).filter(function (v) { return v.min > P.sub && tierAmount(v, v.min) > dapat; })
       .sort(function (a, b) { return a.min - b.min; })[0] : null;
-    el.hidden = !next;
-    if (!next) return;
+    el.hidden = !(P.sub > 0);
+    if (el.hidden) return;
+    var semua = cartItems().map(function (i) { return i.id + ':' + i.qty; }).join(','), tambah = '<a href="' + esc((CFG.shopUrl || '/') + '?rg_tambah=' + encodeURIComponent(semua) + '#/produk') + '" data-tambah="' + esc(semua) + '">Tambah produk ›</a>';
+    if (!next) {
+      el.innerHTML = '<div class="rgcs-ajak-t"><span class="rgcs-ajak-i">' + ICON_DISC + '</span><p><b>' + (P.vProd > 0 ? 'Diskon ' + rbShort(P.vProd) + ' sudah terpakai' : 'Mau tambah produk lain?') + '</b>' +
+        '<small>' + (P.vProd > 0 ? 'Ini voucher terbesar. Produk lain masih bisa ditambah ke pesanan ini.' : 'Produk baru masuk ke pesanan yang sama.') + '</small></p></div>' + tambah;
+      return;
+    }
     var kurang = next.min - P.sub, pot = rbShort(tierAmount(next, next.min));
-    var isi = cartItems().map(function (i) { return i.id + ':' + i.qty; }).join(',');
     el.innerHTML = '<div class="rgcs-ajak-t"><span class="rgcs-ajak-i">' + ICON_DISC + '</span><p><b>Dapatkan diskon ' + pot + ' untuk pembelian min. ' + rupiah(next.min) + '</b>' +
       '<small>Tambah ' + rupiah(kurang) + ' lagi' + (dapat ? ', diskonmu naik dari ' + rbShort(dapat) : '') + '.</small></p></div>' +
       '<div class="rgcs-ajak-b"><i style="width:' + Math.max(6, Math.round(P.sub / next.min * 100)) + '%"></i></div>' +
-      '<a href="' + esc((CFG.shopUrl || '/') + '?rg_tambah=' + encodeURIComponent(isi) + '#/produk') + '" data-tambah="' + esc(isi) + '">Tambah produk ›</a>';
+      tambah;
+  }
+  // Satu produk, satu buah: harga di kartu sudah dikurangi voucher.
+  function renderHarga(P) {
+    var satu = itemCount() === 1 && P.vProd > 0;
+    SHOWN.forEach(function (p) {
+      var row = root.querySelector('.rgcs-product[data-id="' + p.id + '"] [data-harga]'); if (!row) return;
+      var pakai = satu && state.qty[p.id] === 1;
+      row.innerHTML = rupiah(p.price - (pakai ? P.vProd : 0)) + (pakai ? '<i class="rgcs-vico" role="img" aria-label="sudah termasuk voucher"></i>' : '');
+    });
   }
 
   function updateSummary() {
     var P = pricing();
     renderAjak(P);
+    renderHarga(P);
     var sub = P.sub, ship = P.ship, fee = P.fee;
     var save = savings();
     renderVouchers(P);
@@ -821,6 +842,9 @@
     }
     if (METHODS.length && !state.pay) return openSheet('pay');
 
+    var drop = $('[data-rgcs-drop]').checked;
+    if (drop && (field('drop_name').value.trim().length < 2 || !/^(08|628|8)\d{7,12}$/.test(field('drop_phone').value.replace(/\D/g, '')))) return showMessage('Isi nama dan nomor HP pengirim untuk dropshipper.');
+
     setBusy(true);
 
     // Popup ditutup sebelumnya dan data tidak berubah: pakai token yang sama.
@@ -837,6 +861,8 @@
       district_code: state.addrSaved,
       district_label: state.district.label,
       note: field('note').value.trim(),
+      drop_name: drop ? field('drop_name').value.trim() : '',
+      drop_phone: drop ? field('drop_phone').value.trim() : '',
       website: field('website').value,
       items: cartItems(),
       rate_key: state.rateKey,
@@ -872,9 +898,18 @@
   }
 
   // Data penerima/catatan berubah setelah order dibuat: buat order baru saat bayar lagi.
-  ['name', 'phone', 'email', 'address', 'note'].forEach(function (n) {
-    field(n).addEventListener('input', function () { state.pending = null; });
+  ['name', 'phone', 'email', 'address', 'note', 'drop_name', 'drop_phone'].forEach(function (n) {
+    field(n).addEventListener('input', function () { state.pending = null; if (n.indexOf('drop_') === 0) showMessage(''); });
   });
+
+  $('[data-rgcs-drop]').addEventListener('change', function () { $('[data-rgcs-dropisi]').hidden = !this.checked; state.pending = null; });
+
+  // Alamat ringkas menempel di atas setelah kartu alamat tergulir lewat.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) {
+      $('[data-rgcs-mini]').hidden = !state.addrSaved || e[0].isIntersecting || e[0].boundingClientRect.top > 0;
+    }, { rootMargin: '-52px 0px 0px 0px' }).observe(root.querySelector('.rgcs-addr'));
+  }
 
   // Bar bawah tampil hanya saat checkout terlihat di layar.
   if ('IntersectionObserver' in window) {

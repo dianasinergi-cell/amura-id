@@ -153,6 +153,7 @@ class RGC_Settings {
                 'height' => max(0, (float) ($p['height'] ?? 0)),
                 'image'  => (string) ($p['image'] ?? ''),
                 'compare_price' => max(0, (int) ($p['compare_price'] ?? 0)),
+                'variant' => (string) ($p['variant'] ?? ''),
                 'catalog' => true,
             );
         }

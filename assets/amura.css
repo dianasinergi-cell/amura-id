@@ -447,3 +447,57 @@ a.amr-nilai-kepala{color:inherit;text-decoration:none;min-height:32px}.amr-nilai
 .amr-tt-b b{color:#222;font-weight:600}
 .amr-ul-lagi{display:block;width:calc(100% - 28px);max-width:420px;min-height:46px;margin:16px auto;border:1px solid #c2570c;border-radius:4px;background:#fff;color:#c2570c;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
 .amr-ul p,.amr-ul dd{overflow-wrap:anywhere}
+
+/* v2.20: bar beli dan checkout */
+@media(max-width:899px){
+.rgt-buybar .rgt-buy-chat,.rgt-buybar .rgt-buy-cart{flex:0 0 25%!important;position:relative}.rgt-buybar .rgt-buy-chat span,.rgt-buybar .rgt-buy-cart span{display:none!important}
+.rgt-buybar .rgt-buy-chat svg,.rgt-buybar .rgt-buy-cart svg{width:28px!important;height:28px!important}.rgt-buybar .rgt-buy-chat{border-right:0!important}.rgt-buybar .rgt-buy-chat::after{content:"";position:absolute;right:0;top:14px;bottom:14px;width:1px;background:#d9d9d9}
+.rgt-buybar .rgt-buy-now{font-size:15px!important}.rgt-buybar .rgt-buy-now b{font-size:17px}
+.rgcs-head{position:sticky!important;top:0}}
+.rgcs-mini{position:sticky;top:50px;z-index:19;height:0}.rgcs-mini[hidden]{display:none}
+.rgcs-mini button{display:flex;align-items:center;gap:7px;width:100%;min-height:42px;padding:0 12px;border:0;border-bottom:1px solid #eee;background:#fff;color:#555;font:400 14px/1.3 var(--sans);text-align:left;cursor:pointer}
+.rgcs-mini [data-rgcs-minitext]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rgcs-mini b{font-weight:500;color:#222;margin-right:4px}.rgcs-mini .rgcs-pin{display:flex;margin:0}
+.rgcs-pvar{margin-top:2px;font-size:13px;line-height:1.35;color:#757575}
+.rgcs-price .rgcs-vico{margin:0 0 0 6px;vertical-align:0}
+button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}.rgcs-vtoko[hidden]{display:none}
+.rgcs-qris{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}.rgcs-qris b{padding:1px 6px;border:1px solid #ddd;border-radius:3px;font-weight:500;font-size:11.5px;color:#444}
+.rgcs-drop-t{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;min-height:28px;cursor:pointer}
+.rgcs-drop-t input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:27px;margin:0;border-radius:27px;background:#d5d5d5;cursor:pointer;transition:background .15s}.rgcs-drop-t input::after{content:"";position:absolute;left:2px;top:2px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.rgcs-drop-t input:checked{background:var(--m)}.rgcs-drop-t input:checked::after{transform:translateX(19px)}.rgcs-drop-t input:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+.rgcs-drop-isi{margin-top:12px}.rgcs-drop-isi[hidden]{display:none}.rgcs-drop-isi p{margin:0 0 10px;font-size:13px;color:#666}.rgcs-drop-isi .rgcs-field:last-child{margin-bottom:0}
+.rgcs-vico{width:20px!important;height:15px!important;border:0!important;border-radius:0!important;background:var(--rgcs-accent)!important;vertical-align:-2px!important;-webkit-mask:var(--tiket) center/contain no-repeat;mask:var(--tiket) center/contain no-repeat;--tiket:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M1.500 2h21v4.500a2.500 2.500 0 0 0 0 5V16h-21v-4.500a2.500 2.500 0 0 0 0-5z'/%3E%3Cpath d='M9 12.500l6-7M9.300 6.200v.1M14.700 11.800v.1' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E")}.rgcs-price .rgcs-vico{background:var(--hrg)!important}
+.rgcs .rgcs-vrowbtn{font:400 15px/1.4 var(--sans)}
+
+/* v2.21: chat pembeli */
+.cs-chat{position:fixed;inset:0 0 0 auto;width:100%;max-width:100%;height:100%;max-height:100%;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#f4f4f4;color:#222;font:15px/1.45 var(--sans);overflow:hidden}
+.cs-chat[open]{display:flex;flex-direction:column}.cs-chat::backdrop{background:rgba(0,0,0,.45)}
+.cs-chat header{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px 6px 6px;background:#fff;border-bottom:1px solid #eee}.cs-chat header button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--m);cursor:pointer}.cs-chat header svg{width:24px;height:24px}.cs-chat header img{width:36px;height:36px;border-radius:50%;object-fit:cover}.cs-chat header b{display:block;font-weight:500;font-size:16px;line-height:1.25}.cs-chat header small{font-size:12.5px;color:#757575}
+.cs-l{flex:1;min-height:0;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:9px}.cs-ket{margin:0 auto 6px;max-width:330px;text-align:center;font-size:13px;color:#757575}
+.cs-l>div{max-width:80%;padding:9px 12px;border-radius:12px;background:#fff;overflow-wrap:anywhere}.cs-l>.kita{align-self:flex-end;background:#ffe9d9;border-bottom-right-radius:3px}.cs-l>.dia{align-self:flex-start;border-bottom-left-radius:3px}.cs-l p:not(.cs-ket){margin:0;white-space:pre-wrap}.cs-l small{display:block;margin-top:3px;font-size:11.5px;color:#757575;text-align:right}
+.cs-prod{display:flex;align-items:center;gap:10px;min-width:0}.cs-prod img{flex:none;width:52px;height:52px;border-radius:4px;object-fit:cover}.cs-prod div{flex:1;min-width:0}.cs-prod span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35}.cs-prod b{font-weight:500;color:var(--hrg)}
+[data-csp] .cs-prod{padding:9px 12px;background:#fff;border-top:1px solid #eee}.cs-prod button{min-height:40px;padding:0 16px;border:1px solid var(--m);border-radius:4px;background:#fff;color:var(--m);font:500 14px var(--sans);cursor:pointer}
+.cs-e{margin:0;padding:9px 14px;background:#fdecea;color:#8a1c13;font-size:13.5px}.cs-e[hidden],.cs-chat [data-csn][hidden]{display:none}
+.cs-chat form{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee}.cs-chat [data-csn]{margin-bottom:9px}.cs-chat [data-csn] label{display:block;font-size:13px;margin-bottom:4px;color:#555}
+.cs-chat input:not(.cs-hp),.cs-chat textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d5d5d5;border-radius:6px;background:#fff;color:#222;font:16px/1.4 var(--sans)}.cs-b{display:flex;gap:8px;align-items:flex-end}.cs-b textarea{flex:1;min-width:0;resize:none;field-sizing:content;max-height:120px}
+.cs-kirim{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--m);color:#fff;font:500 15px var(--sans);cursor:pointer}.cs-kirim:disabled{opacity:.55}.cs-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cs-baru .rgt-buy-chat,.cs-baru .rgt-cover-chat{position:relative}.cs-baru .rgt-buy-chat::before,.cs-baru .rgt-cover-chat::before{content:"";position:absolute;right:calc(50% - 18px);top:11px;width:10px;height:10px;border-radius:50%;background:#c8142c;border:2px solid #fff;z-index:1}.cs-baru .rgt-cover-chat::before{right:-3px;top:-3px}
+@media(min-width:900px){.cs-chat{inset:auto 24px 0 auto;width:380px;height:min(600px,88vh);max-height:88vh;border-radius:10px 10px 0 0;box-shadow:0 6px 30px rgba(0,0,0,.25)}.cs-chat::backdrop{background:rgba(0,0,0,.2)}.cs-baru .rgt-app .rgt-cover-chat{position:fixed}}
+.cs-chat textarea{height:44px;outline-offset:-1px}.cs-chat textarea:focus,.cs-chat input:focus{outline:2px solid var(--m)}
+
+/* v2.22: jendela live */
+.rgt-livepop{width:112px;right:0;border:2px solid #3a3a3a!important;border-right-width:0!important;border-radius:7px 0 0 7px!important;box-shadow:0 5px 16px rgba(0,0,0,.35)}.rgt-livepop[style*="left"]{border-right-width:2px!important;border-radius:7px!important}
+.rgt-livepop .rgt-livepop-badge{top:6px;left:6px;padding:3px 7px 3px 6px;border-radius:3px;background:#d32313;font:700 10.5px/1.3 var(--sans);letter-spacing:.3px}.rgt-livepop .rgt-livepop-badge::before{width:6px;height:6px;margin-right:4px}
+.rgt-livepop .rgt-livepop-close{top:6px;right:0;width:19px;height:19px;border-radius:3px 0 0 3px;background:rgba(40,40,40,.72);font-size:14px;line-height:19px}
+.rgt-livepop .rgt-livepop-cta{min-height:34px;padding:0;gap:7px;background:#d32313;color:#fff!important;font:500 15.5px/1 var(--sans)}.rgt-livepop .rgt-bars{height:13px;gap:2.5px}.rgt-livepop .rgt-livepop-media img{display:block;width:100%;aspect-ratio:9/14;object-fit:cover}
+@media(max-width:899px){.rgt-livepop:not([style*="left"]){top:51%!important;bottom:auto!important}}
+@media(min-width:900px){.rgt-livepop{width:128px}}
+
+/* v2.22.1: bar beli merah seperti warna harga */
+.rgt-app .rgt-buybar .rgt-buy-now,.amr-detail>.rgt-buybar .rgt-buy-now{background:var(--hrg)!important}
+.rgt-app .rgt-buybar .rgt-buy-chat,.rgt-app .rgt-buybar .rgt-buy-cart{color:var(--hrg)!important}
+@media(min-width:900px){.amr-detail>.rgt-buybar .rgt-buy-cart{border-color:var(--hrg)!important;background:#fff3f4!important}}
+
+/* v2.22.2: chat, produk ikut terkirim bersama pesan */
+.cs-chat,.cs-chat *{box-sizing:border-box}.cs-chat form input:not(.cs-hp){height:44px}
+[data-csp]{background:#fff}[data-csp]>small{display:block;padding:8px 12px 0;border-top:1px solid #eee;font-size:12.5px;color:#757575}[data-csp] .cs-prod{border-top:0;padding-top:6px}
+[data-csp] .cs-prod button{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:#757575;font-size:24px;line-height:1}
