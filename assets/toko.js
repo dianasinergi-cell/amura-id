@@ -102,6 +102,13 @@
   function hasPrice(p) { return unitPrice(p, 0) > 0; }
   function origOf(p, i) { var v = p.variants && p.variants[i]; return (v ? v.original : p.original) || 0; }
   function murah(p) { var b = 0; (p.variants || []).forEach(function (v, i) { if (unitPrice(p, i) > 0 && unitPrice(p, i) < unitPrice(p, b)) b = i; }); return b; }
+  // Harga yang dipajang: sudah dikurangi voucher yang terpasang otomatis untuk satu barang, sama dengan hitungan checkout.
+  function hargaJadi(h) { return h > 0 ? h - voucherDiscount(activeVoucher(h), h) : h; }
+  function pctJadi(p, i) { return discountPct(p, hargaJadi(unitPrice(p, i)), i) || (unitPrice(p, i) > 0 ? Math.round((1 - hargaJadi(unitPrice(p, i)) / unitPrice(p, i)) * 100) : 0); }
+  function tiketHarga(h) { return hargaJadi(h) < h ? '<i class="amr-tkt" role="img" aria-label="harga dengan voucher">' + I.ticket + '</i>' : ''; }
+  // Urutan tab mengikuti app/urutan.json; produk yang tidak disebut menyusul di belakang.
+  function posisi(kunci, p) { var n = ((D.urutan || {})[kunci] || []).indexOf(p.slug); return n < 0 ? 999 : n; }
+  function urutTerlaris(a, b) { return posisi('terlaris', a) - posisi('terlaris', b) || b.sold - a.sold; }
   function discountPct(p, price, i) {
     var o = i == null ? p.original : origOf(p, i);
     if (!o || o <= price) return 0;
@@ -188,7 +195,7 @@
   function card(p, opts) {
     opts = opts || {};
     var price = unitPrice(p, murah(p));
-    var pct = discountPct(p, price, murah(p));
+    var pct = pctJadi(p, murah(p));
     var promo = (p.badges || [])[0];
     var out = '<a class="rgt-card" href="#/p/' + encodeURIComponent(p.slug) + '">' +
       '<div class="rgt-card-img"><img loading="lazy" src="' + esc(img(p)) + '" alt="' + esc(p.name) + '">' +
@@ -197,8 +204,8 @@
       (p.stock === 0 ? '<span class="rgt-soldout">Habis</span>' : '') +
       '</div><div class="rgt-card-body">' +
       '<div class="rgt-card-name"><i class="amr-resmi">Official</i>' + esc(p.name) + '</div>' +
-      (price > 0 ? '<div class="rgt-card-price"><span><small>Rp</small>' + Math.round(price).toLocaleString('id-ID') + '</span>' +
-      (pct ? '<em>-' + pct + '%</em><s>' + rp(origOf(p, murah(p))) + '</s>' : '') + '</div><div class="amr-lokal">' + tandaVoucher() + '<span>Produk Lokal</span></div>' : '<div class="rgt-card-price rgt-noprice">Harga segera tersedia</div>');
+      (price > 0 ? '<div class="rgt-card-price"><span><small>Rp</small>' + Math.round(hargaJadi(price)).toLocaleString('id-ID') + '</span>' +
+      (pct ? '<em>-' + pct + '%</em>' : '') + tiketHarga(price) + '</div><div class="amr-lokal"><span>Produk Lokal</span></div>' : '<div class="rgt-card-price rgt-noprice">Harga segera tersedia</div>');
     if (opts.flash) {
       var w = Math.max(18, Math.min(96, Math.round(opts.flash * 100)));
       out += '<div class="rgt-soldbar"><i style="width:' + w + '%"></i><span>' + (p.stock != null && p.stock <= 10 ? 'Sisa ' + p.stock : p.sold ? shortNum(p.sold) + ' terjual' : 'Promo berjalan') + '</span></div>';
@@ -216,8 +223,6 @@
   }
 
   // Potongan voucher terbesar yang sedang berlaku, untuk tanda kecil di kartu produk.
-  function voucherMaks() { return shopVouchers().reduce(function (m, v) { return Math.max(m, v.type === 'persen' ? (v.max || 0) : v.value); }, 0); }
-  function tandaVoucher() { var m = voucherMaks(); return m ? '<span class="amr-vtanda">' + I.ticket + 'Voucher s.d. ' + esc(rbShort(m)) + '</span>' : ''; }
   // Logo voucher: logo toko dengan tiket kecil.
   function logoVoucher() { return '<span class="amr-vlogo">' + (D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '') + '<i>' + I.ticket + '</i></span><small>Ekstra</small>'; }
   function isShip(v) { return v.type === 'ongkir_cod' || v.type === 'ongkir_tf'; }
@@ -366,7 +371,7 @@
     var b = D.banners || [];
     if (!b.length) {
       var maxPct = products.reduce(function (m, p) { return Math.max(m, discountPct(p, unitPrice(p, 0))); }, 0);
-      var showcase = products.slice().sort(function (a, b) { return b.sold - a.sold; }).slice(0, 3);
+      var showcase = products.slice().sort(urutTerlaris).slice(0, 3);
       return '<div class="rgt-banners"><a class="rgt-banner rgt-banner-default" href="#/produk">' +
         '<div class="rgt-banner-copy">' + (maxPct ? '<span class="rgt-pill">Promo</span><small>Diskon hingga</small><strong>' + maxPct + '<sup>%</sup></strong>' :
           '<span class="rgt-pill">Official Store</span><small>Skincare resmi</small><strong class="rgt-banner-word">Amura</strong>') +
@@ -414,7 +419,7 @@
     var promo = products.filter(function (p) { return p.stock !== 0 && hemat(p) > 0; }).sort(function (a, b) { return hemat(b) - hemat(a); }).slice(0, 12);
     if (promo.length) out += section('<span class="amr-pjudul">Lagi Promo<em>Hemat s.d. ' + hemat(promo[0]) + '%</em></span>', '#/produk', hscroll(promo), 'amr-promo');
     if (!(D.home || []).length || (D.banners || []).length) out += bannerHtml();
-    var top = products.filter(function (p) { return p.sold > 0; }).sort(function (a, b) { return b.sold - a.sold; }).slice(0, 8);
+    var top = products.filter(function (p) { return p.sold > 0; }).sort(urutTerlaris).slice(0, 8);
     var hasTop = top.length && top[0].sold > 0;
     if (routines.length) out += '<div class="rgt-pad rgt-quiz-wrap">' + quizCta() + '</div>';
     var flash = products.filter(flashActive).sort(function (a, b) { return a.flash_end - b.flash_end; });
@@ -431,14 +436,14 @@
 
   function sortList(list) {
     var l = list.slice();
-    if (sortState.key === 'terbaru') l.sort(function (a, b) { return b.date - a.date; });
-    else if (sortState.key === 'terlaris') l.sort(function (a, b) { return b.sold - a.sold; });
+    if (sortState.key === 'terbaru') l.sort(function (a, b) { return posisi('terbaru', a) - posisi('terbaru', b) || b.date - a.date; });
+    else if (sortState.key === 'terlaris') l.sort(urutTerlaris);
     else if (sortState.key === 'harga') l.sort(function (a, b) {
-      var pa = unitPrice(a, murah(a)), pb = unitPrice(b, murah(b));
+      var pa = hargaJadi(unitPrice(a, murah(a))), pb = hargaJadi(unitPrice(b, murah(b)));
       if (!pa || !pb) return (pb > 0) - (pa > 0);
       return sortState.dir === 'asc' ? pa - pb : pb - pa;
     });
-    else l.sort(function (a, b) { return (a.order - b.order) || (b.sold - a.sold); });
+    else l.sort(function (a, b) { return posisi('populer', a) - posisi('populer', b) || (a.order - b.order) || (b.sold - a.sold); });
     return l;
   }
 
@@ -662,17 +667,17 @@
     // Tayangan bawaan memperagakan Spotless; kalau tidak ada, pakai produk pertama di keranjang tayangan.
     if (!p && !siaran()) p = liveProducts().filter(function (x) { return /spotless radiance/i.test(x.name); })[0] || liveProducts()[0];
     if (!p) return '';
-    var price = unitPrice(p, murah(p)), pct = discountPct(p, price, murah(p));
+    var price = unitPrice(p, murah(p)), pct = pctJadi(p, murah(p));
     var no = liveProducts().map(function (x) { return x.slug; }).indexOf(p.slug) + 1;
     return '<div class="rgt-lpin" data-lprod="' + esc(p.slug) + '" role="button" tabindex="0" aria-label="Produk yang sedang ditampilkan: ' + esc(p.name) + '">' +
       '<span class="rgt-lpin-img"><img src="' + esc(img(p)) + '" alt="">' + (no ? '<i>' + no + '</i>' : '') + (pct ? '<em>-' + pct + '%</em>' : '') +
       '<span class="rgt-lpin-tag">' + (pct ? 'HEMAT ' + pct + '%' : 'Sedang ditampilkan') + '</span></span><b>' + esc(p.name) + '</b>' +
-      '<span class="rgt-lpin-price">' + rp(price) + (voucherMaks() ? I.ticket : '') + '</span>' +
+      '<span class="rgt-lpin-price">' + rp(hargaJadi(price)) + (hargaJadi(price) < price ? I.ticket : '') + '</span>' +
       '<button type="button" class="rgt-lpin-buy" data-lquick="' + esc(p.slug) + '" data-mode="buy">Beli</button></div>';
   }
 
   function liveRow(p, i) {
-    var price = unitPrice(p, murah(p)), pct = discountPct(p, price, murah(p));
+    var price = unitPrice(p, murah(p)), pct = pctJadi(p, murah(p));
     var orig = origOf(p, quick.variant) > price ? origOf(p, quick.variant) : 0;
     var meta = [];
     if (p.rating) meta.push('<span class="rgt-star">★</span>' + Number(p.rating).toFixed(1).replace('.', ','));
@@ -683,7 +688,7 @@
       '<div class="rgt-lrow-info"><a href="#/p/' + encodeURIComponent(p.slug) + '" data-lprod="' + esc(p.slug) + '" class="rgt-lrow-name">' + esc(p.name) + '</a>' +
       (badgeHtml(p) ? '<div class="rgt-lrow-badges">' + badgeHtml(p) + '</div>' : '') +
       (meta.length ? '<div class="rgt-lrow-meta">' + meta.join(' | ') + '</div>' : '') +
-      '<div class="rgt-lrow-foot"><div class="rgt-lrow-price">' + (orig ? '<s>' + rp(orig) + '</s>' : '') + '<b>' + rp(price) + '</b></div>' +
+      '<div class="rgt-lrow-foot"><div class="rgt-lrow-price">' + (orig ? '<s>' + rp(orig) + '</s>' : '') + '<b>' + rp(hargaJadi(price)) + tiketHarga(price) + '</b></div>' +
       '<button type="button" class="rgt-lrow-cart" data-lquick="' + esc(p.slug) + '" data-mode="cart" aria-label="Masukkan keranjang: ' + esc(p.name) + '">' + I.cart + '</button>' +
       '<button type="button" class="rgt-lrow-buy" data-lquick="' + esc(p.slug) + '" data-mode="buy">Beli Sekarang</button></div></div></li>';
   }
@@ -944,7 +949,7 @@
     var max = p.stock == null ? 99 : p.stock;
     liveFull.querySelector('.rgt-qsheet').innerHTML =
       '<button type="button" class="rgt-q-x" data-qclose aria-label="Tutup">&times;</button>' +
-      '<div class="rgt-q-top"><img src="' + esc(img(p)) + '" alt=""><div><b class="rgt-q-price">' + rp(price) + '</b>' + (orig ? ' <s>' + rp(orig) + '</s>' : '') +
+      '<div class="rgt-q-top"><img src="' + esc(img(p)) + '" alt=""><div><b class="rgt-q-price">' + rp(hargaJadi(price)) + tiketHarga(price) + '</b>' + (orig ? ' <s>' + rp(orig) + '</s>' : '') +
       (p.stock != null ? '<small>Stok: ' + p.stock + '</small>' : '') + '<p>' + esc(p.name) + '</p></div></div>' + vs +
       '<div class="rgt-q-row"><span class="rgt-q-label">Jumlah</span><div class="rgt-qty"><button type="button" data-qq="-1" aria-label="Kurangi"' + (quick.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + quick.qty +
       '</span><button type="button" data-qq="1" aria-label="Tambah"' + (quick.qty >= max ? ' disabled' : '') + '>+</button></div></div>' +
@@ -1194,8 +1199,8 @@
     out += '<div class="amr-utama">' + (pot ? '<div class="amr-vpita"><span>' + I.ticket + 'Diskon ' + Math.max(1, Math.round(pot / price * 100)) + '%, Hemat ' + esc(rbShort(pot)) + '</span>' + (vEnd ? timerHtml(vEnd) : '') + '</div>' : '') +
       '<div class="amr-harga"><strong>' + (price > 0 ? '<small>Rp</small>' + Math.round(price - pot).toLocaleString('id-ID') : 'Harga segera tersedia') + '</strong>' +
       (pot ? '<i class="amr-dgn">' + I.ticket + 'Dengan Voucher</i>' : '') +
-      (pot && p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + (pot ? '<u></u><small class="amr-sblm">' + (orig > price ? 'Harga promo ' : 'Sebelum voucher ') + rp(price) + '</small>' : '') +
-      (orig > price ? '<s>' + rp(orig) + '</s>' : '') + (pct ? '<em>-' + pct + '%</em>' : '') + (!pot && p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + '</div>' +
+      (pot && p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + (pot ? '<u></u>' : '') + (orig > price ? '<s>' + rp(orig) + '</s>' : '') + (pctJadi(p, vi) ? '<em>-' + pctJadi(p, vi) + '%</em>' : '') +
+      (pot ? '<small class="amr-sblm">Sebelum voucher ' + rp(price) + '</small>' : '') + (!pot && p.sold ? '<span>' + shortNum(p.sold) + ' terjual</span>' : '') + '</div>' +
       (pot ? '<p class="amr-vket"><b>Hemat ' + rp(pot) + '</b>Min. belanja ' + rp(vc.min) + (vc.until ? ', s.d. ' + vc.until.split('-').reverse().join('.') : '') + '</p>' : nv ? '<p class="amr-vket ajak">' + I.ticket + 'Tambah belanja ' + rp(nv.min - price) + ' lagi untuk dapat ' + esc(nv.label) + '</p>' : '') +
       '<h1 class="rgt-dname"><i class="amr-resmi">Official</i>' + esc(p.name) + '</h1>' +
       (vs[vi] ? '<p class="amr-pilihan">Variasi: <b>' + esc(vs[vi].name) + '</b></p>' : '') + '</div>';
@@ -1241,7 +1246,7 @@
   function csProduk(slug, tombol) {
     var p = bySlug[slug]; if (!p) return '';
     var v = murah(p);
-    return '<div class="cs-prod"><img src="' + esc(vimgOf(p, v)) + '" alt=""><div><span>' + esc(p.name) + '</span><b>' + rp(unitPrice(p, v)) + '</b></div>' + (tombol ? '<button type="button" data-cs="lepas" aria-label="Jangan sertakan produk ini">&times;</button>' : '') + '</div>';
+    return '<div class="cs-prod"><img src="' + esc(vimgOf(p, v)) + '" alt=""><div><span>' + esc(p.name) + '</span><b>' + rp(hargaJadi(unitPrice(p, v))) + '</b></div>' + (tombol ? '<button type="button" data-cs="lepas" aria-label="Jangan sertakan produk ini">&times;</button>' : '') + '</div>';
   }
   function csJam(t) { var d = new Date(t * 1000), h = new Date(); return (d.toDateString() === h.toDateString() ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ') + ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2); }
   function csIsi() {
@@ -1327,10 +1332,10 @@
     d.className = 'amr-beli'; d.setAttribute('aria-label', 'Pilih isi pesanan');
     function draw() {
       var price = unitPrice(p, st.v), vs = p.variants || [];
-      d.innerHTML = '<header><img src="' + esc(vimgOf(p, st.v)) + '" alt=""><div><b>' + rp(price) + (origOf(p, st.v) > price ? '<s>' + rp(origOf(p, st.v)) + '</s>' : '') + '</b>' + (p.stock != null ? '<small>Stok ' + p.stock + '</small>' : '') + '<small>' + esc(p.name) + '</small></div><button type="button" class="tutup" aria-label="Tutup">&times;</button></header>' +
-        (vs.length ? '<ul>' + vs.map(function (v, i) { return '<li><button type="button" data-v="' + i + '" aria-pressed="' + (i === st.v) + '"><img src="' + esc(vimgOf(p, i)) + '" alt=""><span>' + esc(v.name) + '</span><b>' + rp(unitPrice(p, i)) + '</b></button></li>'; }).join('') + '</ul>' : '') +
+      d.innerHTML = '<header><img src="' + esc(vimgOf(p, st.v)) + '" alt=""><div><b>' + rp(hargaJadi(price)) + tiketHarga(price) + (origOf(p, st.v) > price ? '<s>' + rp(origOf(p, st.v)) + '</s>' : '') + '</b>' + (p.stock != null ? '<small>Stok ' + p.stock + '</small>' : '') + '<small>' + esc(p.name) + '</small></div><button type="button" class="tutup" aria-label="Tutup">&times;</button></header>' +
+        (vs.length ? '<ul>' + vs.map(function (v, i) { return '<li><button type="button" data-v="' + i + '" aria-pressed="' + (i === st.v) + '"><img src="' + esc(vimgOf(p, i)) + '" alt=""><span>' + esc(v.name) + '</span><b>' + rp(hargaJadi(unitPrice(p, i))) + '</b></button></li>'; }).join('') + '</ul>' : '') +
         '<div class="jml"><span>Jumlah</span><div><button type="button" data-q="-1" aria-label="Kurangi">−</button><output>' + st.q + '</output><button type="button" data-q="1" aria-label="Tambah">+</button></div></div>' +
-        (function (n) { var g = buy && sudahGabung(); if (g) n += jumlahPilih(); var h = buy ? voucherDiscount(activeVoucher(n), n) : 0; return (g ? '<p class="amr-vsheet gab">' + I.cart + '<span>Digabung dengan ' + barisPilih().reduce(function (s, c) { return s + c.qty; }, 0) + ' produk sebelumnya</span><b>' + rp(jumlahPilih()) + '</b></p>' : '') + (h ? '<p class="amr-vsheet">' + I.ticket + '<span>Voucher Ekstra terpasang</span><b>-' + rp(h) + '</b></p>' : '') + '<button type="button" class="ok">' + (buy ? (g ? 'Checkout semua, ' : h ? 'Beli Dengan Voucher, ' : 'Beli, ') : 'Masukkan keranjang, ') + rp(n - h) + '</button>'; })(price * st.q);
+        (function (n) { var g = buy && sudahGabung(); if (g) n += jumlahPilih(); var h = buy ? voucherDiscount(activeVoucher(n), n) : 0; return (g ? '<p class="amr-vsheet gab">' + I.cart + '<span>Digabung dengan ' + barisPilih().reduce(function (s, c) { return s + c.qty; }, 0) + ' produk sebelumnya</span><b>' + rp(jumlahPilih()) + '</b></p>' : '') + (h ? '<p class="amr-vsheet asal"><span>Harga sebelum voucher</span><b>' + rp(n) + '</b></p><p class="amr-vsheet">' + I.ticket + '<span>Voucher Ekstra terpasang</span><b>-' + rp(h) + '</b></p>' : '') + '<button type="button" class="ok">' + (buy ? (g ? 'Checkout semua, ' : h ? 'Beli Dengan Voucher, ' : 'Beli, ') : 'Masukkan keranjang, ') + rp(n - h) + '</button>'; })(price * st.q);
     }
     d.addEventListener('click', function (e) {
       if (e.target === d || e.target.closest('.tutup')) { d.close(); return; }
@@ -1612,7 +1617,7 @@
       '<div class="rgt-dblock rgt-result-hero"><span class="rgt-quiz-ico">' + I.spark + '</span><small>Profil kulitmu</small>' +
       '<div class="rgt-tags">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div></div>';
     if (!r) {
-      out += '<div class="rgt-dblock"><p>Rutinitas belum tersedia. Lihat produk terlaris kami dulu ya.</p></div>' + section('Produk Terlaris', '#/produk?sort=terlaris', hscroll(products.slice().sort(function (x, y) { return y.sold - x.sold; }).slice(0, 6), true)) + '</div>';
+      out += '<div class="rgt-dblock"><p>Rutinitas belum tersedia. Lihat produk terlaris kami dulu ya.</p></div>' + section('Produk Terlaris', '#/produk?sort=terlaris', hscroll(products.slice().sort(urutTerlaris).slice(0, 6), true)) + '</div>';
       return out;
     }
     out += '<div class="rgt-dblock"><small class="rgt-eyebrow">Rekomendasi untukmu</small><h2 class="rgt-result-title">' + esc(r.name) + '</h2>' +

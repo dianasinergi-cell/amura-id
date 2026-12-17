@@ -142,7 +142,7 @@ class RGC_Page {
                     </div>
                     <div class="rgcs-products" data-rgcs-products></div>
 
-                    <button type="button" class="rgcs-row-link rgcs-vtoko" data-rgcs-open="voucher" data-rgcs-vtokorow hidden>
+                    <button type="button" class="rgcs-row-link rgcs-vtoko" data-rgcs-open="kode" data-rgcs-vtokorow>
                         <span>Voucher Toko</span><span class="rgcs-vchips" data-rgcs-vtoko></span><span class="rgcs-chev-s" aria-hidden="true">›</span>
                     </button>
 
@@ -189,6 +189,7 @@ class RGC_Page {
                     <div class="rgcs-row"><span>Diskon Produk</span><span data-rgcs-save>Rp0</span></div>
                     <div class="rgcs-row"><span>Total Diskon Pengiriman</span><span data-rgcs-vship>Rp0</span></div>
                     <div class="rgcs-row"><span>Voucher Diskon</span><span data-rgcs-vprod>Rp0</span></div>
+                    <div class="rgcs-row"><span>Voucher Toko</span><span data-rgcs-vkode>Rp0</span></div>
                     <div class="rgcs-row rgcs-row-total"><span>Total Pembayaran</span><span data-rgcs-grand>Rp0</span></div>
                 </div>
 
@@ -258,6 +259,22 @@ class RGC_Page {
                     <div class="rgcs-sheet-foot rgcs-vfoot">
                         <div class="rgcs-vsum" data-rgcs-vsum></div>
                         <button type="button" class="rgcs-submit rgcs-block" data-rgcs-close>OK</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rgcs-sheet" data-rgcs-sheet="kode" hidden>
+                <div class="rgcs-sheet-box" role="dialog" aria-modal="true" aria-label="Voucher Toko">
+                    <div class="rgcs-sheet-head"><span>Voucher Toko</span><button type="button" class="rgcs-x" data-rgcs-close aria-label="Tutup">&times;</button></div>
+                    <div class="rgcs-sheet-body">
+                        <form class="rgcs-kode" data-rgcs-kodeform>
+                            <label class="rgcs-field"><span>Kode voucher</span>
+                                <input type="text" data-rgcs-field="kode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Masukkan kode"></label>
+                            <button type="submit" class="rgcs-submit" data-rgcs-kodepakai>Pakai</button>
+                        </form>
+                        <div class="rgcs-message" data-rgcs-kode-msg role="alert" hidden></div>
+                        <div class="rgcs-kodeon" data-rgcs-kodeon hidden></div>
+                        <p class="rgcs-muted">Khusus untuk yang punya kode dari Amura. Diskon lain sudah terpasang otomatis di baris Voucher.</p>
                     </div>
                 </div>
             </div>

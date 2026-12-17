@@ -32,7 +32,7 @@ function get_option_safe() {
     try { return (string) get_option('amura_db'); } catch (PDOException $e) { return ''; }
 }
 
-define('RGT_VERSION', '2.25.0'); define('RGC_VERSION', '2.25.0');
+define('RGT_VERSION', '2.26.0'); define('RGC_VERSION', '2.26.0');
 define('RGT_DIR', AMURA_DIR . '/app/toko/'); define('RGT_URL', AMURA_URL . '/');
 define('RGC_URL', AMURA_URL . '/');
 
@@ -45,7 +45,7 @@ function rgc_rupiah($n) { return 'Rp' . number_format((float) $n, 0, ',', '.'); 
 RGT_Products::register(); RGT_Content::register();
 RGT_Settings::init(); RGT_Products::init(); RGT_Front::init(); RGT_Content::init(); RGT_Checkout::init();
 RGT_Live::init(); RGT_LiveSession::init(); RGT_LiveChat::init(); RGT_CS::init(); RGT_Import::init();
-RGC_Formulir::init(); new RGC_Rest(); new RGC_Page(); new RGC_Thankyou();
+RGC_Orders::pasang(); RGC_Formulir::init(); new RGC_Rest(); new RGC_Page(); new RGC_Thankyou();
 register_post_type('page', array('labels' => array('name' => 'Halaman Info', 'singular_name' => 'Halaman', 'add_new' => 'Tambah Halaman'), 'supports' => array('title', 'editor', 'page-attributes')));
 
 if ((string) get_option('amura_db') !== '1') {

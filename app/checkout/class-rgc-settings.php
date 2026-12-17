@@ -214,6 +214,17 @@ class RGC_Settings {
         return $best;
     }
 
+    /** Voucher dengan kode. Mengembalikan voucher, atau teks alasan bila tidak bisa dipakai. */
+    public static function kode_voucher($kode) {
+        $kode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $kode));
+        foreach ($kode === '' ? array() : RGT_Settings::vouchers_kode() as $v) {
+            if ($v['code'] !== $kode) { continue; }
+            if ($v['kuota'] > 0 && RGC_Orders::pakai_kode($kode) >= $v['kuota']) { return 'Kuota kode voucher ini sudah habis.'; }
+            return $v;
+        }
+        return 'Kode voucher tidak ditemukan atau sudah berakhir.';
+    }
+
     /** Voucher ongkir: array('cod' => [value,min], 'online' => [value,min]). */
     public static function ship_vouchers() {
         $v = apply_filters('rgc_ship_vouchers', array(
@@ -251,21 +262,26 @@ class RGC_Settings {
     /**
      * Hitung total akhir. Voucher dipasang otomatis:
      *  - voucher produk  : voucher terbaik yang memenuhi min. belanja, maks. sebesar subtotal produk
+     *  - kode voucher    : hanya bila pembeli mengetik kodenya; digabung atau menggantikan voucher produk
      *  - voucher ongkir  : COD atau online, maks. sebesar ongkir
      *  - biaya layanan   : HANYA untuk COD, persen x (produk + ongkir) SETELAH voucher
      */
-    public static function pricing($subtotal, $shipping, $is_cod, $use_prod = true, $use_ship = true) {
+    public static function pricing($subtotal, $shipping, $is_cod, $use_prod = true, $use_ship = true, $kode = null) {
         $best = $use_prod ? self::best_product_voucher($subtotal) : array(0, '');
+        $v_kode = is_array($kode) ? self::voucher_amount($kode, (int) $subtotal) : 0;
+        if ($v_kode > 0 && !$kode['gabung']) { $best = array(0, ''); } // kode ini menggantikan voucher otomatis
         $v_prod = $best[0];
+        $v_kode = min($v_kode, (int) $subtotal - $v_prod);
         $sv = self::ship_vouchers()[$is_cod ? 'cod' : 'online'];
         $v_ship = ($use_ship && $subtotal >= $sv['min']) ? min((int) $shipping, $sv['value']) : 0;
-        $fee    = $is_cod ? self::service_fee($subtotal - $v_prod, $shipping - $v_ship) : 0;
+        $fee    = $is_cod ? self::service_fee($subtotal - $v_prod - $v_kode, $shipping - $v_ship) : 0;
         return array(
             'voucher_product'  => $v_prod,
             'voucher_code'     => $best[1],
+            'voucher_toko'     => $v_kode,
             'voucher_shipping' => $v_ship,
             'service_fee'      => $fee,
-            'total'            => (int) $subtotal - $v_prod + (int) $shipping - $v_ship + $fee,
+            'total'            => (int) $subtotal - $v_prod - $v_kode + (int) $shipping - $v_ship + $fee,
         );
     }
 

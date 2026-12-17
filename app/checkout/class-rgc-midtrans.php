@@ -174,7 +174,7 @@ class RGC_Midtrans {
             'name'     => mb_substr('Ongkir ' . strtoupper($order->courier) . ' ' . strtoupper($order->courier_service), 0, 50),
         );
 
-        foreach (array('voucher_product' => 'Voucher Produk', 'voucher_shipping' => 'Voucher Ongkir') as $col => $label) {
+        foreach (array('voucher_product' => 'Voucher Produk', 'voucher_toko' => 'Voucher Toko', 'voucher_shipping' => 'Voucher Ongkir') as $col => $label) {
             $v = isset($order->$col) ? (int) $order->$col : 0;
             if ($v > 0) {
                 $item_details[] = array('id' => strtoupper(str_replace('_', '-', $col)), 'price' => -$v, 'quantity' => 1, 'name' => $label);

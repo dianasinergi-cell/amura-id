@@ -29,6 +29,9 @@ class RGC_Rest {
         register_rest_route(self::NS, '/order', array(
             'methods' => 'POST', 'callback' => array($this, 'create_order'), 'permission_callback' => $public,
         ));
+        register_rest_route(self::NS, '/voucher', array(
+            'methods' => 'POST', 'callback' => array($this, 'voucher'), 'permission_callback' => $public,
+        ));
         register_rest_route(self::NS, '/formulir', array(
             'methods' => 'POST', 'callback' => array($this, 'formulir'), 'permission_callback' => $public,
         ));
@@ -214,6 +217,17 @@ class RGC_Rest {
         return array('success' => true, 'data' => $rates, 'weight_grams' => $pkg['weight_grams']);
     }
 
+    /** Periksa kode Voucher Toko yang diketik pembeli. */
+    public function voucher(WP_REST_Request $req) {
+        if (!$this->throttle('kode', 20, 10 * MINUTE_IN_SECONDS)) { return $this->error('Terlalu banyak percobaan. Coba lagi 10 menit lagi.', 429); }
+        $v = RGC_Settings::kode_voucher(is_scalar($req->get_param('kode')) ? $req->get_param('kode') : '');
+        if (!is_array($v)) { return $this->error($v, 404); }
+        $sub = 0;
+        foreach ($this->build_lines($req->get_param('items')) as $l) { $sub += $l['product']['price'] * $l['qty']; }
+        if ($sub < $v['min']) { return $this->error('Kode ini berlaku untuk belanja minimal ' . rgc_rupiah($v['min']) . '.', 422); }
+        return array('success' => true, 'voucher' => array('code' => $v['code'], 'label' => $v['label'], 'type' => $v['type'], 'value' => $v['value'], 'min' => $v['min'], 'max' => $v['max'], 'gabung' => $v['gabung']));
+    }
+
     /** Simpan isian formulir sebelum pesanan dibuat. Tidak pernah mengembalikan isinya. */
     public function formulir(WP_REST_Request $req) {
         $token = (string) (is_scalar($req->get_param('token')) ? $req->get_param('token') : '');
@@ -312,7 +326,12 @@ class RGC_Rest {
         // Pembeli boleh melepas voucher (tidak bisa menambah): default terpasang.
         $use_prod = $req->get_param('use_voucher_product') !== false && $req->get_param('use_voucher_product') !== 0 && $req->get_param('use_voucher_product') !== '0';
         $use_ship = $req->get_param('use_voucher_shipping') !== false && $req->get_param('use_voucher_shipping') !== 0 && $req->get_param('use_voucher_shipping') !== '0';
-        $price = RGC_Settings::pricing($subtotal, (int) $rate['cost'], $is_cod, $use_prod, $use_ship);
+        $kode = null;
+        if (is_scalar($req->get_param('voucher_kode')) && trim((string) $req->get_param('voucher_kode')) !== '') {
+            $kode = RGC_Settings::kode_voucher($req->get_param('voucher_kode'));
+            if (!is_array($kode)) { return $this->error($kode . ' Kode dilepas, periksa lagi totalnya.', 410); }
+        }
+        $price = RGC_Settings::pricing($subtotal, (int) $rate['cost'], $is_cod, $use_prod, $use_ship, $kode);
         $service_fee = $price['service_fee'];
         $total = $price['total'];
 
@@ -346,6 +365,8 @@ class RGC_Rest {
             'service_fee'     => $service_fee,
             'voucher_product' => $price['voucher_product'],
             'voucher_shipping'=> $price['voucher_shipping'],
+            'voucher_toko'    => $price['voucher_toko'],
+            'voucher_kode'    => $price['voucher_toko'] > 0 ? $kode['code'] : '',
             'total'           => $total,
             'courier'         => $rate['courier'],
             'courier_service' => $rate['service_name'] !== '' ? $rate['service_name'] : $rate['service'],
@@ -363,6 +384,8 @@ class RGC_Rest {
         if ($price['voucher_code'] !== '' && $price['voucher_product'] > 0) {
             RGC_Orders::add_log($order->id, 'Voucher ' . $price['voucher_code'] . ': -' . rgc_rupiah($price['voucher_product']) . '.');
         }
+
+        if ($price['voucher_toko'] > 0) { RGC_Orders::add_log($order->id, 'Kode Voucher Toko ' . $kode['code'] . ': -' . rgc_rupiah($price['voucher_toko']) . '.'); }
 
         if ($is_cod) {
             RGC_Orders::update($order->id, array('payment_status' => 'cod', 'payment_type' => 'cod'));
@@ -458,6 +481,7 @@ class RGC_Rest {
             'shipping_cost'    => (int) $order->shipping_cost,
             'voucher_product'  => (int) ($order->voucher_product ?? 0),
             'voucher_shipping' => (int) ($order->voucher_shipping ?? 0),
+            'voucher_toko'     => (int) ($order->voucher_toko ?? 0),
             'service_fee'      => (int) ($order->service_fee ?? 0),
             'total'            => (int) $order->total,
             'pixels'           => array_values(array_map(function ($p) { return $p['pixel_id']; }, RGC_Meta::select($track['pixels'] ?? array()))),

@@ -180,6 +180,7 @@ class RGC_Admin {
                         <?php endforeach; ?>
                         <tr><td>Ongkir <?php echo esc_html($o->courier_label); ?></td><td style="text-align:right"><?php echo esc_html(rgc_rupiah($o->shipping_cost)); ?></td></tr>
                         <?php if (!empty($o->voucher_product)) : ?><tr><td>Voucher Produk</td><td style="text-align:right">-<?php echo esc_html(rgc_rupiah($o->voucher_product)); ?></td></tr><?php endif; ?>
+                        <?php if (!empty($o->voucher_toko)) : ?><tr><td>Voucher Toko, kode <?php echo esc_html($o->voucher_kode); ?></td><td style="text-align:right">-<?php echo esc_html(rgc_rupiah($o->voucher_toko)); ?></td></tr><?php endif; ?>
                         <?php if (!empty($o->voucher_shipping)) : ?><tr><td>Voucher Ongkir</td><td style="text-align:right">-<?php echo esc_html(rgc_rupiah($o->voucher_shipping)); ?></td></tr><?php endif; ?>
                         <?php if (!empty($o->service_fee)) : ?><tr><td>Biaya Layanan</td><td style="text-align:right"><?php echo esc_html(rgc_rupiah($o->service_fee)); ?></td></tr><?php endif; ?>
                         <tr><td><strong>Total</strong></td><td style="text-align:right"><strong><?php echo esc_html(rgc_rupiah($o->total)); ?></strong></td></tr>

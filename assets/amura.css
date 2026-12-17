@@ -504,3 +504,10 @@ button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inher
 
 /* v2.25.0: formulir tersimpan otomatis */
 .rgcs-otomatis{margin:0 0 14px;padding:10px 12px;border-radius:6px;background:#f5f5f5;color:#555;font-size:13px;line-height:1.45}
+
+/* v2.26.0: harga dengan voucher di semua kartu, kode Voucher Toko */
+.amr-tkt{display:inline-flex;vertical-align:-3px;margin-left:5px;color:var(--hrg);font-style:normal}.amr-tkt svg{width:17px;height:17px}.rgt-card-price .amr-tkt{margin-left:2px;align-self:center}
+.rgcs-kode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.rgcs-kode .rgcs-field{margin:0}.rgcs-kode input{text-transform:uppercase}.rgcs-kode input::placeholder{text-transform:none}.rgcs-kode .rgcs-submit{min-height:48px;padding:0 20px;border-radius:4px}
+.rgcs-kodeon{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:12px;border:1px solid var(--m);border-radius:6px}.rgcs-kodeon[hidden]{display:none}.rgcs-kodeon small{display:block;color:#555;margin-top:2px}.rgcs-kodeon button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--m);font:500 15px var(--sans);cursor:pointer}
+.rgcs-kode~.rgcs-muted{margin:14px 0 0;font-size:13px;line-height:1.45}
+.rgcs-kode .rgcs-field input{display:block}.amr-vsheet.asal,.amr-vsheet.asal b{color:#555!important}

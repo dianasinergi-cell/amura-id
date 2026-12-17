@@ -50,6 +50,11 @@ Tombol **Tambah banner** di bawah kotak itu mengunggah foto dan menuliskan baris
 ## Buka untuk umum
 Ganti ke Server Key dan Client Key **Production**, centang **Pakai Production**, lalu lakukan satu pembelian kecil sungguhan.
 
+## Kode Voucher Toko
+Pengaturan > Toko > **Kode Voucher Toko**. Hanya pembeli yang mengetik kodenya di baris Voucher Toko saat checkout yang mendapat potongan. Voucher otomatis tetap diatur di kolom **Voucher otomatis**. Pemakaian kode tercatat di rincian pesanan.
+
+Urutan tab Populer, Terbaru, dan Terlaris ada di berkas `app/urutan.json`.
+
 ## Formulir Pembeli
 Menu **Formulir Pembeli** berisi semua orang yang mengisi formulir pemesanan, termasuk yang tidak jadi beli. Isian tersimpan sendiri setelah nomor WhatsApp lengkap. Tekan **Chat WhatsApp** untuk menghubungi dengan pesan siap kirim, lalu **Tandai sudah dihubungi**. Yang tidak jadi beli terhapus sendiri setelah 90 hari.
 

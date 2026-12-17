@@ -32,6 +32,7 @@
     pay: METHODS.length ? METHODS[0].key : '',
     useProd: true,
     useShip: true,
+    kode: null,
     pending: null,
     busy: false
   };
@@ -285,10 +286,13 @@
     var ship = state.rateKey ? state.shipping : 0;
     var best = bestTier(sub);
     var vProd = state.useProd && best ? tierAmount(best, sub) : 0;
+    var vKode = state.kode ? tierAmount(state.kode, sub) : 0;
+    if (vKode > 0 && !state.kode.gabung) vProd = 0;
+    vKode = Math.min(vKode, sub - vProd);
     var shipMin = (isCod() ? V.shipCodMin : V.shipOnlineMin) || 0;
     var vShip = state.rateKey && state.useShip && sub >= shipMin ? Math.min(ship, (isCod() ? V.shipCod : V.shipOnline) || 0) : 0;
-    var fee = state.rateKey && isCod() ? serviceFee(sub - vProd, ship - vShip) : 0;
-    return { sub: sub, ship: ship, vProd: vProd, vShip: vShip, fee: fee, total: sub - vProd + ship - vShip + fee };
+    var fee = state.rateKey && isCod() ? serviceFee(sub - vProd - vKode, ship - vShip) : 0;
+    return { sub: sub, ship: ship, vProd: vProd, vKode: vKode, vShip: vShip, fee: fee, total: sub - vProd - vKode + ship - vShip + fee };
   }
   function itemCount() {
     return cartItems().reduce(function (n, i) { return n + i.qty; }, 0);
@@ -650,7 +654,8 @@
         if (m) v.min = 'Min. belanja ' + rbShort(m);
       }
       // Satu voucher produk saja: yang potongannya terbesar.
-      v.selected = v.applicable && (v.sec === 'ship' ? state.useShip : (state.useProd && v.tier === best));
+      v.selected = v.applicable && (v.sec === 'ship' ? state.useShip : (P.vProd > 0 && v.tier === best));
+      if (v.sec === 'disc' && v.applicable && P.vKode > 0 && !state.kode.gabung) { v.applicable = false; v.reason = 'Tidak bisa digabung dengan kode ' + state.kode.code; }
       if (v.sec === 'disc' && v.applicable && v.tier !== best) { v.applicable = false; v.reason = 'Sudah memakai voucher yang lebih besar'; }
     });
     return list;
@@ -667,6 +672,24 @@
       '<span class="rgcs-check' + (v.selected ? ' is-on' : '') + '" aria-hidden="true"></span></button>';
   }
 
+  // Baris Voucher Toko: hanya untuk kode yang diketik pembeli. Voucher otomatis ada di baris Voucher.
+  function renderKode(P) {
+    var k = state.kode, on = $('[data-rgcs-kodeon]');
+    $('[data-rgcs-vtoko]').innerHTML = P.vKode > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vKode) + '</span>' : '<span class="rgcs-muted">' + (k ? 'Belum memenuhi syarat' : 'Masukkan kode') + '</span>';
+    on.hidden = !k;
+    on.innerHTML = k ? '<div><b>' + esc(k.code) + '</b><small>' + esc(P.vKode > 0 ? k.label + ', hemat ' + rupiah(P.vKode) : 'Belanja minimal ' + rupiah(k.min) + ' untuk memakai kode ini') + '</small></div><button type="button" data-kodehapus>Lepas</button>' : '';
+  }
+  function pakaiKode(e) {
+    e.preventDefault();
+    var f = field('kode'), b = $('[data-rgcs-kodepakai]'), kode = f.value.trim();
+    if (!kode) { showMessage('Ketik kode vouchernya dulu.', 'error', '[data-rgcs-kode-msg]'); return; }
+    b.disabled = true; showMessage('', null, '[data-rgcs-kode-msg]');
+    api('/voucher', { method: 'POST', body: { kode: kode, items: cartItems() } }).then(function (r) {
+      state.kode = r.voucher; state.pending = null; f.value = ''; updateSummary(); closeSheets();
+    }).catch(function (x) { showMessage(x.message, 'error', '[data-rgcs-kode-msg]'); }).then(function () { b.disabled = false; });
+  }
+  function lepasKode() { state.kode = null; state.pending = null; updateSummary(); }
+
   function renderVouchers(P) {
     var list = voucherList(P);
     var card = $('[data-rgcs-vouchercard]');
@@ -675,13 +698,9 @@
 
     // Baris Voucher di checkout: chip nominal yang terpakai.
     var chips = '';
-    if (P.vProd > 0) chips += '<span class="rgcs-vchip">1 voucher terpakai</span>';
+    if (P.vProd > 0) chips += '<span class="rgcs-vchip">-' + rbShort(P.vProd) + '</span>';
     if (P.vShip > 0) chips += '<span class="rgcs-vchip is-ship">Diskon Ongkir</span>';
     else if (state.useShip && !state.rateKey && list.some(function (v) { return v.sec === 'ship' && v.applicable; })) chips += '<span class="rgcs-vchip is-ship">Diskon Ongkir</span>';
-    // Voucher Toko = potongan produk, di dalam kartu toko. Baris Voucher = ringkasan semua voucher.
-    var adaToko = list.some(function (v) { return v.sec === 'disc'; });
-    $('[data-rgcs-vtokorow]').hidden = !adaToko;
-    $('[data-rgcs-vtoko]').innerHTML = P.vProd > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vProd) + '</span>' : '<span class="rgcs-muted">Pilih voucher</span>';
     $('[data-rgcs-vchips]').innerHTML = chips || '<span class="rgcs-muted">Pilih voucher</span>';
 
     // Halaman Pilih Voucher.
@@ -749,6 +768,7 @@
     var sub = P.sub, ship = P.ship, fee = P.fee;
     var save = savings();
     renderVouchers(P);
+    renderKode(P);
     $('[data-rgcs-count]').textContent = 'Total ' + itemCount() + ' Produk';
     $('[data-rgcs-ordertotal]').textContent = rupiah(sub + ship);
     $('[data-rgcs-subtotal]').textContent = rupiah(sub + save);
@@ -757,11 +777,12 @@
     var potong = function (sel, n) { var el = $(sel); el.textContent = (n > 0 ? '-' : '') + rupiah(n); el.className = n > 0 ? 'rgcs-accent' : ''; };
     $('[data-rgcs-fee]').textContent = rupiah(fee);
     potong('[data-rgcs-vprod]', P.vProd);
+    potong('[data-rgcs-vkode]', P.vKode);
     potong('[data-rgcs-vship]', P.vShip);
     $('[data-rgcs-grand]').textContent = rupiah(P.total);
     $('[data-rgcs-total]').textContent = rupiah(P.total);
     potong('[data-rgcs-save]', save);
-    var hemat = save + P.vProd + P.vShip;
+    var hemat = save + P.vProd + P.vKode + P.vShip;
     $('[data-rgcs-barsave]').hidden = hemat <= 0;
     $('[data-rgcs-barsaveval]').textContent = rupiah(hemat);
     setBusy(state.busy);
@@ -894,6 +915,7 @@
       rate_key: state.rateKey,
       use_voucher_product: state.useProd,
       use_voucher_shipping: state.useShip,
+      voucher_kode: state.kode ? state.kode.code : '',
       pixels: (CFG.pixels || []).map(function (p) { return p.key; }),
       fbp: cookie('_fbp'),
       fbc: fbc(),
@@ -908,6 +930,7 @@
         finish(res, 'cod');
       }).catch(function (e2) {
         setBusy(false);
+        if (e2.status === 410) lepasKode();
         if (e2.status === 409) loadRates();
         showMessage(e2.message);
       });
@@ -919,6 +942,7 @@
       openSnap(res[0]);
     }).catch(function (e2) {
       setBusy(false);
+      if (e2.status === 410) lepasKode();
       if (e2.status === 409) loadRates();
       showMessage(e2.message);
     });
@@ -964,6 +988,8 @@
   $('[data-rgcs-shipopts]').addEventListener('click', onRateClick);
   $('[data-rgcs-rates]').addEventListener('click', onRateClick);
   $('[data-rgcs-vlist]').addEventListener('click', onVoucherToggle);
+  $('[data-rgcs-kodeform]').addEventListener('submit', pakaiKode);
+  $('[data-rgcs-kodeon]').addEventListener('click', function (e) { if (e.target.closest('[data-kodehapus]')) lepasKode(); });
   $('[data-rgcs-submit]').addEventListener('click', submit);
   $('[data-rgcs-tanya]').addEventListener('click', function () {
     var isi = $('[data-rgcs-tanya-isi]'), pct = parseFloat(CFG.feePercent) || 0;
