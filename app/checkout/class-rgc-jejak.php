@@ -15,7 +15,13 @@ class RGC_Jejak {
     const SLUG = 'rgc-jejak';
     const HARI = 90;
     const JENIS = array('masuk', 'lihat', 'lama', 'cari', 'kategori', 'keranjang', 'beli', 'live', 'chat', 'checkout', 'alamat');
-    const BELI = "EXISTS(SELECT 1 FROM am_rgc_orders o WHERE p.phone<>'' AND o.customer_phone=p.phone AND o.payment_status IN ('paid','cod','partial_refund') AND o.created_at>=datetime(p.pertama,'unixepoch','+7 hours'))";
+
+    /** Syarat SQL: nomor yang sama punya pesanan jadi sejak pertama datang. Cara mengubah detik menjadi tanggal berbeda di SQLite dan PostgreSQL. */
+    private static function beli() {
+        global $wpdb;
+        $sejak = $wpdb->driver === 'pgsql' ? "to_char(to_timestamp(p.pertama) AT TIME ZONE 'Asia/Jakarta','YYYY-MM-DD HH24:MI:SS')" : "datetime(p.pertama,'unixepoch','+7 hours')";
+        return "EXISTS(SELECT 1 FROM am_rgc_orders o WHERE p.phone<>'' AND o.customer_phone=p.phone AND o.payment_status IN ('paid','cod','partial_refund') AND o.created_at>=$sejak)";
+    }
 
     public static function init() {
         add_action('rest_api_init', function () {
@@ -24,10 +30,12 @@ class RGC_Jejak {
         add_action('admin_post_rgc_jejak', array(__CLASS__, 'aksi'));
         if (get_option('rgc_jejak_db') === '1') { return; }
         global $wpdb;
-        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_pengunjung (id INTEGER PRIMARY KEY AUTOINCREMENT, kunci TEXT UNIQUE NOT NULL, pertama INTEGER NOT NULL, terakhir INTEGER NOT NULL, nama TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '',
-                cs_id INTEGER NOT NULL DEFAULT 0, sumber TEXT NOT NULL DEFAULT '', alat TEXT NOT NULL DEFAULT '');
+        $pg = $wpdb->driver === 'pgsql'; $id = $pg ? 'BIGSERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; // PostgreSQL tidak kenal AUTOINCREMENT
+        $antre = $pg ? "SELECT pg_advisory_xact_lock(hashtext('amura_jejak'));" : ''; // dua pengunjung bersamaan tidak boleh membuat tabel ini berebut
+        $wpdb->pdo->exec("$antre CREATE TABLE IF NOT EXISTS am_pengunjung (id $id, kunci TEXT UNIQUE NOT NULL, pertama INTEGER NOT NULL, terakhir INTEGER NOT NULL, nama TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '',
+                cs_id BIGINT NOT NULL DEFAULT 0, sumber TEXT NOT NULL DEFAULT '', alat TEXT NOT NULL DEFAULT '');
             CREATE INDEX IF NOT EXISTS am_pengunjung_terakhir ON am_pengunjung (terakhir); CREATE INDEX IF NOT EXISTS am_pengunjung_phone ON am_pengunjung (phone); CREATE INDEX IF NOT EXISTS am_pengunjung_cs ON am_pengunjung (cs_id);
-            CREATE TABLE IF NOT EXISTS am_jejak (id INTEGER PRIMARY KEY AUTOINCREMENT, pid INTEGER NOT NULL REFERENCES am_pengunjung(id) ON DELETE CASCADE, t INTEGER NOT NULL, j TEXT NOT NULL, s TEXT NOT NULL DEFAULT '', lama INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS am_jejak (id $id, pid BIGINT NOT NULL REFERENCES am_pengunjung(id) ON DELETE CASCADE, t INTEGER NOT NULL, j TEXT NOT NULL, s TEXT NOT NULL DEFAULT '', lama INTEGER NOT NULL DEFAULT 0);
             CREATE INDEX IF NOT EXISTS am_jejak_pid ON am_jejak (pid, t); CREATE INDEX IF NOT EXISTS am_jejak_t ON am_jejak (t, j);");
         update_option('rgc_jejak_db', '1');
     }
@@ -77,8 +85,10 @@ class RGC_Jejak {
         }
         if (!$l) { return $ok; }
         $asal = self::asal((array) $req->get_param('asal'));
-        $wpdb->pdo->exec('BEGIN IMMEDIATE');
+        // SQLite: BEGIN IMMEDIATE. PostgreSQL: kunci per pengunjung, supaya dua kiriman bersamaan dari perangkat yang sama tidak bentrok.
+        $wpdb->pdo->exec($wpdb->driver === 'pgsql' ? "BEGIN; SELECT pg_advisory_xact_lock(hashtext('jejak_$token'))" : 'BEGIN IMMEDIATE');
         try {
+            $p = self::cari($token);
             if (!$p) {
                 $wpdb->insert('am_pengunjung', array('kunci' => hash('sha256', $token), 'pertama' => $l[0][0], 'terakhir' => 0, 'sumber' => $asal, 'alat' => preg_match('/iPhone|iPad/i', $ua) ? 'iPhone' : (preg_match('/Android/i', $ua) ? 'Android' : 'Komputer')));
                 $p = self::cari($token);
@@ -176,12 +186,13 @@ class RGC_Jejak {
         $tabs = array('semua' => 'Semua', 'dikenal' => 'Ada nomornya', 'keranjang' => 'Keranjang, belum beli', 'beli' => 'Sudah beli'); $tab = sanitize_key($_GET['tab'] ?? 'semua'); if (!isset($tabs[$tab])) { $tab = 'semua'; }
         $cari = self::teks($_GET['s'] ?? '', 60); $hal = max(1, (int) ($_GET['hal'] ?? 1));
         $w = array('p.terakhir>=?'); $a = array($sejak);
-        if ($tab === 'dikenal') { $w[] = "p.phone<>''"; } elseif ($tab === 'beli') { $w[] = self::BELI; }
-        elseif ($tab === 'keranjang') { $w[] = "EXISTS(SELECT 1 FROM am_jejak j WHERE j.pid=p.id AND j.j IN ('keranjang','beli') AND j.t>=?) AND NOT " . self::BELI; $a[] = $sejak; }
-        if ($cari !== '') { $hp = preg_replace('/\D/', '', $cari); $w[] = '(p.nama LIKE ? OR p.phone LIKE ? OR EXISTS(SELECT 1 FROM am_jejak j WHERE j.pid=p.id AND j.s LIKE ?))'; array_push($a, "%$cari%", strlen($hp) >= 4 ? '%' . preg_replace('/^62/', '0', $hp) . '%' : "%$cari%", '%' . str_replace(' ', '%', $cari) . '%'); }
+        if ($tab === 'dikenal') { $w[] = "p.phone<>''"; } elseif ($tab === 'beli') { $w[] = self::beli(); }
+        elseif ($tab === 'keranjang') { $w[] = "EXISTS(SELECT 1 FROM am_jejak j WHERE j.pid=p.id AND j.j IN ('keranjang','beli') AND j.t>=?) AND NOT " . self::beli(); $a[] = $sejak; }
+        if ($cari !== '') { $hp = preg_replace('/\D/', '', $cari); $w[] = '(lower(p.nama) LIKE lower(?) OR p.phone LIKE ? OR EXISTS(SELECT 1 FROM am_jejak j WHERE j.pid=p.id AND lower(j.s) LIKE lower(?)))'; array_push($a, "%$cari%", strlen($hp) >= 4 ? '%' . preg_replace('/^62/', '0', $hp) . '%' : "%$cari%", '%' . str_replace(' ', '%', $cari) . '%'); }
         $w = implode(' AND ', $w); $g = "CASE WHEN p.phone<>'' THEN p.phone ELSE '#'||p.id END";
         $total = (int) $wpdb->rows("SELECT COUNT(DISTINCT $g) n FROM am_pengunjung p WHERE $w", ...$a)[0]->n;
-        $rows = $wpdb->rows("SELECT p.*, MAX(p.terakhir) akhir, " . self::BELI . " sudah FROM am_pengunjung p WHERE $w GROUP BY $g ORDER BY akhir DESC LIMIT 30 OFFSET " . (($hal - 1) * 30), ...$a);
+        // Satu baris per orang: kunjungan terakhirnya. GROUP BY dengan p.* hanya jalan di SQLite.
+        $rows = $wpdb->rows("SELECT x.* FROM (SELECT p.*, p.terakhir akhir, CASE WHEN " . self::beli() . " THEN 1 ELSE 0 END sudah, ROW_NUMBER() OVER (PARTITION BY $g ORDER BY p.terakhir DESC, p.id DESC) urut FROM am_pengunjung p WHERE $w) x WHERE x.urut=1 ORDER BY x.akhir DESC, x.id DESC LIMIT 30 OFFSET " . (($hal - 1) * 30), ...$a);
         $u = function ($x) use ($hari, $tab, $cari) { return admin_url('admin?' . http_build_query(array_filter($x + array('page' => self::SLUG, 'hari' => $hari, 'tab' => $tab, 's' => $cari), 'strlen'))); };
         echo '<div class="wrap rgc-admin rgc-jejak"><div class="rgc-top"><div><h1>Aktivitas Pengunjung</h1><p class="rgc-sub">Apa yang dilihat calon pembeli di amura.id. Nama dan nomor muncul setelah orangnya mengisi sendiri di checkout atau chat.</p></div></div>',
             isset($_GET['hapus']) ? '<div class="notice notice-success"><p>Catatan orang itu dihapus.</p></div>' : '', '<div class="rgc-toolbar"><ul class="subsubsub rgc-filter">';
@@ -233,7 +244,7 @@ class RGC_Jejak {
     }
 
     private static function orang($id) {
-        global $wpdb; $p = $wpdb->rows('SELECT p.*, ' . self::BELI . ' sudah FROM am_pengunjung p WHERE id=?', $id);
+        global $wpdb; $p = $wpdb->rows('SELECT p.*, CASE WHEN ' . self::beli() . ' THEN 1 ELSE 0 END sudah FROM am_pengunjung p WHERE id=?', $id);
         if (!$p) { wp_die('Catatan tidak ditemukan. Mungkin sudah terhapus.'); }
         $p = $p[0]; $w = $p->phone !== '' ? 'pid IN (SELECT id FROM am_pengunjung WHERE phone=?)' : 'pid=?'; $v = $p->phone !== '' ? $p->phone : $id;
         $r = $wpdb->rows("SELECT * FROM am_jejak WHERE $w ORDER BY t DESC, id DESC LIMIT 500", $v); $hari = '';
