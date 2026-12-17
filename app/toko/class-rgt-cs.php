@@ -104,6 +104,7 @@ class RGT_CS {
             return new WP_Error('db', 'Pesan gagal disimpan. Coba lagi.', array('status' => 500));
         }
         $wpdb->update('am_cs', array('terakhir' => $now), array('id' => (int) $cs->id));
+        RGC_Jejak::kenali($req->get_param('jejak'), array('cs_id' => (int) $cs->id, 'nama' => $cs->nama));
         return rest_ensure_response(array('ok' => true, 'token' => $token, 'm' => self::pesan($cs->id, (int) $req->get_param('after'))));
     }
 
@@ -154,7 +155,7 @@ class RGT_CS {
         if ($id && ($c = $wpdb->rows('SELECT * FROM am_cs WHERE id=?', $id))) {
             $m = $wpdb->rows('SELECT * FROM am_cs_pesan WHERE cs_id=? ORDER BY id', $id);
             if ($m) { $wpdb->update('am_cs', array('baca_admin' => (int) end($m)->id), array('id' => $id)); }
-            $isi = array('id' => $id, 'nama' => $c[0]->nama, 'blokir' => (int) $c[0]->blokir, 'dibaca' => (int) $c[0]->baca_pembeli, 'pesan' => array_map(function ($x) {
+            $isi = array('id' => $id, 'nama' => $c[0]->nama, 'blokir' => (int) $c[0]->blokir, 'dibaca' => (int) $c[0]->baca_pembeli, 'jejak' => RGC_Jejak::untuk_chat($id), 'pesan' => array_map(function ($x) {
                 $p = $x->produk !== '' ? self::produk($x->produk) : null;
                 return array('id' => (int) $x->id, 'd' => $x->dari, 'x' => $x->isi, 'p' => $p, 't' => wp_date('j M H:i', (int) $x->t));
             }, $m));

@@ -515,3 +515,12 @@ button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inher
 /* v2.26.1: merah tombol beli diturunkan; harga, persen, dan tiket selalu sebaris */
 .rgt-app .rgt-buybar .rgt-buy-now,.amr-detail>.rgt-buybar .rgt-buy-now{background:#a91b2f!important}
 .rgt-hscroll .rgt-card-price{column-gap:4px!important;row-gap:2px!important}.rgt-hscroll .rgt-card-price em{font-size:10.5px!important;padding:0 3px}.rgt-hscroll .rgt-card-price .amr-tkt{margin-left:0}.rgt-hscroll .rgt-card-price .amr-tkt svg{width:15px;height:15px}
+
+/* v2.32.0: pemberitahuan Aktivitas Pengunjung */
+.amr-tahu { position: fixed; z-index: 95; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; padding: 14px 16px; border-radius: 12px; background: #fff; color: #2b2b2b; box-shadow: 0 4px 24px rgba(0,0,0,.22); font: 400 13px/1.45 Roboto, "Helvetica Neue", Arial, sans-serif; }
+.amr-tahu p { margin: 0 0 10px; }
+.amr-tahu div { display: flex; gap: 8px; justify-content: flex-end; }
+.amr-tahu button { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #a3470a; background: #fff; color: #a3470a; font: 600 13px Roboto, Arial, sans-serif; cursor: pointer; }
+.amr-tahu button:last-child { background: #a3470a; color: #fff; }
+.amr-tahu a { color: #a3470a; }
+@media (min-width: 860px) { .amr-tahu { left: 20px; right: auto; bottom: 20px; margin: 0; } }
