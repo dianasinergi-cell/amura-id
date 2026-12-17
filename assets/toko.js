@@ -1241,7 +1241,7 @@
   function csProduk(slug, tombol) {
     var p = bySlug[slug]; if (!p) return '';
     var v = murah(p);
-    return '<div class="cs-prod"><img src="' + esc(vimgOf(p, v)) + '" alt=""><div><span>' + esc(p.name) + '</span><b>' + rp(unitPrice(p, v)) + '</b></div>' + (tombol ? '<button type="button" data-cs="produk">Kirim</button>' : '') + '</div>';
+    return '<div class="cs-prod"><img src="' + esc(vimgOf(p, v)) + '" alt=""><div><span>' + esc(p.name) + '</span><b>' + rp(unitPrice(p, v)) + '</b></div>' + (tombol ? '<button type="button" data-cs="lepas" aria-label="Jangan sertakan produk ini">&times;</button>' : '') + '</div>';
   }
   function csJam(t) { var d = new Date(t * 1000), h = new Date(); return (d.toDateString() === h.toDateString() ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ') + ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2); }
   function csIsi() {
@@ -1251,7 +1251,7 @@
       return '<div class="' + (x.d === 'admin' ? 'dia' : 'kita') + '">' + (x.p ? csProduk(x.p) : '') + (x.x ? '<p>' + esc(x.x) + '</p>' : '') + '<small>' + csJam(x.t) + (x.d !== 'admin' && x.id <= cs.baca ? ' · Dibaca' : '') + '</small></div>';
     }).join('');
     l.scrollTop = l.scrollHeight;
-    cs.d.querySelector('[data-csp]').innerHTML = cs.produk ? csProduk(cs.produk, true) : '';
+    cs.d.querySelector('[data-csp]').innerHTML = cs.produk ? '<small>Ikut terkirim bersama pesan Anda</small>' + csProduk(cs.produk, true) : '';
     cs.d.querySelector('[data-csn]').hidden = !!csData();
   }
   function csGalat(t) { if (!cs.d) return; var e = cs.d.querySelector('[data-cse]'); e.textContent = t || ''; e.hidden = !t; }
@@ -1284,6 +1284,7 @@
   }
   function bukaChat(slug) {
     if (cs.d) return;
+    var rt = parseRoute().parts; if (!slug && rt[0] === 'p') slug = rt[1];
     var d = document.createElement('dialog'), s = D.store; cs.d = d; cs.produk = bySlug[slug] ? slug : '';
     d.className = 'cs-chat'; d.setAttribute('aria-label', 'Chat penjual');
     d.innerHTML = '<header><button type="button" data-cs="tutup" aria-label="Tutup chat">' + I.back + '</button>' + (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '') + '<div><b>' + esc(s.name) + '</b><small>Chat dengan admin</small></div></header>' +
@@ -1293,10 +1294,10 @@
     d.addEventListener('click', function (e) {
       if (e.target === d) { d.close(); return; }
       var t = e.target.closest('[data-cs]'); if (!t) return;
-      if (t.getAttribute('data-cs') === 'tutup') d.close(); else csKirim('', cs.produk);
+      if (t.getAttribute('data-cs') === 'tutup') d.close(); else { cs.produk = ''; csIsi(); d.querySelector('#cs-teks').focus(); }
     });
     var f = d.querySelector('form'), t = d.querySelector('#cs-teks');
-    f.addEventListener('submit', function (e) { e.preventDefault(); var x = t.value.trim(); if (x) csKirim(x, ''); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); var x = t.value.trim(); if (x) csKirim(x, cs.produk); });
     t.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); f.requestSubmit(); } });
     d.addEventListener('close', function () { clearInterval(cs.t); cs.d = null; d.remove(); });
     document.body.appendChild(d); d.showModal(); csIsi(); csBaca(); cs.t = setInterval(csBaca, 4000);

@@ -496,3 +496,8 @@ button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inher
 .rgt-app .rgt-buybar .rgt-buy-now,.amr-detail>.rgt-buybar .rgt-buy-now{background:var(--hrg)!important}
 .rgt-app .rgt-buybar .rgt-buy-chat,.rgt-app .rgt-buybar .rgt-buy-cart{color:var(--hrg)!important}
 @media(min-width:900px){.amr-detail>.rgt-buybar .rgt-buy-cart{border-color:var(--hrg)!important;background:#fff3f4!important}}
+
+/* v2.22.2: chat, produk ikut terkirim bersama pesan */
+.cs-chat,.cs-chat *{box-sizing:border-box}.cs-chat form input:not(.cs-hp){height:44px}
+[data-csp]{background:#fff}[data-csp]>small{display:block;padding:8px 12px 0;border-top:1px solid #eee;font-size:12.5px;color:#757575}[data-csp] .cs-prod{border-top:0;padding-top:6px}
+[data-csp] .cs-prod button{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:#757575;font-size:24px;line-height:1}
