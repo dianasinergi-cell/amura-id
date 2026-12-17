@@ -29,6 +29,9 @@ class RGC_Rest {
         register_rest_route(self::NS, '/order', array(
             'methods' => 'POST', 'callback' => array($this, 'create_order'), 'permission_callback' => $public,
         ));
+        register_rest_route(self::NS, '/formulir', array(
+            'methods' => 'POST', 'callback' => array($this, 'formulir'), 'permission_callback' => $public,
+        ));
         register_rest_route(self::NS, '/order-status', array(
             'methods' => 'GET', 'callback' => array($this, 'order_status'), 'permission_callback' => $public,
         ));
@@ -211,6 +214,29 @@ class RGC_Rest {
         return array('success' => true, 'data' => $rates, 'weight_grams' => $pkg['weight_grams']);
     }
 
+    /** Simpan isian formulir sebelum pesanan dibuat. Tidak pernah mengembalikan isinya. */
+    public function formulir(WP_REST_Request $req) {
+        $token = (string) (is_scalar($req->get_param('token')) ? $req->get_param('token') : '');
+        if (trim((string) $req->get_param('website')) !== '') { return array('success' => true); }
+        if (!$this->throttle('form', 200, 10 * MINUTE_IN_SECONDS)) { return $this->error('Terlalu banyak permintaan.', 429); }
+        if ($req->get_param('hapus')) { RGC_Formulir::hapus_pembeli($token); return array('success' => true); }
+        $phone = is_scalar($req->get_param('phone')) ? self::normalize_phone($req->get_param('phone')) : '';
+        if (!preg_match('/^08\d{7,12}$/', $phone)) { return $this->error('Nomor belum lengkap.'); }
+        if (!RGC_Formulir::ada($token) && !$this->throttle('form_baru', 40, HOUR_IN_SECONDS)) { return $this->error('Terlalu banyak permintaan.', 429); }
+        $items = array(); $subtotal = 0;
+        foreach ($this->build_lines($req->get_param('items')) as $l) {
+            $items[] = array('id' => $l['product']['id'], 'name' => $l['product']['name'], 'price' => $l['product']['price'], 'qty' => $l['qty']); $subtotal += $l['product']['price'] * $l['qty'];
+        }
+        $utm = array();
+        foreach (array('utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term') as $k) { if ($req->get_param($k)) { $utm[$k] = mb_substr(sanitize_text_field((string) $req->get_param($k)), 0, 150); } }
+        $t = function ($k, $n, $baris = false) use ($req) { $v = (string) (is_scalar($req->get_param($k)) ? $req->get_param($k) : ''); return mb_substr($baris ? sanitize_textarea_field($v) : sanitize_text_field($v), 0, $n); };
+        $token = RGC_Formulir::simpan($token, array(
+            'name' => $t('name', 100), 'phone' => $phone, 'email' => mb_substr(sanitize_email((string) $req->get_param('email')), 0, 100), 'address' => $t('address', 500, true), 'district' => $t('district_label', 255), 'note' => $t('note', 200, true),
+            'items' => wp_json_encode($items), 'subtotal' => $subtotal, 'utm' => wp_json_encode($utm),
+        ));
+        return array('success' => true, 'token' => $token);
+    }
+
     public function create_order(WP_REST_Request $req) {
         if (!$this->throttle('order', 10, 10 * MINUTE_IN_SECONDS)) {
             return $this->error('Terlalu banyak percobaan order. Coba lagi 10 menit lagi.', 429);
@@ -331,6 +357,8 @@ class RGC_Rest {
         if (is_wp_error($order)) {
             return $this->error('Gagal menyimpan order. Coba lagi.', 500);
         }
+
+        RGC_Formulir::pesan($req->get_param('formulir'), $order);
 
         if ($price['voucher_code'] !== '' && $price['voucher_product'] > 0) {
             RGC_Orders::add_log($order->id, 'Voucher ' . $price['voucher_code'] . ': -' . rgc_rupiah($price['voucher_product']) . '.');

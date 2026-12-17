@@ -197,7 +197,7 @@ class RGC_Page {
                     <div class="rgcs-drop-isi" data-rgcs-dropisi hidden>
                         <p>Nama dan nomor ini dipakai sebagai pengirim di label paket.</p>
                         <label class="rgcs-field"><span>Nama Pengirim</span><input type="text" data-rgcs-field="drop_name" maxlength="60" autocomplete="off"></label>
-                        <label class="rgcs-field"><span>Nomor HP Pengirim</span><input type="tel" data-rgcs-field="drop_phone" inputmode="numeric" maxlength="16" placeholder="08xxxxxxxxxx" autocomplete="off"></label>
+                        <label class="rgcs-field"><span>Nomor HP Pengirim</span><input type="tel" data-rgcs-field="drop_phone" inputmode="numeric" maxlength="22" placeholder="08xxxxxxxxxx" autocomplete="off"></label>
                     </div>
                 </div>
 
@@ -221,10 +221,11 @@ class RGC_Page {
                 <div class="rgcs-sheet-box" role="dialog" aria-modal="true" aria-label="Alamat Pengiriman">
                     <div class="rgcs-sheet-head"><span>Alamat Pengiriman</span><button type="button" class="rgcs-x" data-rgcs-close aria-label="Tutup">&times;</button></div>
                     <div class="rgcs-sheet-body">
+                        <p class="rgcs-otomatis">Isian tersimpan otomatis. Amura memakainya untuk memproses pesanan dan bisa menghubungi Anda lewat WhatsApp bila pesanan belum selesai.</p>
                         <label class="rgcs-field"><span>Nama Lengkap</span>
                             <input type="text" data-rgcs-field="name" autocomplete="name" maxlength="100"></label>
                         <label class="rgcs-field"><span>Nomor WhatsApp</span>
-                            <input type="tel" data-rgcs-field="phone" autocomplete="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" maxlength="16"></label>
+                            <input type="tel" data-rgcs-field="phone" autocomplete="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" maxlength="22"></label>
                         <label class="rgcs-field"><span>Email <small>(opsional)</small></span>
                             <input type="email" data-rgcs-field="email" autocomplete="email" maxlength="100"></label>
                         <div class="rgcs-field rgcs-district"><span><?php echo esc_html($tetap ? 'Provinsi' : 'Kecamatan / Kelurahan'); ?></span>
@@ -232,7 +233,7 @@ class RGC_Page {
                             <ul class="rgcs-suggest" data-rgcs-suggest hidden></ul></div>
                         <label class="rgcs-field"><span>Alamat Lengkap</span>
                             <textarea data-rgcs-field="address" rows="3" maxlength="500" placeholder="<?php echo esc_attr($tetap ? 'Jalan, no. rumah, RT/RW, kelurahan, kecamatan, kota, kode pos' : 'Nama jalan, no. rumah, RT/RW, patokan'); ?>"></textarea></label>
-                        <label class="rgcs-remember"><input type="checkbox" data-rgcs-remember checked> Simpan alamat di perangkat ini untuk belanja berikutnya</label>
+                        <label class="rgcs-remember"><input type="checkbox" data-rgcs-remember checked> Ingat alamat di perangkat ini untuk belanja berikutnya</label>
                         <button type="button" class="rgcs-forget" data-rgcs-forget hidden>Hapus alamat tersimpan</button>
                         <div class="rgcs-message" data-rgcs-addr-msg role="alert" hidden></div>
                     </div>

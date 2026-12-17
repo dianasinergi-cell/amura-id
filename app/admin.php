@@ -83,7 +83,7 @@ function amura_kepala($judul) {
 
 function amura_bingkai($judul, $aktif, $isi) {
     amura_kepala($judul);
-    $m = array('Penjualan' => array('mulai' => array('Mulai', 'mulai'), 'rgc-orders' => array('Pesanan', 'admin?page=rgc-orders'), 'rgt-cs' => array('Chat Pembeli', 'admin?page=rgt-cs')),
+    $m = array('Penjualan' => array('mulai' => array('Mulai', 'mulai'), 'rgc-orders' => array('Pesanan', 'admin?page=rgc-orders'), 'rgc-formulir' => array('Formulir Pembeli', 'admin?page=rgc-formulir'), 'rgt-cs' => array('Chat Pembeli', 'admin?page=rgt-cs')),
         'Toko' => array('rgt_product' => array('Produk', 'edit?post_type=rgt_product'), 'kategori' => array('Kategori', 'kategori'), 'foto' => array('Foto', 'foto'), 'rgt_review' => array('Ulasan', 'edit?post_type=rgt_review'),
             'rgt_routine' => array('Rutinitas', 'edit?post_type=rgt_routine'), 'page' => array('Halaman info', 'edit?post_type=page'), 'rgt-live-session' => array('Sesi Live', 'edit?page=rgt-live-session'), 'rgt-shopee-import' => array('Impor dari Shopee', 'edit?page=rgt-shopee-import')),
         'Pengaturan' => array('rgt-settings' => array('Toko', 'edit?page=rgt-settings'), 'rgc-settings' => array('Checkout', 'admin?page=rgc-settings'), 'akun' => array('Akun', 'akun')));

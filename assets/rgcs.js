@@ -332,6 +332,7 @@
       state.district = { code: li.getAttribute('data-code'), label: li.textContent };
       input.value = li.textContent;
       list.hidden = true;
+      rememberAddress(); jadwalFormulir();
     }
     list.addEventListener('mousedown', function (e) { e.preventDefault(); pick(e.target.closest('li')); });
     list.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pick(e.target.closest('li')); } });
@@ -355,20 +356,43 @@
       if (box && !box.checked) { localStorage.removeItem(ADDR_KEY); return; }
       localStorage.setItem(ADDR_KEY, JSON.stringify({
         v: 1, name: field('name').value.trim(), phone: field('phone').value.trim(), email: field('email').value.trim(),
-        address: field('address').value.trim(), district: state.district
+        address: field('address').value.trim(), district: state.district, cari: field('district_search').value.trim()
       }));
     } catch (e) { /* mode privat */ }
   }
+
+  // Isian formulir juga disimpan di toko setelah nomor WhatsApp lengkap, supaya pesanan yang belum selesai bisa dibantu admin.
+  var FORM_KEY = 'rgcs_formulir', formT = 0, formKirim = false, formLagi = false, formLalu = '';
+  function formToken(v) {
+    try { if (v === undefined) return localStorage.getItem(FORM_KEY) || ''; if (v) localStorage.setItem(FORM_KEY, v); else localStorage.removeItem(FORM_KEY); } catch (e) { /* mode privat */ }
+    if (v !== undefined) state.form = v; return state.form || '';
+  }
+  function formPost(b) {
+    return fetch(CFG.rest + '/formulir', { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.ok ? r.json() : {}; });
+  }
+  function simpanFormulir() {
+    clearTimeout(formT);
+    if (state.selesai || !/^(08|628|8)\d{7,12}$/.test(field('phone').value.replace(/\D/g, ''))) return;
+    var b = Object.assign({
+      name: field('name').value.trim(), phone: field('phone').value.trim(), email: field('email').value.trim(), address: field('address').value.trim(),
+      district_label: state.district.label || field('district_search').value.trim(), note: field('note').value.trim(), website: field('website').value, items: cartItems()
+    }, utmParams()), s = JSON.stringify(b);
+    if (s === formLalu) return;
+    if (formKirim) { formLagi = true; return; }
+    formKirim = true; formLalu = s; b.token = formToken();
+    formPost(b).then(function (r) { if (r.token && !state.selesai) formToken(r.token); }).catch(function () { formLalu = ''; }).then(function () { formKirim = false; if (formLagi) { formLagi = false; simpanFormulir(); } });
+  }
+  function jadwalFormulir() { clearTimeout(formT); formT = setTimeout(simpanFormulir, 1200); }
   function restoreAddress() {
     var a;
     try { a = JSON.parse(localStorage.getItem(ADDR_KEY) || 'null'); } catch (e) { a = null; }
-    if (!a || !a.district || !a.district.code) return;
+    if (!a || !a.district) return;
     field('name').value = a.name || '';
     field('phone').value = a.phone || '';
     field('email').value = a.email || '';
     field('address').value = a.address || '';
-    field('district_search').value = a.district.label || '';
-    state.district = { code: a.district.code, label: a.district.label || '' };
+    field('district_search').value = a.district.label || a.cari || '';
+    state.district = { code: a.district.code || '', label: a.district.label || '' };
     var f = $('[data-rgcs-forget]');
     if (f) f.hidden = false;
     if (addressError()) return;
@@ -378,6 +402,7 @@
   }
   function forgetAddress() {
     try { localStorage.removeItem(ADDR_KEY); } catch (e) { /* abaikan */ }
+    clearTimeout(formT); if (formToken()) formPost({ token: formToken(), hapus: 1 }).catch(function () {}); formToken(''); formLalu = '';
     ['name', 'phone', 'email', 'address', 'district_search'].forEach(function (n) { field(n).value = ''; });
     state.district = { code: '', label: '' };
     state.addrSaved = '';
@@ -395,7 +420,7 @@
     var changedDistrict = state.addrSaved !== state.district.code;
     state.addrSaved = state.district.code;
     state.pending = null;
-    rememberAddress();
+    rememberAddress(); simpanFormulir();
     renderAddress();
     closeSheets();
     showMessage('');
@@ -808,6 +833,7 @@
 
   function finish(order, status) {
     clearStoreCart();
+    state.selesai = true; clearTimeout(formT); formToken('');
     if (CFG.thankyouUrl) {
       var sep = CFG.thankyouUrl.indexOf('?') === -1 ? '?' : '&';
       window.location.href = CFG.thankyouUrl + sep + 'order=' + encodeURIComponent(order.order_code) + '&status=' + status;
@@ -871,7 +897,8 @@
       pixels: (CFG.pixels || []).map(function (p) { return p.key; }),
       fbp: cookie('_fbp'),
       fbc: fbc(),
-      payment_method: state.pay
+      payment_method: state.pay,
+      formulir: formToken()
     }, utmParams());
 
     if (isCod()) {
@@ -901,6 +928,13 @@
   ['name', 'phone', 'email', 'address', 'note', 'drop_name', 'drop_phone'].forEach(function (n) {
     field(n).addEventListener('input', function () { state.pending = null; if (n.indexOf('drop_') === 0) showMessage(''); });
   });
+
+  // Simpan otomatis saat mengetik, saat memilih di checkout, dan saat halaman ditinggalkan.
+  ['name', 'phone', 'email', 'address', 'district_search', 'note'].forEach(function (n) {
+    field(n).addEventListener('input', function () { if (n !== 'note') rememberAddress(); jadwalFormulir(); });
+  });
+  root.addEventListener('click', function (e) { if (!e.target.closest('.rgcs-back,[data-rgcs-submit],[data-rgcs-forget]')) jadwalFormulir(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && formT) simpanFormulir(); });
 
   $('[data-rgcs-drop]').addEventListener('change', function () { $('[data-rgcs-dropisi]').hidden = !this.checked; state.pending = null; });
 

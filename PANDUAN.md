@@ -50,6 +50,11 @@ Tombol **Tambah banner** di bawah kotak itu mengunggah foto dan menuliskan baris
 ## Buka untuk umum
 Ganti ke Server Key dan Client Key **Production**, centang **Pakai Production**, lalu lakukan satu pembelian kecil sungguhan.
 
+## Formulir Pembeli
+Menu **Formulir Pembeli** berisi semua orang yang mengisi formulir pemesanan, termasuk yang tidak jadi beli. Isian tersimpan sendiri setelah nomor WhatsApp lengkap. Tekan **Chat WhatsApp** untuk menghubungi dengan pesan siap kirim, lalu **Tandai sudah dihubungi**. Yang tidak jadi beli terhapus sendiri setelah 90 hari.
+
+Sebutkan hal ini di halaman Kebijakan Privasi sebelum menerbitkannya.
+
 ## Yang perlu diketahui
 - Stok berkurang saat pesanan lunas, atau saat pesanan COD dibuat. Stok dicatat per produk. Stok paket dan stok produk satuan tidak saling terhubung.
 - COD mati secara bawaan. Aktifkan di Pengaturan > Checkout bila diperlukan.
