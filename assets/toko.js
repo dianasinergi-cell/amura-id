@@ -766,7 +766,7 @@
       history.pushState({ amr: 'live' }, '', '#/live');
     }
     var media = liveNow.kind === 'yt'
-      ? '<iframe src="' + (liveNow.id ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(liveNow.id) + '?' : 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(liveNow.ch) + '&') + 'autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(liveNow.title || 'Live') +
+      ? '<iframe src="' + (liveNow.id ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(liveNow.id) + '?' : 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(liveNow.ch) + '&') + 'autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(liveNow.title || 'Live') +
         '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
       : '<video src="' + esc(D.store.live_video) + '" autoplay loop playsinline></video>';
     liveFullReturn = document.activeElement;
@@ -929,9 +929,9 @@
     beat();
   }
 
-  // Layar penuh dibuka dari ketukan pengunjung, jadi suara boleh dinyalakan.
-  // YouTube: kirim perintah unMute + playVideo ke player (IFrame API lewat postMessage).
-  // Bila browser tetap menolak (mis. sebagian iPhone), YouTube menampilkan tombol suara sendiri.
+  // Video biasa: layar penuh dibuka dari ketukan, jadi suara boleh dinyalakan.
+  // YouTube: mulai tanpa suara, karena hanya itu yang boleh jalan otomatis di iPhone. Suaranya dinyalakan otomatis
+  // kalau browser mengizinkan; kalau tidak, lewat satu ketukan di tombol suara.
   function liveSound(el) {
     var v = el.querySelector('.rgt-liveful-media video');
     if (v) {
@@ -942,13 +942,41 @@
     }
     var f = el.querySelector('.rgt-liveful-media iframe');
     if (!f) return;
-    function cmd(func) {
-      try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*'); } catch (e) { /* abaikan */ }
+    var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform) || /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    var b = document.createElement('button'), st = null, diam = true, minta = false, coba = false, cek = 0;
+    b.type = 'button'; b.className = 'rgt-ls-suara'; b.hidden = true;
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9zm12.2.4-1.4 1.4 1.2 1.2-1.2 1.2 1.4 1.4 1.2-1.2 1.2 1.2 1.4-1.4-1.2-1.2 1.2-1.2-1.4-1.4-1.2 1.2z"/></svg>Ketuk untuk suara';
+    el.appendChild(b);
+    function kirim(o) { try { f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch (e) { /* abaikan */ } }
+    function cmd(func, args) { kirim({ event: 'command', func: func, args: args || [] }); }
+    function nyalakan() { cmd('unMute'); cmd('setVolume', [100]); cmd('playVideo'); }
+    function dengar(e) {
+      if (!f.isConnected) { window.removeEventListener('message', dengar); return; }
+      if (e.source !== f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+      var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (!d) return;
+      var n = d.event === 'onStateChange' ? { playerState: d.info } : d.info || {};
+      if (typeof n.playerState === 'number') st = n.playerState;
+      if (typeof n.muted === 'boolean') diam = n.muted;
+      if (st === 1 && diam && !coba && !apple) { coba = true; nyalakan(); periksa(false); }
+      if (st === 1) b.hidden = !diam || minta || coba && cek !== 0;
     }
-    function kick() { cmd('unMute'); cmd('playVideo'); }
+    // Sesudah suara diminta: kalau browser malah menghentikan videonya, jalankan lagi tanpa suara.
+    function periksa(ketuk) {
+      clearTimeout(cek);
+      cek = setTimeout(function () {
+        cek = 0; minta = false;
+        if (!f.isConnected) return;
+        if (st === 2 && ketuk) { b.hidden = true; toast('Ketuk tombol putar di video untuk menyalakan suara'); return; }
+        if (st === 2) { cmd('mute'); cmd('playVideo'); }
+        b.hidden = !(diam || st === 2);
+      }, 1500);
+    }
+    b.addEventListener('click', function () { minta = true; b.hidden = true; nyalakan(); periksa(true); });
+    window.addEventListener('message', dengar);
     f.addEventListener('load', function () {
-      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) { /* abaikan */ }
-      [300, 1000, 2500].forEach(function (t) { setTimeout(kick, t); });
+      [0, 500, 1500, 3000].forEach(function (t) { setTimeout(function () { if (!f.isConnected) return; kirim({ event: 'listening', id: 1 }); if (st !== 1 && st !== 2) { cmd('mute'); cmd('playVideo'); } }, t); });
+      setTimeout(function () { if (f.isConnected && st === null) b.hidden = false; }, 3500); // status tidak terbaca: tombolnya tetap disediakan
     });
   }
 
