@@ -511,3 +511,7 @@ button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inher
 .rgcs-kodeon{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:12px;border:1px solid var(--m);border-radius:6px}.rgcs-kodeon[hidden]{display:none}.rgcs-kodeon small{display:block;color:#555;margin-top:2px}.rgcs-kodeon button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--m);font:500 15px var(--sans);cursor:pointer}
 .rgcs-kode~.rgcs-muted{margin:14px 0 0;font-size:13px;line-height:1.45}
 .rgcs-kode .rgcs-field input{display:block}.amr-vsheet.asal,.amr-vsheet.asal b{color:#555!important}
+
+/* v2.26.1: merah tombol beli diturunkan; harga, persen, dan tiket selalu sebaris */
+.rgt-app .rgt-buybar .rgt-buy-now,.amr-detail>.rgt-buybar .rgt-buy-now{background:#a91b2f!important}
+.rgt-hscroll .rgt-card-price{column-gap:4px!important;row-gap:2px!important}.rgt-hscroll .rgt-card-price em{font-size:10.5px!important;padding:0 3px}.rgt-hscroll .rgt-card-price .amr-tkt{margin-left:0}.rgt-hscroll .rgt-card-price .amr-tkt svg{width:15px;height:15px}

@@ -205,7 +205,7 @@
       '</div><div class="rgt-card-body">' +
       '<div class="rgt-card-name"><i class="amr-resmi">Official</i>' + esc(p.name) + '</div>' +
       (price > 0 ? '<div class="rgt-card-price"><span><small>Rp</small>' + Math.round(hargaJadi(price)).toLocaleString('id-ID') + '</span>' +
-      (pct ? '<em>-' + pct + '%</em>' : '') + tiketHarga(price) + '</div><div class="amr-lokal"><span>Produk Lokal</span></div>' : '<div class="rgt-card-price rgt-noprice">Harga segera tersedia</div>');
+      (pct ? '<em>-' + pct + '%</em>' : '') + tiketHarga(price) + (origOf(p, murah(p)) > price ? '<s>' + rp(origOf(p, murah(p))) + '</s>' : hargaJadi(price) < price ? '<s>' + rp(price) + '</s>' : '') + '</div><div class="amr-lokal"><span>Produk Lokal</span></div>' : '<div class="rgt-card-price rgt-noprice">Harga segera tersedia</div>');
     if (opts.flash) {
       var w = Math.max(18, Math.min(96, Math.round(opts.flash * 100)));
       out += '<div class="rgt-soldbar"><i style="width:' + w + '%"></i><span>' + (p.stock != null && p.stock <= 10 ? 'Sisa ' + p.stock : p.sold ? shortNum(p.sold) + ' terjual' : 'Promo berjalan') + '</span></div>';
@@ -414,10 +414,10 @@
     }
     var rek = products.filter(function (p) { return p.favorite; }).slice(0, 12);
     if (rek.length) out += section('Rekomendasi untukmu', '#/produk', hscroll(rek), 'amr-rek');
-    // Produk dengan potongan terbesar, dihitung dari harga normal dan harga promo.
-    var hemat = function (p) { return discountPct(p, unitPrice(p, murah(p)), murah(p)) || 0; };
-    var promo = products.filter(function (p) { return p.stock !== 0 && hemat(p) > 0; }).sort(function (a, b) { return hemat(b) - hemat(a); }).slice(0, 12);
-    if (promo.length) out += section('<span class="amr-pjudul">Lagi Promo<em>Hemat s.d. ' + hemat(promo[0]) + '%</em></span>', '#/produk', hscroll(promo), 'amr-promo');
+    // Produk yang sedang promo, yang paling laris di depan.
+    var hemat = function (p) { return pctJadi(p, murah(p)); };
+    var promo = products.filter(function (p) { return p.stock !== 0 && hemat(p) > 0; }).sort(urutTerlaris).slice(0, 12);
+    if (promo.length) out += section('<span class="amr-pjudul">Lagi Promo<em>Hemat s.d. ' + Math.max.apply(null, promo.map(hemat)) + '%</em></span>', '#/produk', hscroll(promo), 'amr-promo');
     if (!(D.home || []).length || (D.banners || []).length) out += bannerHtml();
     var top = products.filter(function (p) { return p.sold > 0; }).sort(urutTerlaris).slice(0, 8);
     var hasTop = top.length && top[0].sold > 0;
