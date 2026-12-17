@@ -1,6 +1,6 @@
 {
  "_ket": "Disalin apa adanya dari halaman Penilaian & Ulasan Shopee Amura Official (rekaman layar pemilik toko, 16 Des 2026 18.56). Nama disamarkan. Tanda … berarti teks di Shopee masih berlanjut. Naikkan versi setiap kali ada ulasan baru.",
- "versi": 3,
+ "versi": 4,
  "info": {
   "43302372828": {
    "jumlah": "26RB",
@@ -578,8 +578,8 @@
    ]
   },
   {
-   "id": 114541053588,
-   "produk": 43302372828,
+   "id": "114541053588",
+   "produk": "43302372828",
    "nama": "p*****r",
    "bintang": 5,
    "varian": "",
@@ -601,11 +601,14 @@
      "cocok untuk remaja dan paruh baya"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/114541053588-1.jpg",
+    "/assets/ulasan/shopee/114541053588-2.jpg"
+   ]
   },
   {
-   "id": 109957848481,
-   "produk": 43302372828,
+   "id": "109957848481",
+   "produk": "43302372828",
    "nama": "l*****7",
    "bintang": 5,
    "varian": "",
@@ -614,11 +617,14 @@
    "balasan": "",
    "isi": "Sangat bagus. Kulit jadi halus, lembut, dan cerah. Cepat menyerap",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/109957848481-1.jpg",
+    "/assets/ulasan/shopee/109957848481-2.jpg"
+   ]
   },
   {
-   "id": 99164867345,
-   "produk": 43302372828,
+   "id": "99164867345",
+   "produk": "43302372828",
    "nama": "r*****n",
    "bintang": 5,
    "varian": "",
@@ -636,11 +642,15 @@
      "produk ini menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/99164867345-1.jpg",
+    "/assets/ulasan/shopee/99164867345-2.jpg",
+    "/assets/ulasan/shopee/99164867345-3.jpg"
+   ]
   },
   {
-   "id": 87283038997,
-   "produk": 43302372828,
+   "id": "87283038997",
+   "produk": "43302372828",
    "nama": "a*****4",
    "bintang": 5,
    "varian": "",
@@ -662,11 +672,14 @@
      "sepertinya ori ya"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87283038997-1.jpg",
+    "/assets/ulasan/shopee/87283038997-2.jpg"
+   ]
   },
   {
-   "id": 81349749915,
-   "produk": 43302372828,
+   "id": "81349749915",
+   "produk": "43302372828",
    "nama": "s*****h",
    "bintang": 5,
    "varian": "",
@@ -688,11 +701,14 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/81349749915-1.jpg",
+    "/assets/ulasan/shopee/81349749915-2.jpg"
+   ]
   },
   {
-   "id": 111753525270,
-   "produk": 43302372828,
+   "id": "111753525270",
+   "produk": "43302372828",
    "nama": "m*****i",
    "bintang": 5,
    "varian": "",
@@ -701,11 +717,13 @@
    "balasan": "",
    "isi": "tekstur gel:teksturnya seperti gel yg halus,lembut dan gampang diaplikasikan ke wajah\nmeratakan warna kulit:baru pertama kali coba semoga hasilnya bagus\ndaya serap:cepat meresap ke kulit dan ringan saat dipakai",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/111753525270-1.jpg"
+   ]
   },
   {
-   "id": 108029838146,
-   "produk": 43302372828,
+   "id": "108029838146",
+   "produk": "43302372828",
    "nama": "e*****8",
    "bintang": 5,
    "varian": "",
@@ -723,11 +741,14 @@
      "mudah menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/108029838146-1.jpg",
+    "/assets/ulasan/shopee/108029838146-2.jpg"
+   ]
   },
   {
-   "id": 82464728614,
-   "produk": 43302372828,
+   "id": "82464728614",
+   "produk": "43302372828",
    "nama": "t*****2",
    "bintang": 5,
    "varian": "",
@@ -749,11 +770,13 @@
      "barang original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/82464728614-1.jpg"
+   ]
   },
   {
-   "id": 59369799752,
-   "produk": 43302372828,
+   "id": "59369799752",
+   "produk": "43302372828",
    "nama": "u*****h",
    "bintang": 5,
    "varian": "",
@@ -762,11 +785,14 @@
    "balasan": "",
    "isi": "Sebelumnya sdh pernah coba pakai produk amura tapi belum ada perubahan. Kali ini mau coba produk terbarunya. Semoga sesuai dh claim nya .untuk memudarkan melasma.\nPengiriman baik.\nDaya serap belum tahu. Baru mau coba",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/59369799752-1.jpg",
+    "/assets/ulasan/shopee/59369799752-2.jpg"
+   ]
   },
   {
-   "id": 79105096313,
-   "produk": 43302372828,
+   "id": "79105096313",
+   "produk": "43302372828",
    "nama": "r*****a",
    "bintang": 5,
    "varian": "",
@@ -788,11 +814,13 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/79105096313-1.jpg"
+   ]
   },
   {
-   "id": 88929071807,
-   "produk": 43302372828,
+   "id": "88929071807",
+   "produk": "43302372828",
    "nama": "n*****o",
    "bintang": 5,
    "varian": "",
@@ -814,11 +842,14 @@
      "produk autentik sesuai deskripsi"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88929071807-1.jpg",
+    "/assets/ulasan/shopee/88929071807-2.jpg"
+   ]
   },
   {
-   "id": 63843324956,
-   "produk": 43302372828,
+   "id": "63843324956",
+   "produk": "43302372828",
    "nama": "i*****3",
    "bintang": 5,
    "varian": "",
@@ -827,11 +858,13 @@
    "balasan": "",
    "isi": "Terimakasih kakak...pesanan sudah sampai,baru mau nyoba mudah\"an cocok,packing rapi,pengemasan dan pengirimannya juga cepat...",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/63843324956-1.jpg"
+   ]
   },
   {
-   "id": 90051506232,
-   "produk": 43302372828,
+   "id": "90051506232",
+   "produk": "43302372828",
    "nama": "n*****1",
    "bintang": 5,
    "varian": "",
@@ -849,11 +882,14 @@
      "Cepat menyerap dan ringan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/90051506232-1.jpg",
+    "/assets/ulasan/shopee/90051506232-2.jpg"
+   ]
   },
   {
-   "id": 100523468772,
-   "produk": 43302372828,
+   "id": "100523468772",
+   "produk": "43302372828",
    "nama": "s*****5",
    "bintang": 5,
    "varian": "",
@@ -862,11 +898,13 @@
    "balasan": "",
    "isi": "Sering beli di Amura. Teksturnya ringan, lembut, tidak lengket. Makasih penjualannya dan pengirimanya cepat sekali🥰🥰",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/100523468772-1.jpg"
+   ]
   },
   {
-   "id": 101061841559,
-   "produk": 43302372828,
+   "id": "101061841559",
+   "produk": "43302372828",
    "nama": "s*****i",
    "bintang": 5,
    "varian": "",
@@ -884,11 +922,14 @@
      "sangat mudah sekali diserap kulit"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/101061841559-1.jpg",
+    "/assets/ulasan/shopee/101061841559-2.jpg"
+   ]
   },
   {
-   "id": 88721153378,
-   "produk": 43302372828,
+   "id": "88721153378",
+   "produk": "43302372828",
    "nama": "d*****l",
    "bintang": 5,
    "varian": "",
@@ -910,11 +951,15 @@
      "Dark spot"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88721153378-1.jpg",
+    "/assets/ulasan/shopee/88721153378-2.jpg",
+    "/assets/ulasan/shopee/88721153378-3.jpg"
+   ]
   },
   {
-   "id": 97551556476,
-   "produk": 43302372828,
+   "id": "97551556476",
+   "produk": "43302372828",
    "nama": "s*****2",
    "bintang": 5,
    "varian": "",
@@ -932,11 +977,13 @@
      "cepat"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/97551556476-1.jpg"
+   ]
   },
   {
-   "id": 83940246007,
-   "produk": 43302372828,
+   "id": "83940246007",
+   "produk": "43302372828",
    "nama": "m*****e",
    "bintang": 5,
    "varian": "",
@@ -958,11 +1005,13 @@
      "asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/83940246007-1.jpg"
+   ]
   },
   {
-   "id": 89727239365,
-   "produk": 43302372828,
+   "id": "89727239365",
+   "produk": "43302372828",
    "nama": "f*****i",
    "bintang": 5,
    "varian": "",
@@ -984,11 +1033,13 @@
      "yaa asli lah"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/89727239365-1.jpg"
+   ]
   },
   {
-   "id": 79102069348,
-   "produk": 43302372828,
+   "id": "79102069348",
+   "produk": "43302372828",
    "nama": "a*****h",
    "bintang": 5,
    "varian": "",
@@ -1010,11 +1061,14 @@
      "terverifikasi dan menarik"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/79102069348-1.jpg",
+    "/assets/ulasan/shopee/79102069348-2.jpg"
+   ]
   },
   {
-   "id": 96978755266,
-   "produk": 43302372828,
+   "id": "96978755266",
+   "produk": "43302372828",
    "nama": "i*****a",
    "bintang": 5,
    "varian": "",
@@ -1032,11 +1086,13 @@
      "efektif"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/96978755266-1.jpg"
+   ]
   },
   {
-   "id": 86561065080,
-   "produk": 43302372828,
+   "id": "86561065080",
+   "produk": "43302372828",
    "nama": "n*****7",
    "bintang": 5,
    "varian": "",
@@ -1054,11 +1110,13 @@
      "cepet meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86561065080-1.jpg"
+   ]
   },
   {
-   "id": 95506742919,
-   "produk": 43302372828,
+   "id": "95506742919",
+   "produk": "43302372828",
    "nama": "g*****5",
    "bintang": 5,
    "varian": "",
@@ -1076,11 +1134,13 @@
      "mudah meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/95506742919-1.jpg"
+   ]
   },
   {
-   "id": 72199326070,
-   "produk": 43302372828,
+   "id": "72199326070",
+   "produk": "43302372828",
    "nama": "i*****9",
    "bintang": 5,
    "varian": "",
@@ -1089,11 +1149,13 @@
    "balasan": "",
    "isi": "Alhamdulillah paketnya sudah diterima dengan aman, pengiriman cepat, belum dicoba mudah-mudahan bisa menghilangkan flek hitam yang betah di wajahku",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/72199326070-1.jpg"
+   ]
   },
   {
-   "id": 78204403122,
-   "produk": 43302372828,
+   "id": "78204403122",
+   "produk": "43302372828",
    "nama": "r*****8",
    "bintang": 5,
    "varian": "",
@@ -1115,11 +1177,15 @@
      "wangi aromanya"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/78204403122-1.jpg",
+    "/assets/ulasan/shopee/78204403122-2.jpg",
+    "/assets/ulasan/shopee/78204403122-3.jpg"
+   ]
   },
   {
-   "id": 80732875774,
-   "produk": 43302372828,
+   "id": "80732875774",
+   "produk": "43302372828",
    "nama": "m*****e",
    "bintang": 5,
    "varian": "",
@@ -1141,11 +1207,13 @@
      "asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/80732875774-1.jpg"
+   ]
   },
   {
-   "id": 76296904277,
-   "produk": 43302372828,
+   "id": "76296904277",
+   "produk": "43302372828",
    "nama": "s*****3",
    "bintang": 5,
    "varian": "",
@@ -1154,11 +1222,14 @@
    "balasan": "",
    "isi": "Wrapingx aman banget buble wrap tebal.baru mau coba produk ini untuk flek yang tebel juga bandel..moga cocok",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/76296904277-1.jpg",
+    "/assets/ulasan/shopee/76296904277-2.jpg"
+   ]
   },
   {
-   "id": 86658739869,
-   "produk": 43302372828,
+   "id": "86658739869",
+   "produk": "43302372828",
    "nama": "s*****h",
    "bintang": 5,
    "varian": "",
@@ -1180,11 +1251,13 @@
      "ori"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86658739869-1.jpg"
+   ]
   },
   {
-   "id": 97359990603,
-   "produk": 43302372828,
+   "id": "97359990603",
+   "produk": "43302372828",
    "nama": "z*****3",
    "bintang": 5,
    "varian": "",
@@ -1205,8 +1278,8 @@
    "foto": []
   },
   {
-   "id": 94432288996,
-   "produk": 43302372828,
+   "id": "94432288996",
+   "produk": "43302372828",
    "nama": "l*****d",
    "bintang": 5,
    "varian": "",
@@ -1224,11 +1297,14 @@
      "Cepat menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/94432288996-1.jpg",
+    "/assets/ulasan/shopee/94432288996-2.jpg"
+   ]
   },
   {
-   "id": 81325652653,
-   "produk": 43302372828,
+   "id": "81325652653",
+   "produk": "43302372828",
    "nama": "a*****1",
    "bintang": 5,
    "varian": "",
@@ -1250,11 +1326,14 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/81325652653-1.jpg",
+    "/assets/ulasan/shopee/81325652653-2.jpg"
+   ]
   },
   {
-   "id": 52042594682,
-   "produk": 43302372828,
+   "id": "52042594682",
+   "produk": "43302372828",
    "nama": "m*****4",
    "bintang": 5,
    "varian": "",
@@ -1276,11 +1355,13 @@
      "lumayan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/52042594682-1.jpg"
+   ]
   },
   {
-   "id": 76334631631,
-   "produk": 43302372828,
+   "id": "76334631631",
+   "produk": "43302372828",
    "nama": "c*****t",
    "bintang": 5,
    "varian": "",
@@ -1302,11 +1383,15 @@
      "terjamin"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/76334631631-1.jpg",
+    "/assets/ulasan/shopee/76334631631-2.jpg",
+    "/assets/ulasan/shopee/76334631631-3.jpg"
+   ]
   },
   {
-   "id": 97342520545,
-   "produk": 43302372828,
+   "id": "97342520545",
+   "produk": "43302372828",
    "nama": "j*****1",
    "bintang": 5,
    "varian": "",
@@ -1324,11 +1409,13 @@
      "efektif"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/97342520545-1.jpg"
+   ]
   },
   {
-   "id": 82238282960,
-   "produk": 43302372828,
+   "id": "82238282960",
+   "produk": "43302372828",
    "nama": "a*****0",
    "bintang": 5,
    "varian": "",
@@ -1337,11 +1424,14 @@
    "balasan": "",
    "isi": "Pengemasan aman gak ada yang kurang. Barang original. Terimakasih seller💜",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/82238282960-1.jpg",
+    "/assets/ulasan/shopee/82238282960-2.jpg"
+   ]
   },
   {
-   "id": 112429738240,
-   "produk": 43302372828,
+   "id": "112429738240",
+   "produk": "43302372828",
    "nama": "a*****i",
    "bintang": 5,
    "varian": "",
@@ -1350,11 +1440,15 @@
    "balasan": "",
    "isi": "meratakan warna kulit:warna kulit terlihat lebih cerah\ntekstur gel:gel yang lembut\ndaya serap:cepat meresap",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/112429738240-1.jpg",
+    "/assets/ulasan/shopee/112429738240-2.jpg",
+    "/assets/ulasan/shopee/112429738240-3.jpg"
+   ]
   },
   {
-   "id": 69190316147,
-   "produk": 43302372828,
+   "id": "69190316147",
+   "produk": "43302372828",
    "nama": "a*****6",
    "bintang": 5,
    "varian": "",
@@ -1376,11 +1470,14 @@
      "insyaallah asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/69190316147-1.jpg",
+    "/assets/ulasan/shopee/69190316147-2.jpg"
+   ]
   },
   {
-   "id": 86527554191,
-   "produk": 43302372828,
+   "id": "86527554191",
+   "produk": "43302372828",
    "nama": "m*****a",
    "bintang": 5,
    "varian": "",
@@ -1398,11 +1495,14 @@
      "cepat meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86527554191-1.jpg",
+    "/assets/ulasan/shopee/86527554191-2.jpg"
+   ]
   },
   {
-   "id": 97372326766,
-   "produk": 43302372828,
+   "id": "97372326766",
+   "produk": "43302372828",
    "nama": "w*****g",
    "bintang": 5,
    "varian": "",
@@ -1420,11 +1520,13 @@
      "mudah menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/97372326766-1.jpg"
+   ]
   },
   {
-   "id": 73809624500,
-   "produk": 43302372828,
+   "id": "73809624500",
+   "produk": "43302372828",
    "nama": "s*****2",
    "bintang": 5,
    "varian": "",
@@ -1433,11 +1535,14 @@
    "balasan": "",
    "isi": "Paket sudah sampai. Pengemasan rapi dan pengiriman jg tepat waktu. Untuk hasil belum tau krn baru mau d coba. Semoga cocok & bisa jadi langganan.",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/73809624500-1.jpg",
+    "/assets/ulasan/shopee/73809624500-2.jpg"
+   ]
   },
   {
-   "id": 104221826744,
-   "produk": 43302372828,
+   "id": "104221826744",
+   "produk": "43302372828",
    "nama": "r*****s",
    "bintang": 5,
    "varian": "",
@@ -1455,11 +1560,13 @@
      "mudah menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/104221826744-1.jpg"
+   ]
   },
   {
-   "id": 87176336792,
-   "produk": 43302372828,
+   "id": "87176336792",
+   "produk": "43302372828",
    "nama": "r*****7",
    "bintang": 5,
    "varian": "",
@@ -1468,11 +1575,14 @@
    "balasan": "",
    "isi": "Paket sudah diterima dengan aman. Packing rapi pake bubble tebal walawpun kemasan luarnya cuma pke plastik.. Tapi Box dalamnya tersegel rapi. Expired masih lama. Baru pertama kali coba semoga ampuh mengatasi flek hitam...",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87176336792-1.jpg",
+    "/assets/ulasan/shopee/87176336792-2.jpg"
+   ]
   },
   {
-   "id": 87485519205,
-   "produk": 43302372828,
+   "id": "87485519205",
+   "produk": "43302372828",
    "nama": "e*****1",
    "bintang": 5,
    "varian": "",
@@ -1494,11 +1604,13 @@
      "barang original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87485519205-1.jpg"
+   ]
   },
   {
-   "id": 75267625794,
-   "produk": 43302372828,
+   "id": "75267625794",
+   "produk": "43302372828",
    "nama": "a*****7",
    "bintang": 5,
    "varian": "",
@@ -1507,11 +1619,14 @@
    "balasan": "",
    "isi": "Paket sudah sampai. Dikirim sangat cepat. Baru mencoba skincare ini semoga cocok diwajah deeehhh. Siiipppp",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75267625794-1.jpg",
+    "/assets/ulasan/shopee/75267625794-2.jpg"
+   ]
   },
   {
-   "id": 86557738086,
-   "produk": 43302372828,
+   "id": "86557738086",
+   "produk": "43302372828",
    "nama": "r*****_",
    "bintang": 5,
    "varian": "",
@@ -1533,11 +1648,14 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86557738086-1.jpg",
+    "/assets/ulasan/shopee/86557738086-2.jpg"
+   ]
   },
   {
-   "id": 84767076818,
-   "produk": 43302372828,
+   "id": "84767076818",
+   "produk": "43302372828",
    "nama": "r*****6",
    "bintang": 5,
    "varian": "",
@@ -1549,8 +1667,8 @@
    "foto": []
   },
   {
-   "id": 99787255124,
-   "produk": 43302372828,
+   "id": "99787255124",
+   "produk": "43302372828",
    "nama": "n*****e",
    "bintang": 5,
    "varian": "",
@@ -1559,11 +1677,13 @@
    "balasan": "",
    "isi": "Alhamdulillah paket sudah sampai dengan aman selamat dan sesuai dengan pesanan serta lengkap\nUdah mau 2 botol ini tapi belom ada perubahan seeh sejauh ini, coba sampe 2 botol ini dulu yah\nMakasih banyak seller\nMakasih banyak shopee\nMakasih banyak pa kurir\nSemoga berkah\nNext order lagi in sha Allah",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/99787255124-1.jpg"
+   ]
   },
   {
-   "id": 108654585074,
-   "produk": 43302372828,
+   "id": "108654585074",
+   "produk": "43302372828",
    "nama": "a*****i",
    "bintang": 5,
    "varian": "",
@@ -1572,11 +1692,14 @@
    "balasan": "",
    "isi": "Pengiriman cepat dan aman\nProduk baru dicoba mudah mudahan cocok dipakai di kulit saya",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/108654585074-1.jpg",
+    "/assets/ulasan/shopee/108654585074-2.jpg"
+   ]
   },
   {
-   "id": 97807519714,
-   "produk": 43302372828,
+   "id": "97807519714",
+   "produk": "43302372828",
    "nama": "r*****1",
    "bintang": 5,
    "varian": "",
@@ -1594,11 +1717,14 @@
      "mudah menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/97807519714-1.jpg",
+    "/assets/ulasan/shopee/97807519714-2.jpg"
+   ]
   },
   {
-   "id": 75539739385,
-   "produk": 43302372828,
+   "id": "75539739385",
+   "produk": "43302372828",
    "nama": "b*****8",
    "bintang": 5,
    "varian": "",
@@ -1620,11 +1746,13 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75539739385-1.jpg"
+   ]
   },
   {
-   "id": 78669036682,
-   "produk": 43302372828,
+   "id": "78669036682",
+   "produk": "43302372828",
    "nama": "s*****9",
    "bintang": 5,
    "varian": "",
@@ -1646,11 +1774,15 @@
      "ori"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/78669036682-1.jpg",
+    "/assets/ulasan/shopee/78669036682-2.jpg",
+    "/assets/ulasan/shopee/78669036682-3.jpg"
+   ]
   },
   {
-   "id": 79886903955,
-   "produk": 43302372828,
+   "id": "79886903955",
+   "produk": "43302372828",
    "nama": "t*****3",
    "bintang": 5,
    "varian": "",
@@ -1672,11 +1804,15 @@
      "ori"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/79886903955-1.jpg",
+    "/assets/ulasan/shopee/79886903955-2.jpg",
+    "/assets/ulasan/shopee/79886903955-3.jpg"
+   ]
   },
   {
-   "id": 105056856569,
-   "produk": 43302372828,
+   "id": "105056856569",
+   "produk": "43302372828",
    "nama": "m*****u",
    "bintang": 5,
    "varian": "",
@@ -1694,11 +1830,13 @@
      "mudah menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/105056856569-1.jpg"
+   ]
   },
   {
-   "id": 78966236659,
-   "produk": 43302372828,
+   "id": "78966236659",
+   "produk": "43302372828",
    "nama": "y*****_",
    "bintang": 5,
    "varian": "",
@@ -1720,11 +1858,14 @@
      "barang sesuai dg deskripsi"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/78966236659-1.jpg",
+    "/assets/ulasan/shopee/78966236659-2.jpg"
+   ]
   },
   {
-   "id": 47408348282,
-   "produk": 43302372828,
+   "id": "47408348282",
+   "produk": "43302372828",
    "nama": "z*****a",
    "bintang": 5,
    "varian": "",
@@ -1733,11 +1874,16 @@
    "balasan": "",
    "isi": "pengirimannya cepat, semuanya aman tp dalemnya kepenuhan gatau gimana jd meleber😁",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/47408348282-1.jpg",
+    "/assets/ulasan/shopee/47408348282-2.jpg",
+    "/assets/ulasan/shopee/47408348282-3.jpg",
+    "/assets/ulasan/shopee/47408348282-4.jpg"
+   ]
   },
   {
-   "id": 86554269566,
-   "produk": 43302372828,
+   "id": "86554269566",
+   "produk": "43302372828",
    "nama": "r*****1",
    "bintang": 5,
    "varian": "",
@@ -1759,11 +1905,14 @@
      "produk sesuai deskripsi"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86554269566-1.jpg",
+    "/assets/ulasan/shopee/86554269566-2.jpg"
+   ]
   },
   {
-   "id": 79392691944,
-   "produk": 43302372828,
+   "id": "79392691944",
+   "produk": "43302372828",
    "nama": "m*****i",
    "bintang": 5,
    "varian": "",
@@ -1772,11 +1921,13 @@
    "balasan": "",
    "isi": "Paket udah sampai maaf baru ngasih ulasan soalnya aku coba dulu pruduknya dan alhamdulillah bagus cepat meresap, baru 5hari pemakaian agak sedikit memudar fleknya smoga bisa sampai hilang juga bersih. Trimkasih seller ☺",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/79392691944-1.jpg"
+   ]
   },
   {
-   "id": 99021271800,
-   "produk": 43302372828,
+   "id": "99021271800",
+   "produk": "43302372828",
    "nama": "h*****t",
    "bintang": 5,
    "varian": "",
@@ -1794,11 +1945,13 @@
      "cepat meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/99021271800-1.jpg"
+   ]
   },
   {
-   "id": 75290048330,
-   "produk": 43302372828,
+   "id": "75290048330",
+   "produk": "43302372828",
    "nama": "r*****2",
    "bintang": 5,
    "varian": "",
@@ -1820,11 +1973,13 @@
      "otentik"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75290048330-1.jpg"
+   ]
   },
   {
-   "id": 60576667903,
-   "produk": 43302372828,
+   "id": "60576667903",
+   "produk": "43302372828",
    "nama": "p*****9",
    "bintang": 5,
    "varian": "",
@@ -1842,11 +1997,13 @@
      "cepat meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/60576667903-1.jpg"
+   ]
   },
   {
-   "id": 103675568264,
-   "produk": 43302372828,
+   "id": "103675568264",
+   "produk": "43302372828",
    "nama": "0*****h",
    "bintang": 5,
    "varian": "",
@@ -1864,11 +2021,13 @@
      "gampang memyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/103675568264-1.jpg"
+   ]
   },
   {
-   "id": 67918061047,
-   "produk": 43302372828,
+   "id": "67918061047",
+   "produk": "43302372828",
    "nama": "s*****a",
    "bintang": 5,
    "varian": "",
@@ -1890,11 +2049,13 @@
      "produk autentik"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/67918061047-1.jpg"
+   ]
   },
   {
-   "id": 85749261673,
-   "produk": 43302372828,
+   "id": "85749261673",
+   "produk": "43302372828",
    "nama": "1*****h",
    "bintang": 5,
    "varian": "",
@@ -1903,11 +2064,14 @@
    "balasan": "",
    "isi": "Packingnya rapih. Setelah dicoba teksturnya nyaman dan langsung menyerap semoga berhasil untuk menghilangkan flek",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/85749261673-1.jpg",
+    "/assets/ulasan/shopee/85749261673-2.jpg"
+   ]
   },
   {
-   "id": 78661435453,
-   "produk": 43302372828,
+   "id": "78661435453",
+   "produk": "43302372828",
    "nama": "e*****h",
    "bintang": 5,
    "varian": "",
@@ -1929,11 +2093,13 @@
      "asli udah cek barcode"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/78661435453-1.jpg"
+   ]
   },
   {
-   "id": 81239502622,
-   "produk": 43302372828,
+   "id": "81239502622",
+   "produk": "43302372828",
    "nama": "f*****s",
    "bintang": 5,
    "varian": "",
@@ -1955,11 +2121,14 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/81239502622-1.jpg",
+    "/assets/ulasan/shopee/81239502622-2.jpg"
+   ]
   },
   {
-   "id": 75496346346,
-   "produk": 43302372828,
+   "id": "75496346346",
+   "produk": "43302372828",
    "nama": "i*****9",
    "bintang": 5,
    "varian": "",
@@ -1981,11 +2150,13 @@
      "produk sesuai"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75496346346-1.jpg"
+   ]
   },
   {
-   "id": 85490510418,
-   "produk": 43302372828,
+   "id": "85490510418",
+   "produk": "43302372828",
    "nama": "m*****2",
    "bintang": 5,
    "varian": "",
@@ -2007,11 +2178,14 @@
      "terverifikasi dan otentik"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/85490510418-1.jpg",
+    "/assets/ulasan/shopee/85490510418-2.jpg"
+   ]
   },
   {
-   "id": 73175870899,
-   "produk": 43302372828,
+   "id": "73175870899",
+   "produk": "43302372828",
    "nama": "e*****7",
    "bintang": 5,
    "varian": "",
@@ -2033,11 +2207,14 @@
      "asli ori"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/73175870899-1.jpg",
+    "/assets/ulasan/shopee/73175870899-2.jpg"
+   ]
   },
   {
-   "id": 75400636077,
-   "produk": 43302372828,
+   "id": "75400636077",
+   "produk": "43302372828",
    "nama": "f*****5",
    "bintang": 5,
    "varian": "",
@@ -2059,11 +2236,13 @@
      "asli ada barkodnya"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75400636077-1.jpg"
+   ]
   },
   {
-   "id": 77230867408,
-   "produk": 43302372828,
+   "id": "77230867408",
+   "produk": "43302372828",
    "nama": "r*****i",
    "bintang": 5,
    "varian": "",
@@ -2085,11 +2264,13 @@
      "asliii looh"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/77230867408-1.jpg"
+   ]
   },
   {
-   "id": 47593455847,
-   "produk": 43302372828,
+   "id": "47593455847",
+   "produk": "43302372828",
    "nama": "c*****8",
    "bintang": 5,
    "varian": "",
@@ -2111,11 +2292,14 @@
      "baru mau coba"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/47593455847-1.jpg",
+    "/assets/ulasan/shopee/47593455847-2.jpg"
+   ]
   },
   {
-   "id": 68813790528,
-   "produk": 43302372828,
+   "id": "68813790528",
+   "produk": "43302372828",
    "nama": "a*****3",
    "bintang": 5,
    "varian": "",
@@ -2137,11 +2321,13 @@
      "asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/68813790528-1.jpg"
+   ]
   },
   {
-   "id": 79264991052,
-   "produk": 43302372828,
+   "id": "79264991052",
+   "produk": "43302372828",
    "nama": "n*****8",
    "bintang": 5,
    "varian": "",
@@ -2163,11 +2349,13 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/79264991052-1.jpg"
+   ]
   },
   {
-   "id": 86965335924,
-   "produk": 43302372828,
+   "id": "86965335924",
+   "produk": "43302372828",
    "nama": "r*****n",
    "bintang": 5,
    "varian": "",
@@ -2189,11 +2377,14 @@
      "otentik"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86965335924-1.jpg",
+    "/assets/ulasan/shopee/86965335924-2.jpg"
+   ]
   },
   {
-   "id": 76716112326,
-   "produk": 43302372828,
+   "id": "76716112326",
+   "produk": "43302372828",
    "nama": "m*****8",
    "bintang": 5,
    "varian": "",
@@ -2215,11 +2406,16 @@
      "Kualitas original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/76716112326-1.jpg",
+    "/assets/ulasan/shopee/76716112326-2.jpg",
+    "/assets/ulasan/shopee/76716112326-3.jpg",
+    "/assets/ulasan/shopee/76716112326-4.jpg"
+   ]
   },
   {
-   "id": 72866356971,
-   "produk": 43302372828,
+   "id": "72866356971",
+   "produk": "43302372828",
    "nama": "i*****4",
    "bintang": 5,
    "varian": "",
@@ -2233,11 +2429,14 @@
      "Pesanan sudah di terima cepat sekali datang sesuai yang di pesan sudah cocok memakai sunscreen nya"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/72866356971-1.jpg",
+    "/assets/ulasan/shopee/72866356971-2.jpg"
+   ]
   },
   {
-   "id": 86980456306,
-   "produk": 43302372828,
+   "id": "86980456306",
+   "produk": "43302372828",
    "nama": "c*****n",
    "bintang": 5,
    "varian": "",
@@ -2259,11 +2458,14 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86980456306-1.jpg",
+    "/assets/ulasan/shopee/86980456306-2.jpg"
+   ]
   },
   {
-   "id": 90812917655,
-   "produk": 43302372828,
+   "id": "90812917655",
+   "produk": "43302372828",
    "nama": "a*****i",
    "bintang": 5,
    "varian": "",
@@ -2281,11 +2483,13 @@
      "di kulit aku kurang menyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/90812917655-1.jpg"
+   ]
   },
   {
-   "id": 71434629291,
-   "produk": 43302372828,
+   "id": "71434629291",
+   "produk": "43302372828",
    "nama": "n*****0",
    "bintang": 5,
    "varian": "",
@@ -2307,11 +2511,14 @@
      "tdk memiliki bau yg menyengat,lembut dan mudah meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/71434629291-1.jpg",
+    "/assets/ulasan/shopee/71434629291-2.jpg"
+   ]
   },
   {
-   "id": 87054639309,
-   "produk": 43302372828,
+   "id": "87054639309",
+   "produk": "43302372828",
    "nama": "7*****c",
    "bintang": 5,
    "varian": "",
@@ -2333,11 +2540,13 @@
      "ori"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87054639309-1.jpg"
+   ]
   },
   {
-   "id": 65017362025,
-   "produk": 43302372828,
+   "id": "65017362025",
+   "produk": "43302372828",
    "nama": "3*****m",
    "bintang": 5,
    "varian": "",
@@ -2359,11 +2568,13 @@
      "asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/65017362025-1.jpg"
+   ]
   },
   {
-   "id": 109510022894,
-   "produk": 43302372828,
+   "id": "109510022894",
+   "produk": "43302372828",
    "nama": "b*****n",
    "bintang": 5,
    "varian": "",
@@ -2372,11 +2583,16 @@
    "balasan": "",
    "isi": "Paket sampe semoga bagus dan cocok bisa menghilangkan flek hitam dan warna kulit tidak rata",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/109510022894-1.jpg",
+    "/assets/ulasan/shopee/109510022894-2.jpg",
+    "/assets/ulasan/shopee/109510022894-3.jpg",
+    "/assets/ulasan/shopee/109510022894-4.jpg"
+   ]
   },
   {
-   "id": 103805674147,
-   "produk": 43302372828,
+   "id": "103805674147",
+   "produk": "43302372828",
    "nama": "j*****9",
    "bintang": 5,
    "varian": "",
@@ -2394,11 +2610,14 @@
      "menyerap dg baik pd wajah"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/103805674147-1.jpg",
+    "/assets/ulasan/shopee/103805674147-2.jpg"
+   ]
   },
   {
-   "id": 78914770106,
-   "produk": 43302372828,
+   "id": "78914770106",
+   "produk": "43302372828",
    "nama": "d*****n",
    "bintang": 5,
    "varian": "",
@@ -2420,11 +2639,13 @@
      "sepertinya ori"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/78914770106-1.jpg"
+   ]
   },
   {
-   "id": 90269560884,
-   "produk": 43302372828,
+   "id": "90269560884",
+   "produk": "43302372828",
    "nama": "w*****z",
    "bintang": 5,
    "varian": "",
@@ -2442,11 +2663,13 @@
      "nyerap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/90269560884-1.jpg"
+   ]
   },
   {
-   "id": 105455479703,
-   "produk": 43302372828,
+   "id": "105455479703",
+   "produk": "43302372828",
    "nama": "s*****5",
    "bintang": 5,
    "varian": "",
@@ -2455,11 +2678,14 @@
    "balasan": "",
    "isi": "Teksturnya ringan, lembut, dan tidak lengket. Mudah menyerap. Makasih penjualnya dan pengirimanya cepat sekali nyampenya.",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/105455479703-1.jpg",
+    "/assets/ulasan/shopee/105455479703-2.jpg"
+   ]
   },
   {
-   "id": 81250687314,
-   "produk": 43302372828,
+   "id": "81250687314",
+   "produk": "43302372828",
    "nama": "7*****a",
    "bintang": 5,
    "varian": "",
@@ -2481,11 +2707,14 @@
      "terverivikasi dan otentik bagus pemakaian yg k 3 kali"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/81250687314-1.jpg",
+    "/assets/ulasan/shopee/81250687314-2.jpg"
+   ]
   },
   {
-   "id": 78711164280,
-   "produk": 43302372828,
+   "id": "78711164280",
+   "produk": "43302372828",
    "nama": "h*****0",
    "bintang": 5,
    "varian": "",
@@ -2503,11 +2732,13 @@
      "penyerapan kurang cepat harus terus jeda beberapa waktu agak lengket"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/78711164280-1.jpg"
+   ]
   },
   {
-   "id": 71436263604,
-   "produk": 43302372828,
+   "id": "71436263604",
+   "produk": "43302372828",
    "nama": "r*****5",
    "bintang": 5,
    "varian": "",
@@ -2529,11 +2760,13 @@
      "glowing"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/71436263604-1.jpg"
+   ]
   },
   {
-   "id": 86538152169,
-   "produk": 43302372828,
+   "id": "86538152169",
+   "produk": "43302372828",
    "nama": "r*****2",
    "bintang": 5,
    "varian": "",
@@ -2542,11 +2775,13 @@
    "balasan": "",
    "isi": "packaging bagus, ngebantu nyamarin bekas jerawat. Pasti repurch lagi karna murce💋",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86538152169-1.jpg"
+   ]
   },
   {
-   "id": 75787574530,
-   "produk": 43302372828,
+   "id": "75787574530",
+   "produk": "43302372828",
    "nama": "g*****q",
    "bintang": 5,
    "varian": "",
@@ -2568,11 +2803,13 @@
      "terjamin asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75787574530-1.jpg"
+   ]
   },
   {
-   "id": 64456044475,
-   "produk": 43302372828,
+   "id": "64456044475",
+   "produk": "43302372828",
    "nama": "a*****r",
    "bintang": 5,
    "varian": "",
@@ -2586,11 +2823,13 @@
      "sangat bagus"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/64456044475-1.jpg"
+   ]
   },
   {
-   "id": 99266410907,
-   "produk": 43302372828,
+   "id": "99266410907",
+   "produk": "43302372828",
    "nama": "s*****a",
    "bintang": 5,
    "varian": "",
@@ -2608,11 +2847,13 @@
      "cepat"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/99266410907-1.jpg"
+   ]
   },
   {
-   "id": 75542785470,
-   "produk": 43302372828,
+   "id": "75542785470",
+   "produk": "43302372828",
    "nama": "r*****3",
    "bintang": 5,
    "varian": "",
@@ -2634,11 +2875,13 @@
      "Asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75542785470-1.jpg"
+   ]
   },
   {
-   "id": 71478246292,
-   "produk": 43302372828,
+   "id": "71478246292",
+   "produk": "43302372828",
    "nama": "m*****8",
    "bintang": 5,
    "varian": "",
@@ -2660,11 +2903,14 @@
      "terjamin asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/71478246292-1.jpg",
+    "/assets/ulasan/shopee/71478246292-2.jpg"
+   ]
   },
   {
-   "id": 75567042442,
-   "produk": 43302372828,
+   "id": "75567042442",
+   "produk": "43302372828",
    "nama": "i*****6",
    "bintang": 5,
    "varian": "",
@@ -2673,11 +2919,14 @@
    "balasan": "",
    "isi": "Paketnya sudah diterima sesuai pesanan, semoga cocok supaya langganan ya kak, terimakasih",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/75567042442-1.jpg",
+    "/assets/ulasan/shopee/75567042442-2.jpg"
+   ]
   },
   {
-   "id": 119763210706,
-   "produk": 43302372828,
+   "id": "119763210706",
+   "produk": "43302372828",
    "nama": "r*****i",
    "bintang": 5,
    "varian": "",
@@ -2686,11 +2935,13 @@
    "balasan": "",
    "isi": "daya serap:lembut\nmeratakan warna kulit:kulit jadi lembab\nhasil memudarkan flek hitam:mudah2an memudar flek hitam ku\nPengiriman cepat",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/119763210706-1.jpg"
+   ]
   },
   {
-   "id": 53369569979,
-   "produk": 43302372828,
+   "id": "53369569979",
+   "produk": "43302372828",
    "nama": "a*****2",
    "bintang": 5,
    "varian": "",
@@ -2712,11 +2963,14 @@
      "cepat meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/53369569979-1.jpg",
+    "/assets/ulasan/shopee/53369569979-2.jpg"
+   ]
   },
   {
-   "id": 62709864509,
-   "produk": 43302372828,
+   "id": "62709864509",
+   "produk": "43302372828",
    "nama": "b*****0",
    "bintang": 4,
    "varian": "",
@@ -2738,11 +2992,15 @@
      "100% Asli"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/62709864509-1.jpg",
+    "/assets/ulasan/shopee/62709864509-2.jpg",
+    "/assets/ulasan/shopee/62709864509-3.jpg"
+   ]
   },
   {
-   "id": 107067966414,
-   "produk": 43302372828,
+   "id": "107067966414",
+   "produk": "43302372828",
    "nama": "f*****5",
    "bintang": 5,
    "varian": "",
@@ -2760,11 +3018,14 @@
      "mudah meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/107067966414-1.jpg",
+    "/assets/ulasan/shopee/107067966414-2.jpg"
+   ]
   },
   {
-   "id": 85746954235,
-   "produk": 43302372828,
+   "id": "85746954235",
+   "produk": "43302372828",
    "nama": "f*****z",
    "bintang": 5,
    "varian": "",
@@ -2786,11 +3047,16 @@
      "original"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/85746954235-1.jpg",
+    "/assets/ulasan/shopee/85746954235-2.jpg",
+    "/assets/ulasan/shopee/85746954235-3.jpg",
+    "/assets/ulasan/shopee/85746954235-4.jpg"
+   ]
   },
   {
-   "id": 97723779728,
-   "produk": 43302372828,
+   "id": "97723779728",
+   "produk": "43302372828",
    "nama": "r*****n",
    "bintang": 5,
    "varian": "",
@@ -2808,7 +3074,9 @@
      "cepat kering dan cepat menyerap setelah diaplikasikan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/97723779728-1.jpg"
+   ]
   },
   {
    "id": "87241713120",
@@ -2834,7 +3102,11 @@
      "ada wanginya tapi gak menyengat"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87241713120-1.jpg",
+    "/assets/ulasan/shopee/87241713120-2.jpg",
+    "/assets/ulasan/shopee/87241713120-3.jpg"
+   ]
   },
   {
    "id": "87176706314",
@@ -2856,7 +3128,10 @@
      "travel friendly"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87176706314-1.jpg",
+    "/assets/ulasan/shopee/87176706314-2.jpg"
+   ]
   },
   {
    "id": "87241148919",
@@ -2882,7 +3157,9 @@
      "15ml (cute)"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87241148919-1.jpg"
+   ]
   },
   {
    "id": "87058414915",
@@ -2908,7 +3185,10 @@
      "pakai seperti pakai sunscreen😍"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87058414915-1.jpg",
+    "/assets/ulasan/shopee/87058414915-2.jpg"
+   ]
   },
   {
    "id": "88008621986",
@@ -2934,7 +3214,12 @@
      "packaging aman dan gampang digunakan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88008621986-1.jpg",
+    "/assets/ulasan/shopee/88008621986-2.jpg",
+    "/assets/ulasan/shopee/88008621986-3.jpg",
+    "/assets/ulasan/shopee/88008621986-4.jpg"
+   ]
   },
   {
    "id": "87446636247",
@@ -2956,7 +3241,10 @@
      "teksturnya ringan dan melindungi dari sinar UV"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87446636247-1.jpg",
+    "/assets/ulasan/shopee/87446636247-2.jpg"
+   ]
   },
   {
    "id": "87056842880",
@@ -2982,7 +3270,11 @@
      "menyamarkan noda gelap, garis halus, dan meratakan warna kulit."
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87056842880-1.jpg",
+    "/assets/ulasan/shopee/87056842880-2.jpg",
+    "/assets/ulasan/shopee/87056842880-3.jpg"
+   ]
   },
   {
    "id": "87550947017",
@@ -3000,7 +3292,9 @@
      "suka banget sama tinted sunscreen nya amura ini, packagingnya compact, sat set juga kalo pake ini gausah ribet layer sunscreen sama skin tint, cukup pake ini aja, luv deh buat aku yg suka males ribet ini🫶🏻"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87550947017-1.jpg"
+   ]
   },
   {
    "id": "87582761176",
@@ -3026,7 +3320,11 @@
      "aman"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87582761176-1.jpg",
+    "/assets/ulasan/shopee/87582761176-2.jpg",
+    "/assets/ulasan/shopee/87582761176-3.jpg"
+   ]
   },
   {
    "id": "87285278387",
@@ -3052,7 +3350,9 @@
      "pakai ini aja di pagi hari udah cukup sih menurut ku, udah cakeep 😍👌"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87285278387-1.jpg"
+   ]
   },
   {
    "id": "87573572996",
@@ -3074,7 +3374,10 @@
      "Ringan, gampang di-blend, nggak berat di kulit."
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87573572996-1.jpg",
+    "/assets/ulasan/shopee/87573572996-2.jpg"
+   ]
   },
   {
    "id": "87754095631",
@@ -3087,7 +3390,9 @@
    "balasan": "",
    "isi": "Sunscreennya oke banget! Teksturnya ringan, gampang diratakan, dan nggak bikin lengket di kulit. Tint-nya pas, bantu meratakan warna kulit jadi kelihatan lebih fresh tanpa kesan dempul. Dipakai sebelum makeup juga enak, nggak bikin patchy.\nYang paling aku suka, setelah dipakai kulit tetap nyaman dan nggak terasa berat, cocok buat pemakaian harian. Untuk aktivitas di luar rumah juga cukup bantu melindungi dari matahari. Packaging rapi dan aman sampai tujuan.\nRecommended buat yang cari sunscreen praktis dengan hasil natural 👍✨",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87754095631-1.jpg"
+   ]
   },
   {
    "id": "87229569641",
@@ -3113,7 +3418,10 @@
      "travel size lucu (aman di bawa kemana)"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87229569641-1.jpg",
+    "/assets/ulasan/shopee/87229569641-2.jpg"
+   ]
   },
   {
    "id": "87233524113",
@@ -3131,7 +3439,10 @@
      "gampang di blend, no white cast"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87233524113-1.jpg",
+    "/assets/ulasan/shopee/87233524113-2.jpg"
+   ]
   },
   {
    "id": "87963579497",
@@ -3157,7 +3468,10 @@
      "dapat mengontrol minyak, waterproof"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87963579497-1.jpg",
+    "/assets/ulasan/shopee/87963579497-2.jpg"
+   ]
   },
   {
    "id": "87999815657",
@@ -3183,7 +3497,10 @@
      "menyamarkan noda gelap, dan meratakan warna kulit"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87999815657-1.jpg",
+    "/assets/ulasan/shopee/87999815657-2.jpg"
+   ]
   },
   {
    "id": "87286544743",
@@ -3209,7 +3526,10 @@
      "pake setiap keluar ruangan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87286544743-1.jpg",
+    "/assets/ulasan/shopee/87286544743-2.jpg"
+   ]
   },
   {
    "id": "90365359872",
@@ -3244,7 +3564,11 @@
    "balasan": "",
    "isi": "Akhirnya nemu tinted sunscreen yang nggak bikin abu-abu! Teksturnya ringan banget, gampang dibaurkan, dan langsung meratakan warna kulit. Efeknya glowing sehat, bukan oily. Cocok banget buat no-makeup makeup look sehari-hari. SPF-nya juga tinggi, ngerasa aman seharian",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87555571220-1.jpg",
+    "/assets/ulasan/shopee/87555571220-2.jpg",
+    "/assets/ulasan/shopee/87555571220-3.jpg"
+   ]
   },
   {
    "id": "88633994644",
@@ -3270,7 +3594,11 @@
      "gunakan tanpa tambahan foundation, sudah oke banget"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88633994644-1.jpg",
+    "/assets/ulasan/shopee/88633994644-2.jpg",
+    "/assets/ulasan/shopee/88633994644-3.jpg"
+   ]
   },
   {
    "id": "87242235455",
@@ -3296,7 +3624,9 @@
      "untuk segala jenis kulit bagus sih menurut aku..."
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87242235455-1.jpg"
+   ]
   },
   {
    "id": "88235237148",
@@ -3322,7 +3652,9 @@
      "btw kulitku kuning Langsat pake ini bagus ga bikin abu2"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88235237148-1.jpg"
+   ]
   },
   {
    "id": "87752151432",
@@ -3344,7 +3676,9 @@
      "ringan, melembabkan, dan cepat meresap"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87752151432-1.jpg"
+   ]
   },
   {
    "id": "87652848887",
@@ -3357,7 +3691,9 @@
    "balasan": "",
    "isi": "bener bener bangus bangettt, all skin tone approve!! kebetulan lagi cari tinted sunscreen yang bisa masuk ke semua tone skin dan ketemu sama produk inii, tekstur nya juga ga lengket dan wangi yaa, bisa nyamarin bekas jerawat jugaa!!",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87652848887-1.jpg"
+   ]
   },
   {
    "id": "87489102955",
@@ -3383,7 +3719,9 @@
      "wangi bedak segeer"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87489102955-1.jpg"
+   ]
   },
   {
    "id": "87244413487",
@@ -3409,7 +3747,10 @@
      "Bagus"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87244413487-1.jpg",
+    "/assets/ulasan/shopee/87244413487-2.jpg"
+   ]
   },
   {
    "id": "87542470922",
@@ -3461,7 +3802,9 @@
      "Aman, tanpa ada kerusakan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87570683891-1.jpg"
+   ]
   },
   {
    "id": "88935244999",
@@ -3483,7 +3826,9 @@
      "melindungi kulit dari sinar uv dan makin lama makin glowing dipake nya , coverage nya ok langsung nempel dimuka dan flawless dipake seharian .pokoknya best Amura tinted sunscreen otw nyetok banyak"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88935244999-1.jpg"
+   ]
   },
   {
    "id": "87562805370",
@@ -3509,7 +3854,10 @@
      "perpaduannya cantik"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87562805370-1.jpg",
+    "/assets/ulasan/shopee/87562805370-2.jpg"
+   ]
   },
   {
    "id": "87658142110",
@@ -3535,7 +3883,9 @@
      "teksturnya mudah di blend"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87658142110-1.jpg"
+   ]
   },
   {
    "id": "87044709610",
@@ -3548,7 +3898,9 @@
    "balasan": "",
    "isi": "Lagi coba Amura UV Defense Tinted Sunscreen SPF 40 PA+++ dan sejauh ini oke banget buat daily, teksturnya ringan, gampang dibaurkan, cepat meresap, dan nggak lengket sama sekali. Ada tint-nya jadi bikin wajah kelihatan lebih fresh dan tone lebih rata tanpa terasa berat atau bikin abu-abu. Dipakai sendiri udah keliatan rapi walau tanpa foundation, cocok banget buat aktivitas harian atau buat yang lagi males makeup. Overall praktis, nyaman dipakai, dan hasilnya natural banget.",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87044709610-1.jpg"
+   ]
   },
   {
    "id": "88222831664",
@@ -3574,7 +3926,9 @@
      "melindungi kulit dari sinar matahari"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88222831664-1.jpg"
+   ]
   },
   {
    "id": "88392019922",
@@ -3587,7 +3941,9 @@
    "balasan": "",
    "isi": "Bagus banget suncreen 3in1 bisa buat sunscreen, makeup dan skincare, cocok buat aktivitas di luar rumah biar terlindungi dari sinar uv a dan uv b, pengiriman juga cepet bgt maacih 😍🥰",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88392019922-1.jpg"
+   ]
   },
   {
    "id": "87571780077",
@@ -3613,7 +3969,12 @@
      "netral"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87571780077-1.jpg",
+    "/assets/ulasan/shopee/87571780077-2.jpg",
+    "/assets/ulasan/shopee/87571780077-3.jpg",
+    "/assets/ulasan/shopee/87571780077-4.jpg"
+   ]
   },
   {
    "id": "86918760259",
@@ -3631,7 +3992,10 @@
      "pertama kali nyobain langsung suka bnget"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86918760259-1.jpg",
+    "/assets/ulasan/shopee/86918760259-2.jpg"
+   ]
   },
   {
    "id": "87566853324",
@@ -3649,7 +4013,10 @@
      "melindungi kulit sari sinar matahari"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87566853324-1.jpg",
+    "/assets/ulasan/shopee/87566853324-2.jpg"
+   ]
   },
   {
    "id": "90250277170",
@@ -3671,7 +4038,10 @@
      "suka banget sama hasil dari tinted sunscreen nya dia gampang di blend dan finish nya glowing tapi ga yang berminyak bgt,di pake sehari hari juga super ringan dan jadi cakep pol makin lama aaa sukaaa bgt"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/90250277170-1.jpg",
+    "/assets/ulasan/shopee/90250277170-2.jpg"
+   ]
   },
   {
    "id": "87438395421",
@@ -3689,7 +4059,9 @@
      "mudah di aplikasikan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87438395421-1.jpg"
+   ]
   },
   {
    "id": "88377648829",
@@ -3707,7 +4079,9 @@
      "praktis"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88377648829-1.jpg"
+   ]
   },
   {
    "id": "87569388391",
@@ -3720,7 +4094,10 @@
    "balasan": "",
    "isi": "Wah gak nyesel sih beli ini, tubenya praktis banget dibawa kemana aja, teksturnya juga oke gampang banget diblend, ini juga bisa jadi solusi make up satset gak tebel tapi tetep fresh seharian, cukup pake tinted sunscreen ini aja auto tampil maksimal 🥰",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87569388391-1.jpg",
+    "/assets/ulasan/shopee/87569388391-2.jpg"
+   ]
   },
   {
    "id": "87472592559",
@@ -3733,7 +4110,11 @@
    "balasan": "",
    "isi": "Akhirnya bisa cobain tinted sunscreen, Tekstur nya ringan, mudah meresap. Wangi juga😍 tone nya sesuai dengan kulit kita\nWajib bangett restock biar ga kehabisan 🥰",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87472592559-1.jpg",
+    "/assets/ulasan/shopee/87472592559-2.jpg",
+    "/assets/ulasan/shopee/87472592559-3.jpg"
+   ]
   },
   {
    "id": "87561899239",
@@ -3755,7 +4136,10 @@
      "anti-aging dan melembabkan serta menutrisi kulit"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87561899239-1.jpg",
+    "/assets/ulasan/shopee/87561899239-2.jpg"
+   ]
   },
   {
    "id": "87487169126",
@@ -3777,7 +4161,9 @@
      "melindungi daru sinar uv"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87487169126-1.jpg"
+   ]
   },
   {
    "id": "88008243438",
@@ -3803,7 +4189,9 @@
      "melindungi dari sinar matahari , dan bikin flawless"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88008243438-1.jpg"
+   ]
   },
   {
    "id": "87223125156",
@@ -3829,7 +4217,9 @@
      "dapat digunakan sebelum beraktifitas pada pagi"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87223125156-1.jpg"
+   ]
   },
   {
    "id": "88721967063",
@@ -3855,7 +4245,10 @@
      "melindungi dari sinar Uv"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88721967063-1.jpg",
+    "/assets/ulasan/shopee/88721967063-2.jpg"
+   ]
   },
   {
    "id": "87482336195",
@@ -3868,7 +4261,10 @@
    "balasan": "",
    "isi": "pertama kali cobain dan langsung suka bangett!!\ngampang banget di blend dan ringan bangett ga dempul bener bener sesuka ituu sama ni sunscreen, enak banget sat set kalo mau keluar rumah",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87482336195-1.jpg",
+    "/assets/ulasan/shopee/87482336195-2.jpg"
+   ]
   },
   {
    "id": "88010062126",
@@ -3881,7 +4277,10 @@
    "balasan": "",
    "isi": "suka bgt sama tinted sunscreen ini,nggk bikin abu2 & nggk greasy + gampang bgt diblendnya pengirimannya juga cepat,packingannya aman next time mau order lagi deh",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88010062126-1.jpg",
+    "/assets/ulasan/shopee/88010062126-2.jpg"
+   ]
   },
   {
    "id": "87599058286",
@@ -3894,7 +4293,9 @@
    "balasan": "",
    "isi": "Sunscreen sekaligus foundation, texturenyaa bnr-bnr ringan, easy to blend.\nuk mini jadi gampang bgt dibawa kemana-mana, masuk kedalam tas / kantong saku😍 aku yg oily skin pakai ini beneran cocok, dan recomend bgtt sih✨",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87599058286-1.jpg"
+   ]
   },
   {
    "id": "87036858405",
@@ -3916,7 +4317,9 @@
      "pagi hari"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87036858405-1.jpg"
+   ]
   },
   {
    "id": "87529098281",
@@ -3942,7 +4345,9 @@
      "sat set yg buru' pake ini aja karna gaperlu pake fondation"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87529098281-1.jpg"
+   ]
   },
   {
    "id": "87292643290",
@@ -3955,7 +4360,11 @@
    "balasan": "",
    "isi": "Not Available",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87292643290-1.jpg",
+    "/assets/ulasan/shopee/87292643290-2.jpg",
+    "/assets/ulasan/shopee/87292643290-3.jpg"
+   ]
   },
   {
    "id": "87547289433",
@@ -3981,7 +4390,10 @@
      "tetap harus re-apply sunscreen setiap 3jam sekali agar perlindungan maksimal"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87547289433-1.jpg",
+    "/assets/ulasan/shopee/87547289433-2.jpg"
+   ]
   },
   {
    "id": "87562955181",
@@ -4007,7 +4419,9 @@
      "tekstur ringan dan nyaman dipake"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87562955181-1.jpg"
+   ]
   },
   {
    "id": "87284598152",
@@ -4029,7 +4443,10 @@
      "teksturnya ringan dan mudah di blend"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87284598152-1.jpg",
+    "/assets/ulasan/shopee/87284598152-2.jpg"
+   ]
   },
   {
    "id": "88030956575",
@@ -4055,7 +4472,9 @@
      "desainnya bagus praktis travel size"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88030956575-1.jpg"
+   ]
   },
   {
    "id": "112420232304",
@@ -4068,7 +4487,10 @@
    "balasan": "",
    "isi": "tekstur ringan:ringan\nefek glowing sehat:glowing\ntanpa putih abu-abu:natural\nAlhamdulillah sampai dgn aman gak ada reject, baru coba sunscreen amura terbaru ini, dan hasilnya naikkan tone up wajah tapi tetap terlihat natural, gak bikin White cast, gak berminyak, cepat meresap dgn baik, non comedogenic, mudahan gak bikin jerawat ya, biar bisa konsisten pakai ini,",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/112420232304-1.jpg",
+    "/assets/ulasan/shopee/112420232304-2.jpg"
+   ]
   },
   {
    "id": "87546791713",
@@ -4094,7 +4516,10 @@
      "packaging lucu imut, mudah di bawa kemana2 gk ribet"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87546791713-1.jpg",
+    "/assets/ulasan/shopee/87546791713-2.jpg"
+   ]
   },
   {
    "id": "87280421259",
@@ -4116,7 +4541,11 @@
      "bagus"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87280421259-1.jpg",
+    "/assets/ulasan/shopee/87280421259-2.jpg",
+    "/assets/ulasan/shopee/87280421259-3.jpg"
+   ]
   },
   {
    "id": "88478743303",
@@ -4134,7 +4563,9 @@
      "cocok semua jenis kulit karna ringan tp bagus"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88478743303-1.jpg"
+   ]
   },
   {
    "id": "87572641030",
@@ -4152,7 +4583,10 @@
      "bisa buat segala jenis kulit"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87572641030-1.jpg",
+    "/assets/ulasan/shopee/87572641030-2.jpg"
+   ]
   },
   {
    "id": "87041841523",
@@ -4165,7 +4599,10 @@
    "balasan": "",
    "isi": "Awalnya coba karena penasaran. Ternyata enak dipake, ringan di kulit dan ga lengket. Warnanya natural, dipake harian nyaman. Menurut aku sih sangat rekomendasi banget, kalian wajib cobain‼️",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87041841523-1.jpg",
+    "/assets/ulasan/shopee/87041841523-2.jpg"
+   ]
   },
   {
    "id": "87548009846",
@@ -4191,7 +4628,12 @@
      "tidak beraroma"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87548009846-1.jpg",
+    "/assets/ulasan/shopee/87548009846-2.jpg",
+    "/assets/ulasan/shopee/87548009846-3.jpg",
+    "/assets/ulasan/shopee/87548009846-4.jpg"
+   ]
   },
   {
    "id": "87285442632",
@@ -4217,7 +4659,11 @@
      "suka banget sama tinted sunscreennya bikin fresh tanpa make up"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87285442632-1.jpg",
+    "/assets/ulasan/shopee/87285442632-2.jpg",
+    "/assets/ulasan/shopee/87285442632-3.jpg"
+   ]
   },
   {
    "id": "87530409194",
@@ -4239,7 +4685,11 @@
      "definisi tinted sunscreen favorit . Pas aku coba teksturnya ringan mudah diblend"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87530409194-1.jpg",
+    "/assets/ulasan/shopee/87530409194-2.jpg",
+    "/assets/ulasan/shopee/87530409194-3.jpg"
+   ]
   },
   {
    "id": "87573325575",
@@ -4265,7 +4715,10 @@
      "enak"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87573325575-1.jpg",
+    "/assets/ulasan/shopee/87573325575-2.jpg"
+   ]
   },
   {
    "id": "87962864498",
@@ -4291,7 +4744,9 @@
      "tinted sunscreennya mudah di bland dan nge cover noda bngt di wajah , bagus bangtt makin lama tuh makin keliatan baguss 😭😍😍😍"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87962864498-1.jpg"
+   ]
   },
   {
    "id": "87751819295",
@@ -4317,7 +4772,11 @@
      "gemes bangett imut kecill"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87751819295-1.jpg",
+    "/assets/ulasan/shopee/87751819295-2.jpg",
+    "/assets/ulasan/shopee/87751819295-3.jpg"
+   ]
   },
   {
    "id": "87500637378",
@@ -4343,7 +4802,9 @@
      "28, neutral, sunscreen anti aging"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87500637378-1.jpg"
+   ]
   },
   {
    "id": "87577939361",
@@ -4356,7 +4817,13 @@
    "balasan": "",
    "isi": "Bagus banget loh ini aku udah unboxing!! pas diblend warnanya jadi nyatu sama warna kulitku dong. Bikin wajahku glowing 🥹💖 gacukup kalau cuma CO 1 huhu",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87577939361-1.jpg",
+    "/assets/ulasan/shopee/87577939361-2.jpg",
+    "/assets/ulasan/shopee/87577939361-3.jpg",
+    "/assets/ulasan/shopee/87577939361-4.jpg",
+    "/assets/ulasan/shopee/87577939361-5.jpg"
+   ]
   },
   {
    "id": "87715903726",
@@ -4369,7 +4836,10 @@
    "balasan": "",
    "isi": "sunscreen dengan warna (tinted), jadi bukan hanya ngebantu melindungi kulit dari sinar matahari dan tanda-tanda penuaan, tapi juga bisa samarkan sedikit ketidaksamaan warna kulitnya. Dengan SPF 40 dan PA+++, cukup buat aktivitas sehari-hari\nKemasannya simpel dan praktis banget buat dibawa kemana-mana. Yang paling penting dari \"natural\" nya adalah kalau dipake, teksturnya kayaknya nggak bikin kulit jadi terlalu berat atau ada bekas putih yang mencolok – pas banget buat yang pengen kulit tampak segar aja tanpa kesan terlalu banyak make up.\nCuma aja, warnanya mungkin beda-beda",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87715903726-1.jpg",
+    "/assets/ulasan/shopee/87715903726-2.jpg"
+   ]
   },
   {
    "id": "87930256837",
@@ -4382,7 +4852,9 @@
    "balasan": "",
    "isi": "Aku coba Amura UV Defense Tinted Sunscreen SPF40 PA+++ dan langsung suka! Teksturnya ringan, gampang diblend, dan nggak bikin wajah abu-abu. Tinted-nya cukup buat meratakan warna kulit jadi kelihatan lebih fresh walau tanpa foundation. Dipakai seharian juga terasa nyaman dan nggak lengket. Cocok banget buat yang mau praktis — sunscreen dapat, base makeup juga dapat. Recommended 👍",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87930256837-1.jpg"
+   ]
   },
   {
    "id": "87242544371",
@@ -4408,7 +4880,10 @@
      "tidak ada aroma"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87242544371-1.jpg",
+    "/assets/ulasan/shopee/87242544371-2.jpg"
+   ]
   },
   {
    "id": "87574133478",
@@ -4426,7 +4901,10 @@
      "Sunscreen yg ringan di kulit gak lengket. Gampang ngeresep ke kulit dan gak oily dan gak bikin whitecast. Paket lengkap sih dalam 1 produk, sunscreen, skincare dan makeup. Melindungi dari sinar UV sehingga terhindar dari penuaan dini, melembabkan, menutrisi dan menenangkan kulit. Bisa dijadikan basemakeup juga soalnya memberikan finished look yg natural & flawless."
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87574133478-1.jpg",
+    "/assets/ulasan/shopee/87574133478-2.jpg"
+   ]
   },
   {
    "id": "87057960820",
@@ -4444,7 +4922,9 @@
      "Melindungi kulit, bisa mengontrol minyak"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87057960820-1.jpg"
+   ]
   },
   {
    "id": "87464462118",
@@ -4466,7 +4946,13 @@
      "menyamarkan kemerahan"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87464462118-1.jpg",
+    "/assets/ulasan/shopee/87464462118-2.jpg",
+    "/assets/ulasan/shopee/87464462118-3.jpg",
+    "/assets/ulasan/shopee/87464462118-4.jpg",
+    "/assets/ulasan/shopee/87464462118-5.jpg"
+   ]
   },
   {
    "id": "87460011932",
@@ -4492,7 +4978,10 @@
      "kecil' cabe rawit jdi praktis bgt dibawa kemana mana"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87460011932-1.jpg",
+    "/assets/ulasan/shopee/87460011932-2.jpg"
+   ]
   },
   {
    "id": "87412578406",
@@ -4518,7 +5007,10 @@
      "pakai setelah moisturizer"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87412578406-1.jpg",
+    "/assets/ulasan/shopee/87412578406-2.jpg"
+   ]
   },
   {
    "id": "87497815588",
@@ -4544,7 +5036,9 @@
      "gunakan dua ruas jari Amura UV lalu aplikasikan secara merata ke seluruh wajah dan leher"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87497815588-1.jpg"
+   ]
   },
   {
    "id": "86824979422",
@@ -4570,7 +5064,10 @@
      "bagus"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86824979422-1.jpg",
+    "/assets/ulasan/shopee/86824979422-2.jpg"
+   ]
   },
   {
    "id": "88218326646",
@@ -4592,7 +5089,10 @@
      "friendly travel"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88218326646-1.jpg",
+    "/assets/ulasan/shopee/88218326646-2.jpg"
+   ]
   },
   {
    "id": "87126553894",
@@ -4610,7 +5110,9 @@
      "aku sukak bgt sunscreen dari amura ini teksturnya ringan bgt gk lengket"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87126553894-1.jpg"
+   ]
   },
   {
    "id": "97357012559",
@@ -4632,7 +5134,12 @@
      "coverag natural, kurang menutup flex hitam"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/97357012559-1.jpg",
+    "/assets/ulasan/shopee/97357012559-2.jpg",
+    "/assets/ulasan/shopee/97357012559-3.jpg",
+    "/assets/ulasan/shopee/97357012559-4.jpg"
+   ]
   },
   {
    "id": "88189215257",
@@ -4650,7 +5157,11 @@
      "simple"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88189215257-1.jpg",
+    "/assets/ulasan/shopee/88189215257-2.jpg",
+    "/assets/ulasan/shopee/88189215257-3.jpg"
+   ]
   },
   {
    "id": "87545961473",
@@ -4663,7 +5174,10 @@
    "balasan": "",
    "isi": "mantul banget sunscreen nya mana udah spf 40 lagih jadi bagus banget perlindungan nya dari UVB dan UVA, teksturnya ringan banget gampang di blend tidak lengket sama sekali pokonya aku syukaaa bangettttt, lov lov bintang 5 buat Amura",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87545961473-1.jpg",
+    "/assets/ulasan/shopee/87545961473-2.jpg"
+   ]
   },
   {
    "id": "87546774737",
@@ -4689,7 +5203,9 @@
      "melindungi kulit dari sinar matahari, sudah ada anti aging formulanya juga"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87546774737-1.jpg"
+   ]
   },
   {
    "id": "87484326639",
@@ -4702,7 +5218,9 @@
    "balasan": "",
    "isi": "ringan, gampang diratain, dan warnanya bisa nyesuain tone kulit. nggak white cast, nggak abu-abu, hasilnya natural. ada spf 40 pa+++ dan nyaman dipakai harian. worth it 👍",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87484326639-1.jpg"
+   ]
   },
   {
    "id": "87058875473",
@@ -4728,7 +5246,10 @@
      "minimalis bagus banget buat traveling"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87058875473-1.jpg",
+    "/assets/ulasan/shopee/87058875473-2.jpg"
+   ]
   },
   {
    "id": "87741082415",
@@ -4754,7 +5275,10 @@
      "memproteksi kulit SS yang ada tone up nya"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87741082415-1.jpg",
+    "/assets/ulasan/shopee/87741082415-2.jpg"
+   ]
   },
   {
    "id": "87574181397",
@@ -4767,7 +5291,9 @@
    "balasan": "",
    "isi": "Aaa suka banget sama tinted sunscreen yang satu ini🥰ini pembelian kedua aku, sebelumnya aku coba coba, eh ternyata bnrn nagih karena emg sebagus itu❤tekstur ny agak padet tapi begitu di aplikasikan langsung melted jadi gampang banget, yang paling aku suka warnanya ngikutin warna kulit, jadi no dempul dempul, kalian wajib cobain sih❤",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87574181397-1.jpg"
+   ]
   },
   {
    "id": "87053007185",
@@ -4780,7 +5306,9 @@
    "balasan": "",
    "isi": "Pertama kali coba tp udah jatuh cinta sama produknya. Teksturnya gampang di blend, udah gitu ukurannya travel size yg bisa dibawa kemana mana.. wajib beli lagi sih inii",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87053007185-1.jpg"
+   ]
   },
   {
    "id": "87552704693",
@@ -4806,7 +5334,11 @@
      "lembut"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87552704693-1.jpg",
+    "/assets/ulasan/shopee/87552704693-2.jpg",
+    "/assets/ulasan/shopee/87552704693-3.jpg"
+   ]
   },
   {
    "id": "87696522227",
@@ -4832,7 +5364,11 @@
      "cocok banget buat di kulit kuning langsat"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87696522227-1.jpg",
+    "/assets/ulasan/shopee/87696522227-2.jpg",
+    "/assets/ulasan/shopee/87696522227-3.jpg"
+   ]
   },
   {
    "id": "87568883557",
@@ -4858,7 +5394,9 @@
      "cocok semua usia semua skin tone"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87568883557-1.jpg"
+   ]
   },
   {
    "id": "87040956988",
@@ -4880,7 +5418,10 @@
      "Teksturnya ringan, gampang diratain, nggak lengket. Ada tint yang bikin warna kulit lebih rata & fresh tanpa abu-abu. Finish natural, cocok buat daily dan no makeup look. Praktis, sunscreen + base dalam satu produk ✨"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87040956988-1.jpg",
+    "/assets/ulasan/shopee/87040956988-2.jpg"
+   ]
   },
   {
    "id": "87556365027",
@@ -4906,7 +5447,9 @@
      "tekstur mudah di apply sangat membantu kaum sat set gausah pake bedak lagii💗"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87556365027-1.jpg"
+   ]
   },
   {
    "id": "87046840328",
@@ -4928,7 +5471,11 @@
      "travel friendly"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87046840328-1.jpg",
+    "/assets/ulasan/shopee/87046840328-2.jpg",
+    "/assets/ulasan/shopee/87046840328-3.jpg"
+   ]
   },
   {
    "id": "87288618432",
@@ -4954,7 +5501,9 @@
      "bagus kemasannya mini compact bisa dibawa kemana mana"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87288618432-1.jpg"
+   ]
   },
   {
    "id": "87500377590",
@@ -4980,7 +5529,9 @@
      "warna kulit sawo matang"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87500377590-1.jpg"
+   ]
   },
   {
    "id": "87582348339",
@@ -5002,7 +5553,11 @@
      "minimalis simple dibawa kemana2"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87582348339-1.jpg",
+    "/assets/ulasan/shopee/87582348339-2.jpg",
+    "/assets/ulasan/shopee/87582348339-3.jpg"
+   ]
   },
   {
    "id": "87583854735",
@@ -5015,7 +5570,12 @@
    "balasan": "",
    "isi": "Packaging super duper aman, bubble warp nya tebel banget, di ujung nya juga di kasih lakban biar produk gak geser kemana-mana, sunscreen nya rinngan banget di pakai, cocok banget buat ku tim sat set, pakai sunscreen doang udah glowing, tinggal pakai lipstik udah cantikk, gak perlu makeup lagi",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87583854735-1.jpg",
+    "/assets/ulasan/shopee/87583854735-2.jpg",
+    "/assets/ulasan/shopee/87583854735-3.jpg",
+    "/assets/ulasan/shopee/87583854735-4.jpg"
+   ]
   },
   {
    "id": "87563206277",
@@ -5041,7 +5601,9 @@
      "enak"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87563206277-1.jpg"
+   ]
   },
   {
    "id": "87283168713",
@@ -5054,7 +5616,10 @@
    "balasan": "",
    "isi": "Baru pertama kali nyoba langsung jatuh cinta karna kerutan dan garis halus langsung tersamarkan, bisa melindungi dari UVA UVB jugaa, dan yg paling aku suka ini no whitecast.. best bgt dehh!!",
    "rinci": [],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87283168713-1.jpg",
+    "/assets/ulasan/shopee/87283168713-2.jpg"
+   ]
   },
   {
    "id": "87417006422",
@@ -5080,7 +5645,11 @@
      "kemasan : mini"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87417006422-1.jpg",
+    "/assets/ulasan/shopee/87417006422-2.jpg",
+    "/assets/ulasan/shopee/87417006422-3.jpg"
+   ]
   },
   {
    "id": "86913506221",
@@ -5106,7 +5675,10 @@
      "dipakenya gak dempul"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/86913506221-1.jpg",
+    "/assets/ulasan/shopee/86913506221-2.jpg"
+   ]
   },
   {
    "id": "87577940336",
@@ -5132,7 +5704,9 @@
      "Desain simpel dan aesthetic, travel friendly."
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/87577940336-1.jpg"
+   ]
   },
   {
    "id": "88192088870",
@@ -5158,7 +5732,10 @@
      "dipakai di siang hari soalnya ini tinted sunscreen"
     ]
    ],
-   "foto": []
+   "foto": [
+    "/assets/ulasan/shopee/88192088870-1.jpg",
+    "/assets/ulasan/shopee/88192088870-2.jpg"
+   ]
   }
  ]
 }
