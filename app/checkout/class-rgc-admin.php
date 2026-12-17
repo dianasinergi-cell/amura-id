@@ -32,6 +32,7 @@ class RGC_Admin {
         add_menu_page('Pengaturan Checkout', 'Pengaturan Checkout', self::CAP, 'rgc-orders', array($this, 'page_orders'), 'dashicons-cart', 56);
         add_submenu_page('rgc-orders', 'Order', 'Order', self::CAP, 'rgc-orders', array($this, 'page_orders'));
         add_submenu_page('rgc-orders', 'Formulir Pembeli', 'Formulir Pembeli', self::CAP, 'rgc-formulir', array('RGC_Formulir', 'page'));
+        add_submenu_page('rgc-orders', 'Voucher', 'Voucher', self::CAP, RGC_Voucher::SLUG, array('RGC_Voucher', 'page'));
         add_submenu_page('rgc-orders', 'Pengaturan', 'Pengaturan', self::CAP, 'rgc-settings', array($this, 'page_settings'));
     }
 
@@ -100,7 +101,7 @@ class RGC_Admin {
             <form method="get" class="rgc-search">
                 <input type="hidden" name="page" value="rgc-orders">
                 <?php if ($status) : ?><input type="hidden" name="status" value="<?php echo esc_attr($status); ?>"><?php endif; ?>
-                <input type="search" name="s" value="<?php echo esc_attr($search); ?>" placeholder="Cari kode, nama, HP, resi">
+                <input type="search" name="s" value="<?php echo esc_attr($search); ?>" placeholder="Cari kode, nama, HP, resi, voucher">
                 <button class="button">Cari</button>
             </form>
             </div>

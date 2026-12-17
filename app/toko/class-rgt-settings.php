@@ -207,11 +207,6 @@ class RGT_Settings {
      */
     public static function vouchers() { return self::baca_voucher('vouchers'); }
 
-    /** Voucher yang hanya berlaku bila pembeli mengetik kodenya. Daftar ini tidak pernah dikirim ke halaman toko. */
-    public static function vouchers_kode() {
-        return array_values(array_filter(self::baca_voucher('vouchers_kode'), function ($v) { return $v['value'] > 0 && strlen($v['code']) >= 4 && in_array($v['type'], array('nominal', 'persen'), true); }));
-    }
-
     private static function baca_voucher($kunci) {
         $rows = array();
         $today = current_time('Y-m-d');
@@ -237,7 +232,7 @@ class RGT_Settings {
                 'max'   => isset($p[4]) ? (int) $p[4] : 0,
                 'label' => isset($p[5]) && $p[5] !== '' ? sanitize_text_field($p[5]) : $p[0],
                 'until' => $until,
-            ) + ($kunci === 'vouchers_kode' ? array('kuota' => max(0, (int) ($p[7] ?? 0)), 'gabung' => strtolower($p[8] ?? '') !== 'tidak') : array());
+            );
         }
         return $rows;
     }
@@ -340,7 +335,7 @@ class RGT_Settings {
                     self::field('home_blocks', 'Susunan beranda', 'textarea', 'Satu bagian per baris, tampil berurutan. <code>banner|link foto|link tujuan|keterangan</code>, <code>produk|Judul|kategori</code>, atau <code>kategori|Judul</code>. Isi kategori dengan <code>favorit</code>, <code>semua</code>, atau salah satu: <code>' . esc_html(implode(', ', array_map(function ($t) { return $t->slug; }, get_terms(array())))) . '</code>.');
                     self::field('banners', 'Banner utama (berjajar di atas)', 'textarea', 'Satu per baris: <code>URL gambar|link|judul</code>. Ukuran ideal 1080x1080 atau 1080x1350.');
                     self::field('vouchers', 'Voucher otomatis', 'textarea', 'Terpasang sendiri untuk semua pembeli dan tampil di baris Voucher. Satu per baris: <code>KODE|jenis|nilai|min belanja|maks potongan|label|berlaku sampai YYYY-MM-DD</code>. Tanggal boleh kosong.<br>Jenis: <code>nominal</code> (potongan Rp), <code>persen</code>, <code>ongkir_cod</code> (potongan ongkir untuk COD), <code>ongkir_tf</code> (potongan ongkir untuk transfer).<br>Contoh: <code>DISKON20|nominal|20000|150000|0|Diskon Rp20RB|</code> atau <code>ONGKIRTF20|ongkir_tf|20000|0|0|Gratis Ongkir s/d Rp20RB|</code><br>Keranjang otomatis memakai potongan toko terbesar yang memenuhi syarat. Voucher ongkir diteruskan ke checkout sebagai <code>rg_ongkir</code>.');
-                    self::field('vouchers_kode', 'Kode Voucher Toko', 'textarea', 'Hanya untuk pembeli yang mengetik kodenya di baris Voucher Toko saat checkout. Daftarnya tidak terlihat oleh pembeli. Satu per baris: <code>KODE|jenis|nilai|min belanja|maks potongan|label|berlaku sampai YYYY-MM-DD|kuota|gabung</code>.<br>Kode minimal 4 huruf atau angka. Jenis: <code>nominal</code> atau <code>persen</code>. Kuota: berapa kali boleh dipakai, <code>0</code> = tanpa batas. Gabung: <code>ya</code> = ditambah voucher otomatis, <code>tidak</code> = menggantikan voucher otomatis.<br>Contoh: <code>LIVEAMURA|nominal|5000|80000|0|Voucher Live Rp5RB|2026-12-31|100|ya</code>');
+                    echo '<tr><th scope="row">Kode voucher</th><td>Diatur di menu <a href="' . esc_url(admin_url('admin?page=rgc-voucher')) . '">Voucher</a>.</td></tr>';
                     ?>
                 </table>
                 <h2>Membership</h2>
