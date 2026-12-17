@@ -39,7 +39,7 @@ class RGT_Settings {
             'store_info'      => "Produk|{produk}\nPengikut|92,2RB\nMengikuti|23\nRating|4.9 (166,9RB Penilaian)\nPerforma Chat|100% (Hitungan Jam)\nBergabung|9 Tahun Lalu\nNIB|**********813\n*|Data toko Amura di Shopee",
             'banners'         => '',
             'home_blocks'     => "banner|/assets/banner/kategori.jpg|#/kategori|Belanja per kategori\nbanner|/assets/banner/stay-young.jpg|#/produk|Stay Young Series\nproduk|Rekomendasi untukmu|favorit\nbanner|/assets/banner/atif.jpg|#/produk|ATIF Series\nproduk|Bebas noda hitam|paket-hemat\nproduk|Serum|serum\nproduk|Sunscreen|sunscreen",
-            'vouchers'        => "HEMAT15|nominal|15000|265000|0|Diskon Rp15RB|2026-12-31\nHEMAT10|nominal|10000|200000|0|Diskon Rp10RB|2026-12-31\nHEMAT7|nominal|7000|150000|0|Diskon Rp7RB|2026-12-31\nHEMAT5|nominal|5000|100000|0|Diskon Rp5RB|2026-12-31",
+            'vouchers'        => "HEMAT40|nominal|40000|300000|0|Diskon Rp40RB|2026-12-31\nHEMAT25|nominal|25000|200000|0|Diskon Rp25RB|2026-12-31\nHEMAT20|nominal|20000|150000|0|Diskon Rp20RB|2026-12-31\nHEMAT10|nominal|10000|60000|0|Diskon Rp10RB|2026-12-31\nONGKIRTF|ongkir_tf|20000|0|0|Diskon Ongkir Rp20RB|2026-12-31\nONGKIRCOD|ongkir_cod|10000|0|0|Diskon Ongkir Rp10RB|2026-12-31",
             'trust_badges'    => "100% original|Langsung dari Amura",
             'membership_enabled' => '1',
             'membership_title'=> 'Gabung Brand Membership',
@@ -74,6 +74,12 @@ class RGT_Settings {
 
     /** Sekali saja (v2.13): isi voucher dan video promo pada pengaturan yang sudah tersimpan sebelum keduanya punya isi bawaan. */
     private static function lengkapi() {
+        // Sekali saja (v2.21): susunan voucher baru dari pemilik menggantikan yang tersimpan.
+        if (!get_option('rgt_voucher_221')) {
+            $lama = get_option(self::OPTION);
+            if (is_array($lama) && isset($lama['vouchers'])) { unset($lama['vouchers']); update_option(self::OPTION, $lama); }
+            update_option('rgt_voucher_221', '1');
+        }
         if (get_option('rgt_lengkap_213')) {
             return;
         }
@@ -168,14 +174,6 @@ class RGT_Settings {
     }
 
     /** Info toko: "Label|nilai" per baris. */
-    /** Link chat penjual. Kalau kosong, memakai nomor WhatsApp Admin di Pengaturan Checkout. */
-    public static function chat_url() {
-        $u = (string) self::get('chat_url');
-        if ($u !== '') { return $u; }
-        $wa = preg_replace('/^0/', '62', (string) preg_replace('/\D+/', '', (string) RGC_Settings::get('admin_whatsapp')));
-        return strlen($wa) >= 10 ? 'https://wa.me/' . $wa : '';
-    }
-
     public static function store_info() {
         $out = array();
         foreach (preg_split('/\r\n|\r|\n/', (string) self::get('store_info')) as $line) {
@@ -219,6 +217,7 @@ class RGT_Settings {
                 continue;
             }
             $type = strtolower($p[1]);
+            if ($type === 'ongkir_cod' && !RGC_Settings::cod_enabled()) { continue; } // tidak ditawarkan selama COD mati
             if (!in_array($type, array('nominal', 'persen', 'ongkir_cod', 'ongkir_tf'), true)) {
                 $type = 'nominal';
             }
@@ -284,7 +283,6 @@ class RGT_Settings {
                     self::field('store_stats', 'Statistik toko', 'textarea', 'Satu baris satu statistik.');
                     self::field('store_info', 'Info toko', 'textarea', 'Panel di bawah kepala toko. Satu per baris: <code>Label|nilai</code>. Baris <code>*|teks</code> tampil sebagai keterangan kecil (sumber data). <code>{produk}</code> diganti otomatis dengan jumlah produk di website. Angka dari Shopee tidak ikut berubah sendiri, jadi perbarui sesekali dan tetap tulis "di Shopee" supaya pembeli tahu asalnya.');
                     self::field('accent', 'Warna utama', 'text', 'Kode hex. Bawaan #c2570c (oranye Amura).');
-                    self::field('chat_url', 'Link chat penjual', 'url', 'Mis. https://wa.me/628xxxx');
                     ?>
                 </table>
                 <h2>LIVE real-time (YouTube)</h2>

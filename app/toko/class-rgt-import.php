@@ -551,6 +551,29 @@ class RGT_Import {
         }
     }
 
+    /** Pasang harga dari app/harga.json sekali per versi. Harga yang diubah di admin setelahnya tidak ditimpa. */
+    public static function pasang_harga() {
+        $d = json_decode((string) @file_get_contents(AMURA_DIR . '/app/harga.json'), true);
+        $v = (int) ($d['versi'] ?? 0);
+        if (!$v || (int) get_option('rgt_harga_versi') >= $v) { return; }
+        update_option('rgt_harga_versi', $v);
+        foreach (get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'any', 'numberposts' => -1)) as $p) {
+            $h = $d['produk'][(string) get_post_meta($p->ID, '_rgt_shopee_id', true)] ?? null;
+            if (!$h) { continue; }
+            update_post_meta($p->ID, '_rgt_price', (string) $h[0]);
+            update_post_meta($p->ID, '_rgt_price_original', (string) $h[1]);
+            $baris = array();
+            foreach (preg_split('/\r\n|\r|\n/', (string) get_post_meta($p->ID, '_rgt_variants', true)) as $l) {
+                if (trim($l) === '') { continue; }
+                $x = array_pad(array_map('trim', explode('|', $l)), 5, '');
+                $hv = $d['variasi'][preg_replace('/^shp-/', '', $x[2])] ?? null;
+                if ($hv) { $x[1] = (string) $hv[0]; $x[4] = (string) $hv[1]; }
+                $baris[] = implode('|', $x);
+            }
+            update_post_meta($p->ID, '_rgt_variants', implode("\n", $baris));
+        }
+    }
+
     private static function find_existing($p) {
         $found = get_posts(array(
             'post_type'   => RGT_Products::PT,

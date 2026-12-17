@@ -8,12 +8,12 @@ function amura_kaki($s, $pg) {
     $kotak = function ($l) { return '<div class="kotak">' . implode('', array_map(function ($n) { return '<span>' . esc_html($n) . '</span>'; }, $l)) . '</div>'; };
 
     $cs = array(array('Keranjang Saya', $u('#/keranjang')), array('Voucher Toko', $u('#/')), array('Kategori Produk', $u('#/kategori')));
-    if ($s['chat_url']) { array_unshift($cs, array('Hubungi Kami', $s['chat_url'], 1)); }
+    array_unshift($cs, array('Chat Penjual', $u('#/chat')));
     $ttg = array(array('Semua Produk', $u('#/produk')), array('Produk Terlaris', $u('#/produk?sort=terlaris')));
     if ($s['membership_enabled'] === '1') { $ttg[] = array('Membership', $u('#/membership')); }
     foreach (array_reverse($pg) as $p) {
         $x = array($p->post_title, get_permalink($p));
-        if (preg_match('/tentang|privasi|syarat/i', $p->post_title)) { array_unshift($ttg, $x); } else { array_splice($cs, $s['chat_url'] ? 1 : 0, 0, array($x)); }
+        if (preg_match('/tentang|privasi|syarat/i', $p->post_title)) { array_unshift($ttg, $x); } else { array_splice($cs, 1, 0, array($x)); }
     }
 
     $nama = array('other_qris' => 'QRIS', 'gopay' => 'GoPay', 'shopeepay' => 'ShopeePay', 'bca_va' => 'BCA', 'bni_va' => 'BNI', 'bri_va' => 'BRI', 'permata_va' => 'Permata', 'cimb_va' => 'CIMB Niaga', 'bsi_va' => 'BSI', 'danamon_va' => 'Danamon', 'echannel' => 'Mandiri', 'other_va' => 'Bank lain', 'indomaret' => 'Indomaret', 'alfamart' => 'Alfamart', 'akulaku' => 'Akulaku', 'kredivo' => 'Kredivo', 'cod' => 'COD');

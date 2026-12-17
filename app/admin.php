@@ -13,6 +13,11 @@ function amura_admin($p) {
         if ($p === 'admin-ajax') { wp_send_json_error('Sesi habis. Masuk lagi.', 401); }
         amura_admin_masuk(); return;
     }
+    // Akun CS: hanya Chat Pembeli dan ganti kata sandi.
+    if (amura_peran() === 'cs') {
+        $boleh = ($p === 'admin-ajax' && ($_REQUEST['action'] ?? '') === 'rgt_cs_admin') || in_array($p, array('keluar', 'akun'), true) || ($p === 'admin' && ($_GET['page'] ?? '') === 'rgt-cs');
+        if (!$boleh) { wp_safe_redirect(admin_url('admin?page=rgt-cs')); exit; }
+    }
     do_action('admin_menu');
     new RGC_Admin_Boot();
     if ($p === 'admin-ajax' || $p === 'admin-post') {
@@ -56,6 +61,12 @@ function amura_admin($p) {
     } else { wp_safe_redirect(admin_url($ada && (new RGC_Midtrans())->is_configured() ? 'admin?page=rgc-orders' : 'mulai')); exit; }
 }
 
+/** Peran akun yang sedang masuk: pemilik atau cs. */
+function amura_peran() {
+    $u = amura_user();
+    return $u && in_array((int) $u->id, array_map('intval', (array) get_option('amura_cs_akun', array())), true) ? 'cs' : 'pemilik';
+}
+
 /** Menu checkout didaftarkan setelah admin_menu toko. */
 class RGC_Admin_Boot {
     public function __construct() { $a = new RGC_Admin(); $a->menu(); }
@@ -72,14 +83,16 @@ function amura_kepala($judul) {
 
 function amura_bingkai($judul, $aktif, $isi) {
     amura_kepala($judul);
-    $m = array('Penjualan' => array('mulai' => array('Mulai', 'mulai'), 'rgc-orders' => array('Pesanan', 'admin?page=rgc-orders')),
+    $m = array('Penjualan' => array('mulai' => array('Mulai', 'mulai'), 'rgc-orders' => array('Pesanan', 'admin?page=rgc-orders'), 'rgt-cs' => array('Chat Pembeli', 'admin?page=rgt-cs')),
         'Toko' => array('rgt_product' => array('Produk', 'edit?post_type=rgt_product'), 'kategori' => array('Kategori', 'kategori'), 'foto' => array('Foto', 'foto'), 'rgt_review' => array('Ulasan', 'edit?post_type=rgt_review'),
             'rgt_routine' => array('Rutinitas', 'edit?post_type=rgt_routine'), 'page' => array('Halaman info', 'edit?post_type=page'), 'rgt-live-session' => array('Sesi Live', 'edit?page=rgt-live-session'), 'rgt-shopee-import' => array('Impor dari Shopee', 'edit?page=rgt-shopee-import')),
         'Pengaturan' => array('rgt-settings' => array('Toko', 'edit?page=rgt-settings'), 'rgc-settings' => array('Checkout', 'admin?page=rgc-settings'), 'akun' => array('Akun', 'akun')));
     echo '<body class="adm"><header class="adm-top"><button type="button" id="adm-menu" aria-label="Menu" aria-expanded="false">☰</button><a class="adm-logo" href="', esc_url(admin_url()), '">amura</a><a href="', esc_url(home_url('/')), '" target="_blank">Lihat toko</a></header><nav class="adm-nav" id="adm-nav">';
+    if (amura_peran() === 'cs') { $m = array('Penjualan' => array('rgt-cs' => $m['Penjualan']['rgt-cs']), 'Pengaturan' => array('akun' => $m['Pengaturan']['akun'])); }
+    $baru = RGT_CS::belum_dibaca();
     foreach ($m as $g => $l) {
         echo '<h2>', esc_html($g), '</h2>';
-        foreach ($l as $k => $x) { echo '<a href="', esc_url(admin_url($x[1])), '"', $k === $aktif ? ' aria-current="page"' : '', '>', esc_html($x[0]), '</a>'; }
+        foreach ($l as $k => $x) { echo '<a href="', esc_url(admin_url($x[1])), '"', $k === $aktif ? ' aria-current="page"' : '', '>', esc_html($x[0]), $k === 'rgt-cs' && $baru ? '<span class="adm-baru">' . $baru . '</span>' : '', '</a>'; }
     }
     echo '<form method="post" action="', esc_url(admin_url('keluar')), '">'; wp_nonce_field('keluar'); echo '<button class="button">Keluar</button></form></nav><main class="adm-main">';
     $isi();
@@ -130,9 +143,34 @@ function amura_akun() {
     echo '<div class="wrap"><h1>Akun</h1>', isset($_GET['ok']) ? '<div class="notice notice-success"><p>Kata sandi diganti. Perangkat lain sudah dikeluarkan.</p></div>' : (isset($_GET['gagal']) ? '<div class="notice notice-error"><p>Kata sandi sekarang salah, atau kata sandi baru kurang dari 10 karakter.</p></div>' : ''),
         '<form method="post" class="kartu"><h2>Ganti kata sandi</h2>'; wp_nonce_field('akun');
     echo '<label class="baris">Kata sandi sekarang<input type="password" name="lama" required autocomplete="current-password"></label><label class="baris">Kata sandi baru<input type="password" name="baru" required minlength="10" autocomplete="new-password"></label><button class="button button-primary">Ganti kata sandi</button></form></div>';
+    if (amura_peran() !== 'pemilik') { return; }
+    global $wpdb;
+    $p = array('ok' => array('success', 'Akun CS dibuat.'), 'hapus' => array('success', 'Akun CS dihapus.'), 'gagal' => array('error', 'Akun CS gagal dibuat. Pastikan email belum dipakai dan kata sandi minimal 10 karakter.'))[$_GET['cs'] ?? ''] ?? null;
+    echo '<div class="wrap"><h1>Akun CS</h1><p>Akun ini hanya bisa membuka Chat Pembeli. Pesanan, harga, dan pengaturan tidak bisa dibuka.</p>', $p ? '<div class="notice notice-' . $p[0] . '"><p>' . esc_html($p[1]) . '</p></div>' : '';
+    foreach ((array) get_option('amura_cs_akun', array()) as $id) {
+        foreach ($wpdb->rows('SELECT id,email FROM am_users WHERE id=?', (int) $id) as $x) {
+            echo '<form method="post" class="kartu" style="display:flex;align-items:center;gap:12px;justify-content:space-between" onsubmit="return confirm(\'Hapus akun CS ini?\')">'; wp_nonce_field('akun');
+            echo '<b>', esc_html($x->email), '</b><button class="button button-link-delete" name="cs_hapus" value="', (int) $x->id, '">Hapus</button></form>';
+        }
+    }
+    echo '<form method="post" class="kartu"><h2>Tambah akun CS</h2>'; wp_nonce_field('akun');
+    echo '<label class="baris">Email<input type="email" name="cs_email" required autocomplete="off"></label><label class="baris">Kata sandi (minimal 10 karakter)<input type="password" name="cs_sandi" required minlength="10" autocomplete="new-password"></label><button class="button button-primary" name="cs_buat" value="1">Buat akun CS</button></form></div>';
 }
 function amura_akun_simpan() {
     global $wpdb; check_admin_referer('akun'); $u = amura_user();
+    if (isset($_POST['cs_buat']) || isset($_POST['cs_hapus'])) {
+        if (amura_peran() !== 'pemilik') { wp_die('Tidak diizinkan.'); }
+        $l = array_map('intval', (array) get_option('amura_cs_akun', array()));
+        if (isset($_POST['cs_hapus'])) {
+            $id = (int) $_POST['cs_hapus'];
+            if (in_array($id, $l, true) && $id !== (int) $u->id) { $wpdb->exec('DELETE FROM am_users WHERE id=?', $id); update_option('amura_cs_akun', array_values(array_diff($l, array($id)))); }
+            wp_safe_redirect(admin_url('akun?cs=hapus')); exit;
+        }
+        $e = strtolower(sanitize_email($_POST['cs_email'] ?? '')); $pw = (string) ($_POST['cs_sandi'] ?? '');
+        $ok = $e && strlen($pw) >= 10 && !$wpdb->rows('SELECT id FROM am_users WHERE email=?', $e);
+        if ($ok) { $wpdb->insert('am_users', array('email' => $e, 'pass' => password_hash($pw, PASSWORD_DEFAULT), 'ver' => random_int(2, 1000000000))); $l[] = (int) $wpdb->insert_id; update_option('amura_cs_akun', $l); }
+        wp_safe_redirect(admin_url('akun?cs=' . ($ok ? 'ok' : 'gagal'))); exit;
+    }
     $ok = password_verify((string) ($_POST['lama'] ?? ''), $u->pass) && strlen((string) ($_POST['baru'] ?? '')) >= 10;
     if ($ok) {
         $wpdb->exec('UPDATE am_users SET pass=?, ver=ver+1 WHERE id=?', password_hash($_POST['baru'], PASSWORD_DEFAULT), $u->id);
@@ -148,7 +186,7 @@ function amura_mulai_hal() {
     $mt = (new RGC_Midtrans())->is_configured();
     $l = array(
         array($foto === 0, 'Ganti foto produk', $foto ? "$foto produk masih memakai ilustrasi." : 'Semua produk sudah punya foto.', 'edit?post_type=rgt_product'),
-        array((string) RGT_Settings::get('chat_url') !== '', 'Isi logo, banner, dan link WhatsApp', 'Di bagian Profil toko dan Banner.', 'edit?page=rgt-settings'),
+        array((string) RGT_Settings::get('store_logo') !== '', 'Periksa logo dan banner', 'Di bagian Profil toko dan Banner.', 'edit?page=rgt-settings'),
         array($mt, 'Sambungkan Midtrans', $mt ? (RGC_Midtrans::is_production() ? 'Mode Production: pembayaran sungguhan.' : 'Mode Sandbox: pembayaran masih simulasi.') : 'Isi Server Key dan Client Key Sandbox dulu.', 'admin?page=rgc-settings#bayar'),
         array(RGC_Settings::get('shipping_provider') !== 'tetap' || get_option(RGC_Settings::OPTION) !== false, 'Periksa ongkir', 'Sekarang: ' . array('tetap' => 'tarif tetap Jawa ' . rgc_rupiah(RGC_Settings::get('tetap_jawa')) . ', luar Jawa ' . rgc_rupiah(RGC_Settings::get('tetap_luar')), 'lincah' => 'Lincah', 'rajaongkir' => 'RajaOngkir')[RGC_Settings::get('shipping_provider')] . '.', 'admin?page=rgc-settings#kirim'),
         array(count($pages) >= 4, 'Lengkapi halaman info', 'Kontak, syarat, pengembalian, dan privasi. Masih draf sampai Anda terbitkan.', 'edit?post_type=page'),

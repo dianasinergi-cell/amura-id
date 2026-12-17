@@ -130,7 +130,7 @@ class RGT_Checkout {
                     }
                     $price = $flash ? $flash : ($v['price'] ? (int) $v['price'] : (int) $p['price']);
                     if ($price > 0) {
-                        $cache[$v['rgc_id']] = array_merge($base, $v['image'] !== '' ? array('image' => $v['image']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'], 'variant' => $v['name'], 'price' => $price);
+                        $cache[$v['rgc_id']] = array_merge($base, $v['image'] !== '' ? array('image' => $v['image']) : array(), !empty($v['original']) ? array('compare_price' => (int) $v['original']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'], 'variant' => $v['name'], 'price' => $price);
                     }
                 }
             }
