@@ -216,15 +216,7 @@ class RGC_Settings {
     }
 
     /** Voucher dengan kode. Mengembalikan voucher, atau teks alasan bila tidak bisa dipakai. */
-    public static function kode_voucher($kode) {
-        $kode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $kode));
-        foreach ($kode === '' ? array() : RGT_Settings::vouchers_kode() as $v) {
-            if ($v['code'] !== $kode) { continue; }
-            if ($v['kuota'] > 0 && RGC_Orders::pakai_kode($kode) >= $v['kuota']) { return 'Kuota kode voucher ini sudah habis.'; }
-            return $v;
-        }
-        return 'Kode voucher tidak ditemukan atau sudah berakhir.';
-    }
+    public static function kode_voucher($kode, $phone = '') { return RGC_Voucher::cek($kode, $phone); }
 
     /** Voucher ongkir: array('cod' => [value,min], 'online' => [value,min]). */
     public static function ship_vouchers() {
@@ -270,7 +262,8 @@ class RGC_Settings {
     public static function pricing($subtotal, $shipping, $is_cod, $use_prod = true, $use_ship = true, $kode = null) {
         $best = $use_prod ? self::best_product_voucher($subtotal) : array(0, '');
         $v_kode = is_array($kode) ? self::voucher_amount($kode, (int) $subtotal) : 0;
-        if ($v_kode > 0 && !$kode['gabung']) { $best = array(0, ''); } // kode ini menggantikan voucher otomatis
+        // Kode yang tidak digabung menggantikan voucher otomatis, kecuali voucher otomatisnya lebih besar: pembeli tidak pernah rugi.
+        if ($v_kode > 0 && !$kode['gabung']) { if ($best[0] > $v_kode) { $v_kode = 0; } else { $best = array(0, ''); } }
         $v_prod = $best[0];
         $v_kode = min($v_kode, (int) $subtotal - $v_prod);
         $sv = self::ship_vouchers()[$is_cod ? 'cod' : 'online'];

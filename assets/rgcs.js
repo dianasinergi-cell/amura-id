@@ -287,7 +287,7 @@
     var best = bestTier(sub);
     var vProd = state.useProd && best ? tierAmount(best, sub) : 0;
     var vKode = state.kode ? tierAmount(state.kode, sub) : 0;
-    if (vKode > 0 && !state.kode.gabung) vProd = 0;
+    if (vKode > 0 && !state.kode.gabung) { if (vProd > vKode) vKode = 0; else vProd = 0; }
     vKode = Math.min(vKode, sub - vProd);
     var shipMin = (isCod() ? V.shipCodMin : V.shipOnlineMin) || 0;
     var vShip = state.rateKey && state.useShip && sub >= shipMin ? Math.min(ship, (isCod() ? V.shipCod : V.shipOnline) || 0) : 0;
@@ -675,16 +675,16 @@
   // Baris Voucher Toko: hanya untuk kode yang diketik pembeli. Voucher otomatis ada di baris Voucher.
   function renderKode(P) {
     var k = state.kode, on = $('[data-rgcs-kodeon]');
-    $('[data-rgcs-vtoko]').innerHTML = P.vKode > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vKode) + '</span>' : '<span class="rgcs-muted">' + (k ? 'Belum memenuhi syarat' : 'Masukkan kode') + '</span>';
+    $('[data-rgcs-vtoko]').innerHTML = P.vKode > 0 ? '<span class="rgcs-vchip">-' + rbShort(P.vKode) + '</span>' : '<span class="rgcs-muted">' + (k ? (P.sub >= k.min ? 'Tidak terpakai' : 'Belum memenuhi syarat') : 'Masukkan kode') + '</span>';
     on.hidden = !k;
-    on.innerHTML = k ? '<div><b>' + esc(k.code) + '</b><small>' + esc(P.vKode > 0 ? k.label + ', hemat ' + rupiah(P.vKode) : 'Belanja minimal ' + rupiah(k.min) + ' untuk memakai kode ini') + '</small></div><button type="button" data-kodehapus>Lepas</button>' : '';
+    on.innerHTML = k ? '<div><b>' + esc(k.code) + '</b><small>' + esc(P.vKode > 0 ? k.label + ', hemat ' + rupiah(P.vKode) : P.sub >= k.min ? 'Voucher otomatis lebih besar, jadi itu yang dipakai' : 'Belanja minimal ' + rupiah(k.min) + ' untuk memakai kode ini') + '</small></div><button type="button" data-kodehapus>Lepas</button>' : '';
   }
   function pakaiKode(e) {
     e.preventDefault();
     var f = field('kode'), b = $('[data-rgcs-kodepakai]'), kode = f.value.trim();
     if (!kode) { showMessage('Ketik kode vouchernya dulu.', 'error', '[data-rgcs-kode-msg]'); return; }
     b.disabled = true; showMessage('', null, '[data-rgcs-kode-msg]');
-    api('/voucher', { method: 'POST', body: { kode: kode, items: cartItems() } }).then(function (r) {
+    api('/voucher', { method: 'POST', body: { kode: kode, phone: field('phone').value.trim(), items: cartItems() } }).then(function (r) {
       state.kode = r.voucher; state.pending = null; f.value = ''; updateSummary(); closeSheets();
     }).catch(function (x) { showMessage(x.message, 'error', '[data-rgcs-kode-msg]'); }).then(function () { b.disabled = false; });
   }

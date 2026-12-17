@@ -220,7 +220,7 @@ class RGC_Rest {
     /** Periksa kode Voucher Toko yang diketik pembeli. */
     public function voucher(WP_REST_Request $req) {
         if (!$this->throttle('kode', 20, 10 * MINUTE_IN_SECONDS)) { return $this->error('Terlalu banyak percobaan. Coba lagi 10 menit lagi.', 429); }
-        $v = RGC_Settings::kode_voucher(is_scalar($req->get_param('kode')) ? $req->get_param('kode') : '');
+        $v = RGC_Settings::kode_voucher(is_scalar($req->get_param('kode')) ? $req->get_param('kode') : '', is_scalar($req->get_param('phone')) ? self::normalize_phone($req->get_param('phone')) : '');
         if (!is_array($v)) { return $this->error($v, 404); }
         $sub = 0;
         foreach ($this->build_lines($req->get_param('items')) as $l) { $sub += $l['product']['price'] * $l['qty']; }
@@ -328,7 +328,7 @@ class RGC_Rest {
         $use_ship = $req->get_param('use_voucher_shipping') !== false && $req->get_param('use_voucher_shipping') !== 0 && $req->get_param('use_voucher_shipping') !== '0';
         $kode = null;
         if (is_scalar($req->get_param('voucher_kode')) && trim((string) $req->get_param('voucher_kode')) !== '') {
-            $kode = RGC_Settings::kode_voucher($req->get_param('voucher_kode'));
+            $kode = RGC_Settings::kode_voucher($req->get_param('voucher_kode'), $phone);
             if (!is_array($kode)) { return $this->error($kode . ' Kode dilepas, periksa lagi totalnya.', 410); }
         }
         $price = RGC_Settings::pricing($subtotal, (int) $rate['cost'], $is_cod, $use_prod, $use_ship, $kode);
