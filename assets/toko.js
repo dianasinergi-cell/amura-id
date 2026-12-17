@@ -1724,8 +1724,11 @@
       if (lain.length) out += '<h3 class="amr-ul-j">Penilaian produk lain di toko ini</h3><ul class="rgt-review-list">' + lain.slice(0, 3).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="' + url + '/toko">Lihat semua ulasan toko (' + reviews.length + ') ' + I.chev + '</a>';
     }
     // Paket yang berisi produk lain: ulasan produk itu ditampilkan dengan labelnya sendiri.
-    var q = bySlug[info.paket], lq = q ? ulasanProduk(q) : [];
-    if (lq.length) out += '<h3 class="amr-ul-j">Ulasan produk yang ada di pilihan paket ini</h3><ul class="rgt-review-list">' + lq.slice(0, 2).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="#/ulasan/' + encodeURIComponent(q.slug) + '">Lihat semua ulasannya (' + (lq.length + (TT[q.slug] ? TT[q.slug].n : 0)).toLocaleString('id-ID') + ') ' + I.chev + '</a>';
+    var isiPaket = (info.paket || []).map(function (k) { return bySlug[k]; }).filter(function (q) { return q && ulasanProduk(q).length; });
+    if (isiPaket.length) out += '<h3 class="amr-ul-j">Ulasan produk yang ada di pilihan paket ini</h3>' + isiPaket.map(function (q) {
+      var lq = ulasanProduk(q);
+      return '<ul class="rgt-review-list">' + lq.slice(0, isiPaket.length > 1 ? 1 : 2).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="#/ulasan/' + encodeURIComponent(q.slug) + '">Lihat semua ulasannya (' + (lq.length + (TT[q.slug] ? TT[q.slug].n : 0)).toLocaleString('id-ID') + ') ' + I.chev + '</a>';
+    }).join('');
     return out + '</div>';
   }
 
