@@ -371,8 +371,10 @@
     try { if (v === undefined) return localStorage.getItem(FORM_KEY) || ''; if (v) localStorage.setItem(FORM_KEY, v); else localStorage.removeItem(FORM_KEY); } catch (e) { /* mode privat */ }
     if (v !== undefined) state.form = v; return state.form || '';
   }
+  function jejakToken() { return window.AmrJejak ? AmrJejak.token() : ''; }
+  function jejak(j, s) { if (window.AmrJejak) AmrJejak.catat(j, s); }
   function formPost(b) {
-    return fetch(CFG.rest + '/formulir', { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.ok ? r.json() : {}; });
+    return fetch(CFG.rest + '/formulir', { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ jejak: jejakToken() }, b)) }).then(function (r) { return r.ok ? r.json() : {}; });
   }
   function simpanFormulir() {
     clearTimeout(formT);
@@ -406,7 +408,7 @@
   }
   function forgetAddress() {
     try { localStorage.removeItem(ADDR_KEY); } catch (e) { /* abaikan */ }
-    clearTimeout(formT); if (formToken()) formPost({ token: formToken(), hapus: 1 }).catch(function () {}); formToken(''); formLalu = '';
+    clearTimeout(formT); if (formToken()) formPost({ token: formToken(), hapus: 1 }).catch(function () {}); formToken(''); formLalu = ''; if (window.AmrJejak) AmrJejak.hapus();
     ['name', 'phone', 'email', 'address', 'district_search'].forEach(function (n) { field(n).value = ''; });
     state.district = { code: '', label: '' };
     state.addrSaved = '';
@@ -424,7 +426,7 @@
     var changedDistrict = state.addrSaved !== state.district.code;
     state.addrSaved = state.district.code;
     state.pending = null;
-    rememberAddress(); simpanFormulir();
+    rememberAddress(); simpanFormulir(); jejak('alamat');
     renderAddress();
     closeSheets();
     showMessage('');
@@ -920,7 +922,7 @@
       fbp: cookie('_fbp'),
       fbc: fbc(),
       payment_method: state.pay,
-      formulir: formToken()
+      formulir: formToken(), jejak: jejakToken()
     }, utmParams());
 
     if (isCod()) {
@@ -979,6 +981,7 @@
   }
 
   renderProducts();
+  if (cartItems().length) jejak('checkout', cartItems().length);
   setupDistrict();
   renderPayMethods();
   updateSummary();

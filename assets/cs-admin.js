@@ -36,18 +36,24 @@
     }).join('') || '<li class="csa-n">Belum ada chat. Chat dari pembeli akan muncul di sini.</li>';
     if (buka === LIVE && d.live) { if (d.live.pesan) gambarLive(d.live.pesan); return; }
     if (!d.isi) { if (buka) { buka = 0; sidik = ''; ruang.innerHTML = '<p class="csa-n">Pilih chat di daftar untuk membalas.</p>'; root.classList.remove('buka'); } return; }
+    gambarJejak(d.isi.jejak || [], d.isi.id);
     var s = d.isi.id + '|' + d.isi.pesan.length + '|' + d.isi.dibaca + '|' + d.isi.blokir; if (s === sidik) return;
     var ganti = sidik.split('|')[0] !== String(d.isi.id) || sidik.split('|')[3] !== String(d.isi.blokir); sidik = s;
     if (ganti) {
       ruang.innerHTML = '<header><button type="button" class="csa-kem" data-kembali aria-label="Kembali ke daftar">‹</button><b>' + esc(d.isi.nama) + '</b><button type="button" class="button" data-op="blokir">' + (d.isi.blokir ? 'Buka lagi' : 'Tutup chat') + '</button><button type="button" class="button button-link-delete" data-op="hapus">Hapus</button></header>' +
-        '<div class="csa-p" data-pesan></div>' + (d.isi.blokir ? '<p class="csa-n">Chat ini ditutup. Pembeli tidak bisa mengirim pesan lagi.</p>' : '<form data-form><label class="screen-reader-text" for="csa-t">Tulis balasan</label><textarea id="csa-t" rows="2" maxlength="1000" placeholder="Tulis balasan. Enter untuk kirim, Shift+Enter baris baru"></textarea><button class="button button-primary">Kirim</button></form>');
+        '<details class="csa-j" data-jejakd hidden><summary>Aktivitas di toko</summary><ul></ul></details><div class="csa-p" data-pesan></div>' + (d.isi.blokir ? '<p class="csa-n">Chat ini ditutup. Pembeli tidak bisa mengirim pesan lagi.</p>' : '<form data-form><label class="screen-reader-text" for="csa-t">Tulis balasan</label><textarea id="csa-t" rows="2" maxlength="1000" placeholder="Tulis balasan. Enter untuk kirim, Shift+Enter baris baru"></textarea><button class="button button-primary">Kirim</button></form>');
       if (!d.isi.blokir && matchMedia('(min-width:800px)').matches) ruang.querySelector('textarea').focus();
     }
     var k = ruang.querySelector('[data-pesan]');
     k.innerHTML = d.isi.pesan.map(function (m) {
       return '<div class="' + (m.d === 'admin' ? 'kita' : 'dia') + '">' + (m.p ? '<a href="' + esc(m.p.u) + '" target="_blank" rel="noopener">Produk: ' + esc(m.p.n) + '</a>' : '') + (m.x ? '<p>' + esc(m.x) + '</p>' : '') + '<small>' + esc(m.t) + (m.d === 'admin' ? (m.id <= d.isi.dibaca ? ', dibaca' : ', terkirim') : '') + '</small></div>';
     }).join('');
-    k.scrollTop = k.scrollHeight;
+    k.scrollTop = k.scrollHeight; gambarJejak(d.isi.jejak || [], d.isi.id);
+  }
+  // Riwayat toko milik orang yang sedang chat.
+  function gambarJejak(l, id) {
+    var x = ruang.querySelector('[data-jejakd]'); if (!x || sidik.split('|')[0] !== String(id)) return;
+    x.hidden = !l.length; x.querySelector('ul').innerHTML = l.map(function (a) { return '<li><time>' + esc(a[0]) + '</time> ' + esc(a[1]) + '</li>'; }).join('');
   }
   function gambarLive(l) {
     var s = 'live|' + l.map(function (m) { return m.id; }).join(','); if (s === sidik) return;

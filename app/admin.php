@@ -62,7 +62,7 @@ function amura_admin($p) {
 
 const AMURA_PERAN = array(
     'superadmin' => array('Superadmin', 'Semua menu, termasuk Pengaturan, kunci Midtrans, impor katalog, dan mengatur akun.'),
-    'supervisor' => array('Supervisor', 'Pesanan, Formulir Pembeli, Chat Pembeli, Produk, Voucher, Kategori, Foto, Ulasan, Rutinitas, Halaman info, dan Sesi Live. Tidak bisa membuka Pengaturan, impor katalog, dan akun orang lain.'),
+    'supervisor' => array('Supervisor', 'Pesanan, Formulir Pembeli, Aktivitas Pengunjung, Chat Pembeli, Produk, Voucher, Kategori, Foto, Ulasan, Rutinitas, Halaman info, dan Sesi Live. Tidak bisa membuka Pengaturan, impor katalog, dan akun orang lain.'),
     'cs'         => array('CS', 'Hanya Chat Pembeli, termasuk komentar live.'),
 );
 
@@ -86,12 +86,12 @@ function amura_boleh($p) {
     $sv = $r === 'supervisor';
     if ($p === 'admin-ajax' || $p === 'admin-post') {
         $a = array('rgt_cs_admin');
-        if ($sv) { array_push($a, 'rgt_chat_admin', 'rgt_live_save', 'rgt_live_tanda', 'rgt_live_pin', 'rgc_formulir', 'rgc_formulir_csv', 'rgc_voucher', 'rgc_order_action'); }
+        if ($sv) { array_push($a, 'rgt_chat_admin', 'rgt_live_save', 'rgt_live_tanda', 'rgt_live_pin', 'rgc_formulir', 'rgc_formulir_csv', 'rgc_voucher', 'rgc_jejak', 'rgc_order_action'); }
         return in_array(sanitize_key($_REQUEST['action'] ?? ''), $a, true);
     }
     $page = sanitize_key($_GET['page'] ?? '');
     // Alamat seperti simpan atau options tidak boleh lolos hanya karena ditempeli ?page= yang diizinkan.
-    if ($page !== '') { return in_array($p, array('admin', 'edit'), true) && in_array($page, $sv ? array('rgt-cs', 'rgc-orders', 'rgc-formulir', 'rgc-voucher', 'rgt-live-session') : array('rgt-cs'), true); }
+    if ($page !== '') { return in_array($p, array('admin', 'edit'), true) && in_array($page, $sv ? array('rgt-cs', 'rgc-orders', 'rgc-formulir', 'rgc-voucher', 'rgc-jejak', 'rgt-live-session') : array('rgt-cs'), true); }
     return $p === 'akun' || ($sv && in_array($p, array('edit', 'ubah', 'simpan', 'hapus', 'foto', 'foto-data', 'foto-unggah', 'kategori'), true));
 }
 
@@ -111,7 +111,7 @@ function amura_kepala($judul) {
 
 function amura_bingkai($judul, $aktif, $isi) {
     amura_kepala($judul);
-    $m = array('Penjualan' => array('mulai' => array('Mulai', 'mulai'), 'rgc-orders' => array('Pesanan', 'admin?page=rgc-orders'), 'rgc-formulir' => array('Formulir Pembeli', 'admin?page=rgc-formulir'), 'rgt-cs' => array('Chat Pembeli', 'admin?page=rgt-cs')),
+    $m = array('Penjualan' => array('mulai' => array('Mulai', 'mulai'), 'rgc-orders' => array('Pesanan', 'admin?page=rgc-orders'), 'rgc-formulir' => array('Formulir Pembeli', 'admin?page=rgc-formulir'), 'rgc-jejak' => array('Aktivitas Pengunjung', 'admin?page=rgc-jejak'), 'rgt-cs' => array('Chat Pembeli', 'admin?page=rgt-cs')),
         'Toko' => array('rgt_product' => array('Produk', 'edit?post_type=rgt_product'), 'rgc-voucher' => array('Voucher', 'admin?page=rgc-voucher'), 'kategori' => array('Kategori', 'kategori'), 'foto' => array('Foto', 'foto'), 'rgt_review' => array('Ulasan', 'edit?post_type=rgt_review'),
             'rgt_routine' => array('Rutinitas', 'edit?post_type=rgt_routine'), 'page' => array('Halaman info', 'edit?post_type=page'), 'rgt-live-session' => array('Sesi Live', 'edit?page=rgt-live-session'), 'rgt-shopee-import' => array('Impor dari Shopee', 'edit?page=rgt-shopee-import')),
         'Pengaturan' => array('rgt-settings' => array('Toko', 'edit?page=rgt-settings'), 'rgc-settings' => array('Checkout', 'admin?page=rgc-settings'), 'akun' => array('Akun', 'akun')));
