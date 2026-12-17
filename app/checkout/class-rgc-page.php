@@ -95,7 +95,7 @@ class RGC_Page {
             'thankyouUrl' => esc_url_raw((string) RGC_Settings::get('thankyou_url')),
             'adminWa'     => preg_replace('/\D+/', '', (string) RGC_Settings::get('admin_whatsapp')),
             'products'    => array_values(array_map(function ($p) {
-                return array('id' => $p['id'], 'name' => $p['name'], 'price' => $p['price'], 'image' => esc_url_raw($p['image']), 'compare' => (int) $p['compare_price'], 'catalog' => !empty($p['catalog']));
+                return array('id' => $p['id'], 'name' => $p['name'], 'price' => $p['price'], 'image' => esc_url_raw($p['image']), 'compare' => (int) $p['compare_price'], 'variant' => (string) ($p['variant'] ?? ''), 'catalog' => !empty($p['catalog']));
             }, $products)),
             'limited'     => $atts['products'] !== '',
             'cartKey'     => 'rgt_cart',
@@ -124,6 +124,8 @@ class RGC_Page {
                 </div>
             <?php endif; ?>
 
+            <div class="rgcs-mini" data-rgcs-mini hidden><button type="button" data-rgcs-open="addr"><span class="rgcs-pin"><?php echo $pin; // phpcs:ignore ?></span><span data-rgcs-minitext></span><span class="rgcs-chev-s" aria-hidden="true">›</span></button></div>
+
             <div class="rgcs-main" data-rgcs-main>
                 <button type="button" class="rgcs-card rgcs-addr" data-rgcs-open="addr">
                     <span class="rgcs-pin"><?php echo $pin; // phpcs:ignore ?></span>
@@ -139,6 +141,10 @@ class RGC_Page {
                         <?php echo esc_html($atts['shop']); ?>
                     </div>
                     <div class="rgcs-products" data-rgcs-products></div>
+
+                    <button type="button" class="rgcs-row-link rgcs-vtoko" data-rgcs-open="voucher" data-rgcs-vtokorow hidden>
+                        <span>Voucher Toko</span><span class="rgcs-vchips" data-rgcs-vtoko></span><span class="rgcs-chev-s" aria-hidden="true">›</span>
+                    </button>
 
                     <label class="rgcs-row-link rgcs-note">
                         <span>Pesan untuk Penjual</span>
@@ -184,6 +190,15 @@ class RGC_Page {
                     <div class="rgcs-row"><span>Total Diskon Pengiriman</span><span data-rgcs-vship>Rp0</span></div>
                     <div class="rgcs-row"><span>Voucher Diskon</span><span data-rgcs-vprod>Rp0</span></div>
                     <div class="rgcs-row rgcs-row-total"><span>Total Pembayaran</span><span data-rgcs-grand>Rp0</span></div>
+                </div>
+
+                <div class="rgcs-card rgcs-drop">
+                    <label class="rgcs-drop-t"><span>Kirim sebagai Dropshipper</span><input type="checkbox" role="switch" data-rgcs-drop></label>
+                    <div class="rgcs-drop-isi" data-rgcs-dropisi hidden>
+                        <p>Nama dan nomor ini dipakai sebagai pengirim di label paket.</p>
+                        <label class="rgcs-field"><span>Nama Pengirim</span><input type="text" data-rgcs-field="drop_name" maxlength="60" autocomplete="off"></label>
+                        <label class="rgcs-field"><span>Nomor HP Pengirim</span><input type="tel" data-rgcs-field="drop_phone" inputmode="numeric" maxlength="16" placeholder="08xxxxxxxxxx" autocomplete="off"></label>
+                    </div>
                 </div>
 
                 <div class="rgcs-message" data-rgcs-message role="alert" hidden></div>

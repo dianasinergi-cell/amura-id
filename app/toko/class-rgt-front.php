@@ -50,7 +50,7 @@ class RGT_Front {
                 'video_url' => $s['video_url'],
                 'video_text'=> $s['video_text'],
                 'info'      => RGT_Settings::store_info(),
-                'chat_url'  => $s['chat_url'],
+                'chat_url'  => RGT_Settings::chat_url(),
                 'live_url'  => '',
                 // Cuplikan kecil tanpa suara untuk jendela melayang, hanya untuk video bawaan.
                 'live_klip' => $s['live_video'] === '/assets/banner/live-1212.mp4' ? '/assets/banner/live-1212-klip.mp4' : '',

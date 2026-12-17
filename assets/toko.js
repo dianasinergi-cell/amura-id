@@ -154,6 +154,8 @@
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     cart: '<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19" r="1.5" fill="currentColor"/></svg>',
+    chat2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 3.8c4.3 0 7.6 2.8 7.6 6.3s-3.3 6.3-7.6 6.3c-.9 0-1.7-.1-2.5-.3L3.4 17.6l.8-3.3C2.800 13.200 2 11.700 2 10.100c0-3.500 3.300-6.300 7.600-6.300z"/><path d="M19.300 9.300c1.700 1.100 2.700 2.700 2.700 4.500 0 1.500-.7 2.800-1.800 3.800l.6 2.700-3.200-1.200c-.7.200-1.400.3-2.200.3-1.900 0-3.600-.6-4.800-1.600"/><g fill="currentColor" stroke="none"><circle cx="6.500" cy="10.100" r=".95"/><circle cx="9.600" cy="10.100" r=".95"/><circle cx="12.700" cy="10.100" r=".95"/></g></svg>',
+    cartplus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 4h2.700l2.700 12h10.600l2.600-9.200H5.900M13 9v4.600M10.700 11.300h4.600"/><g fill="currentColor" stroke="none"><circle cx="9.300" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/></g></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/></svg>',
     chev: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     sort: '<svg viewBox="0 0 24 24"><path d="M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4m0 16l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1196,11 +1198,22 @@
     if (inRoutines.length) out += '<div class="amr-grup"><h2>Bagian dari Rutinitas</h2>' + inRoutines.map(routineCard).join('') + '</div>';
     var related = products.filter(function (x) { return x.slug !== p.slug && x.categories.some(function (c) { return p.categories.indexOf(c) !== -1; }); }).slice(0, 10);
     if (related.length) out += '<div class="amr-grup amr-serupa"><h2>Kamu Mungkin Juga Suka</h2>' + grid(related) + '</div>';
-    out += '<div class="rgt-spacer"></div><div class="rgt-buybar">' +
-      (s.chat_url ? '<a class="rgt-buy-chat" href="' + esc(s.chat_url) + '" target="_blank" rel="noopener" aria-label="Chat penjual">' + I.chat + '<span>Chat</span></a>' : '') +
-      '<button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cart + '<span>Keranjang</span></button>' +
-      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (p.stock === 0 ? 'Stok Habis' : !(price > 0) ? 'Belum Tersedia' : (sudahGabung() ? 'Gabung & Checkout<b>+' + rp(price) + '</b>' : (pot ? 'Beli Dengan Voucher' : 'Beli Sekarang') + '<b>' + rp(price - pot) + '</b>')) + '</button></div></div>';
+    out += '<div class="rgt-spacer"></div>' + buyBar(p, price, soldOut) + '</div>';
     return out;
+  }
+
+  // Bar bawah halaman produk dan halaman ulasan: chat, keranjang, beli.
+  function chatLink(p) {
+    var u = D.store.chat_url; if (!u) return '';
+    if (p && /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(u) && !/[?&]text=/.test(u)) u += (u.indexOf('?') === -1 ? '?' : '&') + 'text=' + encodeURIComponent('Halo Amura, saya mau tanya produk ' + p.name);
+    return u;
+  }
+  function buyBar(p, price, soldOut) {
+    var pot = price > 0 ? voucherDiscount(activeVoucher(price), price) : 0, chat = chatLink(p);
+    return '<div class="rgt-buybar">' +
+      (chat ? '<a class="rgt-buy-chat" href="' + esc(chat) + '" target="_blank" rel="noopener" aria-label="Chat penjual">' + I.chat2 + '<span>Chat</span></a>' : '') +
+      '<button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cartplus + '<span>Keranjang</span></button>' +
+      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (p.stock === 0 ? 'Stok Habis' : !(price > 0) ? 'Belum Tersedia' : (sudahGabung() ? 'Gabung & Checkout<b>+' + rp(price) + '</b>' : (pot ? 'Beli Dengan Voucher' : 'Beli Sekarang') + '<b>' + rp(price - pot) + '</b>')) + '</button></div>';
   }
 
   function qtyControl(q, key) {
@@ -1636,8 +1649,7 @@
       (vs.length ? '<label>Variasi<select data-ulpilih="variasi"><option value="">Semua</option>' + vs.map(function (v) { return '<option' + (st.variasi === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
       (l.length ? '<ul class="rgt-review-list">' + l.slice(0, st.n || TT_PER).map(function (rv) { return reviewItem(rv, toko); }).join('') + '</ul>' + (muat ? '<p class="amr-ul-ket">Memuat ulasan lainnya…</p>' : sisa > 0 ? '<button type="button" class="amr-ul-lagi" data-ullagi>Tampilkan ulasan lainnya (' + sisa.toLocaleString('id-ID') + ')</button>' : '') + (isi && isi.gagal && !toko ? '<p class="amr-ul-ket">Sebagian ulasan gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>' : '') : '<div class="amr-ul-k"><p>' + (semua.length ? 'Tidak ada ulasan dengan saringan ini.' : 'Belum ada ulasan tertulis untuk produk ini.') + '</p>' + (semua.length || toko ? '' : '<a class="rgt-btn" href="' + url + '/toko">Lihat ulasan toko</a>') + '</div>') +
       (semua.length ? '<p class="amr-ul-ket">Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
-      '<div class="rgt-spacer"></div><div class="rgt-buybar"><button type="button" class="rgt-buy-cart" aria-label="Masukkan keranjang" data-add="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + I.cart + '<span>Keranjang</span></button>' +
-      '<button type="button" class="rgt-buy-now" data-buynow="' + esc(p.slug) + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'Stok Habis' : 'Beli Sekarang<b>' + rp(price) + '</b>') + '</button></div></div>';
+      '<div class="rgt-spacer"></div>' + buyBar(p, price, soldOut) + '</div>';
   }
 
   function reviewStrip() {

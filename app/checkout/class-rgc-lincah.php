@@ -294,6 +294,13 @@ class RGC_Lincah {
             }
         }
 
+        // Dropshipper: nama dan nomor di label paket memakai milik pembeli.
+        $utm = json_decode((string) $order->utm, true) ?: array();
+        if (!empty($utm['dropship_name'])) {
+            $data['print_name']  = $utm['dropship_name'];
+            $data['print_phone'] = (string) ($utm['dropship_phone'] ?? '');
+        }
+
         $data = apply_filters('rgc_lincah_order_payload', $data, $order);
         return $this->create_order($data);
     }

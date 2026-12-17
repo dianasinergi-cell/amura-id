@@ -298,6 +298,13 @@ class RGC_Rest {
             }
         }
 
+        $drop_name  = mb_substr(sanitize_text_field((string) $req->get_param('drop_name')), 0, 60);
+        $drop_phone = self::normalize_phone($req->get_param('drop_phone'));
+        if (mb_strlen($drop_name) >= 2 && preg_match('/^08\d{7,12}$/', $drop_phone)) {
+            $utm['dropship_name']  = $drop_name;
+            $utm['dropship_phone'] = $drop_phone;
+        }
+
         $order = RGC_Orders::create(array(
             'order_code'      => RGC_Orders::new_code(),
             'customer_name'   => mb_substr($name, 0, 100),

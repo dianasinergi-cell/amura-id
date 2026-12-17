@@ -168,6 +168,14 @@ class RGT_Settings {
     }
 
     /** Info toko: "Label|nilai" per baris. */
+    /** Link chat penjual. Kalau kosong, memakai nomor WhatsApp Admin di Pengaturan Checkout. */
+    public static function chat_url() {
+        $u = (string) self::get('chat_url');
+        if ($u !== '') { return $u; }
+        $wa = preg_replace('/^0/', '62', (string) preg_replace('/\D+/', '', (string) RGC_Settings::get('admin_whatsapp')));
+        return strlen($wa) >= 10 ? 'https://wa.me/' . $wa : '';
+    }
+
     public static function store_info() {
         $out = array();
         foreach (preg_split('/\r\n|\r|\n/', (string) self::get('store_info')) as $line) {
