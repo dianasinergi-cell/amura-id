@@ -461,6 +461,7 @@ function wp_update_post($a, $err = false) {
 function amura_delete_post($id) {
     global $wpdb;
     $p = get_post($id);
+    if ($p && $p->post_type === 'rgt_review') { delete_transient('rgt_ulasan_ringkas'); }
     if ($p && $p->post_type === 'attachment' && ($f = get_post_meta($id, '_file', true))) { @unlink(AMURA_DIR . '/uploads/' . basename($f)); }
     return $wpdb->exec('DELETE FROM am_posts WHERE ID=?', (int) $id);
 }

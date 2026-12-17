@@ -41,6 +41,10 @@ class RGT_Content {
         add_action('add_meta_boxes', array(__CLASS__, 'meta_boxes'));
         add_action('save_post_' . self::ROUTINE, array(__CLASS__, 'save_routine'));
         add_action('save_post_' . self::REVIEW, array(__CLASS__, 'save_review'));
+        add_action('save_post_' . self::REVIEW, array(__CLASS__, 'lupakan_ringkas'), 99);
+        add_action('rest_api_init', function () {
+            register_rest_route(RGT_Live::NS, '/ulasan', array('methods' => 'GET', 'callback' => array(__CLASS__, 'rest_ulasan'), 'permission_callback' => '__return_true'));
+        });
         add_filter('manage_' . self::REVIEW . '_posts_columns', array(__CLASS__, 'review_columns'));
         add_action('manage_' . self::REVIEW . '_posts_custom_column', array(__CLASS__, 'review_column'), 10, 2);
         add_action('admin_footer-post.php', array(__CLASS__, 'admin_js'));
@@ -281,12 +285,57 @@ class RGT_Content {
         return (object) $out;
     }
 
+    const CONTOH = 3; // ulasan per produk yang ikut di halaman; sisanya dimuat lewat /ulasan saat halaman ulasan dibuka
+
+    /** Urutan tampil: bintang, paling membantu, ada fotonya, tulisannya lengkap, terbaru. Sama dengan urutUlasan() di toko.js. */
+    private static function nilai_ulasan($u) {
+        $n = mb_strlen($u['text']);
+        foreach ($u['rinci'] as $r) { $n += mb_strlen(implode(',', (array) $r)); }
+        return array(-$u['rating'], -$u['bantu'], $u['photos'] ? 0 : 1, -intdiv(min($n, 200), 40), -(int) str_replace('-', '', $u['tgl']));
+    }
+
+    /** Ulasan terbaik tiap produk dan jumlahnya, untuk halaman toko. Disimpan sebentar karena ulasannya ribuan. */
+    public static function ulasan_ringkas() {
+        $c = get_transient('rgt_ulasan_ringkas');
+        if (is_array($c)) { return $c; }
+        $per = array();
+        foreach (self::reviews() as $u) { $per[$u['product']][] = $u; }
+        $n = array(); $baris = array();
+        foreach ($per as $slug => $l) {
+            usort($l, function ($a, $b) { return self::nilai_ulasan($a) <=> self::nilai_ulasan($b); });
+            $foto = 0;
+            foreach ($l as $u) { $foto += count($u['photos']); }
+            $n[$slug] = array('n' => count($l), 'f' => $foto, 'b' => count(array_filter(array_column($l, 'photos'))), 'r' => round(array_sum(array_column($l, 'rating')) / count($l), 2));
+            foreach (array_slice($l, 0, self::CONTOH) as $i => $u) { $baris[$i][] = $u; }
+        }
+        ksort($baris);
+        $c = array('contoh' => $baris ? array_merge(...$baris) : array(), 'n' => $n);
+        set_transient('rgt_ulasan_ringkas', $c, 10 * MINUTE_IN_SECONDS);
+        return $c;
+    }
+
+    public static function lupakan_ringkas() { delete_transient('rgt_ulasan_ringkas'); }
+
+    /** GET /ulasan?produk=slug, atau tanpa produk untuk seluruh toko. Isian kosong tidak dikirim. */
+    public static function rest_ulasan($req) {
+        $slug = (string) $req->get_param('produk');
+        $out = array();
+        foreach (self::reviews() as $u) {
+            if ($slug === '' || $u['product'] === $slug) { unset($u['date']); $out[] = array_filter($u); }
+        }
+        $res = rest_ensure_response($out);
+        $res->header('Cache-Control', 'public, max-age=300');
+        return $res;
+    }
+
     public static function reviews() {
-        $posts = get_posts(array('post_type' => self::REVIEW, 'post_status' => 'publish', 'numberposts' => 1500, 'orderby' => 'date', 'order' => 'DESC'));
+        $posts = get_posts(array('post_type' => self::REVIEW, 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'date', 'order' => 'DESC'));
+        $produk = array();
+        foreach (get_posts(array('post_type' => RGT_Products::PT, 'post_status' => 'any', 'numberposts' => -1)) as $p) { $produk[$p->ID] = $p; }
         $out = array();
         foreach ($posts as $p) {
-            $prod = get_post((int) get_post_meta($p->ID, '_rgt_product', true));
-            if (!$prod || $prod->post_type !== RGT_Products::PT) {
+            $prod = $produk[(int) get_post_meta($p->ID, '_rgt_product', true)] ?? null;
+            if (!$prod) {
                 continue;
             }
             $photos = array();
@@ -301,6 +350,7 @@ class RGT_Content {
                 }
             }
             $out[] = array(
+                'id'      => (int) $p->ID,
                 'name'    => RGT_Products::plain(get_the_title($p)),
                 'rating'  => (int) get_post_meta($p->ID, '_rgt_rating', true),
                 'text'    => RGT_Products::plain(wp_strip_all_tags($p->post_content)),

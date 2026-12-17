@@ -35,7 +35,7 @@ class RGT_Front {
     }
 
     public static function data() {
-        $s = RGT_Settings::all();
+        $s = RGT_Settings::all(); $ul = RGT_Content::ulasan_ringkas();
         $stats = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $s['store_stats']))));
         return array(
             'cs'           => esc_url_raw(rest_url(RGT_Live::NS . '/cs')),
@@ -84,7 +84,9 @@ class RGT_Front {
             ),
             'trust'        => self::trust($s['trust_badges']),
             'routines'     => RGT_Content::routines(),
-            'reviews'      => RGT_Content::reviews(),
+            'reviews'      => $ul['contoh'],
+            'ulasan_n'     => (object) $ul['n'],
+            'ulasan_api'   => esc_url_raw(rest_url(RGT_Live::NS . '/ulasan')),
             'ulasan_info'  => RGT_Content::ulasan_info(),
             'ulasan_tt'    => RGT_Content::ulasan_tiktok(),
             'concerns'     => RGT_Content::concerns(),

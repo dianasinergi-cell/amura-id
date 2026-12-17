@@ -142,6 +142,8 @@ class RGT_CS {
                 $wpdb->insert('am_cs_pesan', array('cs_id' => $id, 'dari' => 'admin', 'isi' => $isi, 'produk' => '', 't' => time()));
                 $wpdb->update('am_cs', array('terakhir' => time()), array('id' => $id));
             }
+        } elseif (strpos($op, 'live_') === 0) {
+            RGT_LiveChat::tindakan(substr($op, 5), (int) ($_POST['kom'] ?? 0), (string) ($_POST['text'] ?? ''));
         } elseif ($op === 'blokir' && $id) {
             $wpdb->exec('UPDATE am_cs SET blokir=1-blokir WHERE id=?', $id);
         } elseif ($op === 'hapus' && $id) {
@@ -162,7 +164,7 @@ class RGT_CS {
             return array('id' => (int) $c->id, 'nama' => $c->nama, 'akhir' => mb_substr($c->isi !== null && $c->isi !== '' ? $c->isi : 'Menanyakan produk', 0, 70), 'dari' => $c->dari, 't' => wp_date(wp_date('Ymd', (int) $c->terakhir) === wp_date('Ymd') ? 'H:i' : 'j M', (int) $c->terakhir), 'baru' => (int) $c->baru, 'blokir' => (int) $c->blokir);
         }, $wpdb->rows("SELECT c.*, p.isi, p.dari, (SELECT COUNT(*) FROM am_cs_pesan q WHERE q.cs_id=c.id AND q.id>c.baca_admin AND q.dari='pembeli') baru
             FROM am_cs c LEFT JOIN am_cs_pesan p ON p.id=(SELECT MAX(id) FROM am_cs_pesan WHERE cs_id=c.id) ORDER BY c.terakhir DESC, c.id DESC LIMIT 200"));
-        wp_send_json_success(array('daftar' => $daftar, 'isi' => $isi));
+        wp_send_json_success(array('daftar' => $daftar, 'isi' => $isi, 'live' => RGT_LiveChat::untuk_admin(!empty($_POST['live']))));
     }
 
     private static function produk($slug) {
@@ -176,7 +178,7 @@ class RGT_CS {
         ?>
 <div class="wrap csa" data-csa='<?php echo esc_attr(wp_json_encode($cfg)); ?>'>
   <h1>Chat Pembeli</h1>
-  <p class="csa-k">Biarkan halaman ini terbuka. Chat baru muncul otomatis dalam beberapa detik. <label><input type="checkbox" data-bunyi> Bunyi saat ada chat baru</label></p>
+  <p class="csa-k">Biarkan halaman ini terbuka. Chat dan komentar live baru muncul otomatis dalam beberapa detik. <label><input type="checkbox" data-bunyi> Bunyi saat ada yang baru</label></p>
   <p class="notice notice-error" data-galat role="alert" hidden></p>
   <div class="csa-d">
     <ul data-daftar aria-label="Daftar chat"><li class="csa-n">Memuat…</li></ul>

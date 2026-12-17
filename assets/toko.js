@@ -224,7 +224,7 @@
 
   // Potongan voucher terbesar yang sedang berlaku, untuk tanda kecil di kartu produk.
   // Logo voucher: logo toko dengan tiket kecil.
-  function logoVoucher() { return '<span class="amr-vlogo">' + (D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '') + '<i>' + I.ticket + '</i></span><small>Ekstra</small>'; }
+  function logoVoucher() { return '<span class="amr-vlogo">' + (D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '') + '<i>' + I.ticket + '</i></span>'; }
   function isShip(v) { return v.type === 'ongkir_cod' || v.type === 'ongkir_tf'; }
   function shopVouchers() { return (D.vouchers || []).filter(function (v) { return !isShip(v); }); }
   function shipVouchers() { return (D.vouchers || []).filter(isShip); }
@@ -571,7 +571,7 @@
     return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault_live.jpg?t=' + Math.floor(Date.now() / 60000);
   }
   function mountYouTube(st) {
-    var key = 'yt:' + st.video_id;
+    var key = 'yt:' + (st.video_id || st.ch), klip = D.store.live_klip || D.store.live_video;
     if (closedKey() === key || liveKind === key) return;
     removeLive();
     var pop = basePop('mp4', key);
@@ -579,13 +579,13 @@
     pop.innerHTML = '<span class="rgt-livepop-badge">LIVE</span>' +
       '<button type="button" class="rgt-livepop-close" aria-label="Tutup pop-up live">&times;</button>' +
       '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton live: ' + esc(st.title || 'Live Amura') + '">' +
-      '<img src="' + liveThumb(st.video_id) + '" alt="" draggable="false"><span class="rgt-livepop-play" aria-hidden="true"></span></button>' +
+      (st.video_id ? '<img src="' + liveThumb(st.video_id) + '" alt="" draggable="false">' : klip ? '<video src="' + esc(klip) + '" autoplay muted loop playsinline></video>' : '<img src="' + esc(D.store.logo || '') + '" alt="" draggable="false">') + '<span class="rgt-livepop-play" aria-hidden="true"></span></button>' +
       '<button type="button" class="rgt-livepop-cta" data-liveopen="shop"><span class="rgt-bars"><i></i><i></i><i></i></span>Live &rsaquo;</button>';
     document.body.appendChild(pop);
     livePop = pop; liveKind = key; aturPop();
     bindPopOpen(pop, makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta'));
     clearInterval(thumbTimer);
-    thumbTimer = setInterval(function () {
+    if (st.video_id) thumbTimer = setInterval(function () {
       var im = livePop && liveKind === key && livePop.querySelector('.rgt-livepop-media img');
       if (im && !document.hidden) im.src = liveThumb(st.video_id);
     }, 60000);
@@ -594,10 +594,20 @@
   /* ---------- Live layar penuh (tarik header ke bawah) ---------- */
   var liveNow = null;
   function siaran() { return !!liveNow && liveNow.kind === 'yt'; }
-  // Di luar jam siaran: jendela yang sama memutar video promo, tanpa tulisan LIVE.
+  // Di luar jam siaran: jendela yang sama memutar video promo. Tulisan LIVE hanya muncul saat benar-benar siaran.
   var BATANG = '<span class="rgt-bars"><i></i><i></i><i></i></span>';
   // Admin menyalakan tanda LIVE di Sesi Live: jendela bertuliskan LIVE dan membuka link siaran. Mati sendiri saat waktunya habis.
-  function tandaLive() { var t = D.live && D.live.tanda; return t && t.until > now() ? t : null; }
+  // Siaran YouTube (t.yt = nomor video atau channel) diputar di dalam website, jadi tidak termasuk tanda yang membuka link luar.
+  function tandaNyala() { var t = D.live && D.live.tanda; return t && t.until > now() ? t : null; }
+  function tandaLive() { var t = tandaNyala(); return t && !t.yt ? t : null; }
+  var tandaJam = 0;
+  function tandaYt() {
+    var t = tandaNyala(); if (!t || !t.yt) return false;
+    var judul = 'Live ' + (D.store.name || 'Amura'), st = /^UC.{22}$/.test(t.yt) ? { ch: t.yt, title: judul } : { video_id: t.yt, title: judul };
+    mountYouTube(st); setLiveNow({ kind: 'yt', id: st.video_id || '', ch: st.ch || '', title: judul });
+    clearTimeout(tandaJam); tandaJam = setTimeout(mountPromo, Math.min(t.until - now() + 500, 2147483000));
+    return true;
+  }
   function mountTanda(t) {
     if (liveKind === 'tanda') return;
     removeLive();
@@ -612,6 +622,7 @@
     setTimeout(function () { if (liveKind === 'tanda') { removeLive(); mountPromo(); } }, Math.min(t.until - now() + 500, 2147483000));
   }
   function mountPromo() {
+    if (tandaYt()) return;
     var tanda = tandaLive(); if (tanda) { setLiveNow(null); mountTanda(tanda); return; }
     if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
     setLiveNow({ kind: 'mp4', title: D.store.live_judul || D.store.name || 'Amura' });
@@ -619,9 +630,9 @@
     removeLive();
     if (closedKey() === 'promo') return;
     var pop = basePop('mp4', 'promo');
-    pop.innerHTML = '<span class="rgt-livepop-badge">VIDEO</span><button type="button" class="rgt-livepop-close" aria-label="Tutup video">&times;</button>' +
+    pop.innerHTML = (siaran() ? '<span class="rgt-livepop-badge">LIVE</span>' : '') + '<button type="button" class="rgt-livepop-close" aria-label="Tutup video">&times;</button>' +
       '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton video"><video src="' + esc(D.store.live_klip || D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
-      '<button type="button" class="rgt-livepop-cta" data-liveopen>' + BATANG + 'Tonton &rsaquo;</button>';
+      '<button type="button" class="rgt-livepop-cta" data-liveopen>' + BATANG + (siaran() ? 'Live' : 'Tonton') + ' &rsaquo;</button>';
     document.body.appendChild(pop); livePop = pop; liveKind = 'promo'; aturPop();
     bindPopOpen(pop, makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta'));
   }
@@ -630,16 +641,19 @@
     var same = JSON.stringify(v) === JSON.stringify(liveNow);
     liveNow = v;
     if (!same) applyPullHint();
+    cobaLive(true);
   }
   function applyPullHint() {
     var hint = app.querySelector('[data-openlive]');
     var layer = app.querySelector('[data-cover-live]');
-    if (hint) hint.hidden = !siaran();
-    var cv = app.querySelector('[data-cover]'); if (cv) cv.classList.toggle('sedang-live', siaran());
+    if (hint) {
+      hint.hidden = !liveNow && !tandaLive();
+      hint.lastChild.textContent = siaran() || tandaLive() ? 'Tarik ke bawah untuk membuka Live' : 'Tarik ke bawah untuk menonton';
+    }
     if (!layer) return;
-    layer.innerHTML = !siaran() ? '' : liveNow.kind === 'yt'
+    layer.innerHTML = liveNow && liveNow.kind === 'yt' && liveNow.id
       ? '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(liveNow.id) + '/hqdefault_live.jpg" alt="">'
-      : (D.store.live_video ? '<video src="' + esc(D.store.live_video) + '" autoplay muted loop playsinline></video>' : '');
+      : (D.store.live_video ? '<video src="' + esc(D.store.live_klip || D.store.live_video) + '" preload="none" muted loop playsinline></video>' : '');
   }
 
   /* ---------- Sesi Live: layar penuh + keranjang Live ---------- */
@@ -648,7 +662,7 @@
 
   function liveProducts() {
     var l = products.filter(function (p) { return p.live && hasPrice(p); });
-    if (!l.length && !siaran()) l = products.filter(function (p) { return p.favorite && hasPrice(p); });
+    if (!l.length) l = products.filter(function (p) { return p.favorite && hasPrice(p); });
     return l.sort(function (a, b) {
       return (a.live_order || 9999) - (b.live_order || 9999) || a.order - b.order;
     });
@@ -726,16 +740,38 @@
     return list.length ? list.map(liveRow).join('') : '<li class="rgt-lempty">' + (liveProducts().length ? 'Produk tidak ditemukan.' : 'Belum ada produk yang diatur untuk sesi Live.') + '</li>';
   }
 
+  // Layar live punya alamat sendiri (#/live) dengan halaman toko di belakangnya: tombol Kembali selalu menuju halaman toko.
+  var mintaLive = false;
+  function diLive() { return parseRoute().parts[0] === 'live'; }
+  function cobaLive(pasti) { // pasti: status siaran sudah diketahui
+    if (!mintaLive || !liveNow && !pasti) return;
+    mintaLive = false;
+    if (liveNow) openLiveFull(); else if (diLive()) history.replaceState(null, '', '#/');
+  }
+  function tutupLive() {
+    closeLiveFull();
+    if (!diLive()) return;
+    if (history.state && history.state.amr === 'live') history.back();
+    else location.replace('#/');
+  }
+  function bukaLive() {
+    var t = tandaLive();
+    if (t) location.href = t.url; else openLiveFull();
+  }
   function openLiveFull(opts) {
     if (!liveNow) return;
     if (liveFull) { if (opts && opts.sheet) openLiveSheet(); return; }
+    if (!diLive()) {
+      if (parseRoute().parts.length) history.replaceState(history.state, '', '#/');
+      history.pushState({ amr: 'live' }, '', '#/live');
+    }
     var media = liveNow.kind === 'yt'
-      ? '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(liveNow.id) + '?autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(liveNow.title || 'Live') +
+      ? '<iframe src="' + (liveNow.id ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(liveNow.id) + '?' : 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(liveNow.ch) + '&') + 'autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '" title="' + esc(liveNow.title || 'Live') +
         '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
       : '<video src="' + esc(D.store.live_video) + '" autoplay loop playsinline></video>';
     liveFullReturn = document.activeElement;
     // Chat YouTube Live (embed resmi; embed_domain harus sama dengan domain situs).
-    var chat = liveNow.kind === 'yt' && D.live && D.live.chat;
+    var chat = liveNow.kind === 'yt' && liveNow.id && D.live && D.live.chat;
     var chatHtml = chat ? '<div class="rgt-liveful-chat" id="rgt-livechat"><iframe src="https://www.youtube.com/live_chat?v=' + encodeURIComponent(liveNow.id) +
       '&embed_domain=' + encodeURIComponent(location.hostname) + '&dark_theme=1" title="Chat live YouTube" loading="lazy"></iframe></div>' : '';
     var n = liveProducts().length;
@@ -970,7 +1006,8 @@
   }
 
   // Tutup layar penuh tapi biarkan pop-up kecil tetap jalan (mis. saat membuka produk/keranjang).
-  function minimizeLive() { closeLiveFull(); }
+  // Dari layar live ke halaman lain: halaman itu menggantikan live, jadi Kembali menuju toko.
+  function pindahDariLive(ke) { closeLiveFull(); if (ke === '#/') tutupLive(); else location.replace(ke); }
 
   // Hiasan melayang di kanan bawah. Murni hiasan, tidak mewakili jumlah suka.
   var hiasTimer = null;
@@ -990,7 +1027,7 @@
   function bindLiveFull(el) {
     el.addEventListener('click', function (e) {
       var t = e.target;
-      if (t.closest('.rgt-liveful-x')) { closeLiveFull(); return; }
+      if (t.closest('.rgt-liveful-x')) { tutupLive(); return; }
       var menu = el.querySelector('.rgt-ls-menu'), mb = el.querySelector('[data-lmore]');
       if (t.closest('[data-lmore]')) { menu.hidden = !menu.hidden; mb.setAttribute('aria-expanded', String(!menu.hidden)); return; }
       if (!menu.hidden && !t.closest('.rgt-ls-menu')) { menu.hidden = true; mb.setAttribute('aria-expanded', 'false'); }
@@ -1003,7 +1040,7 @@
         return;
       }
       if (t.closest('[data-lshare]')) {
-        var url = location.href.split('#')[0] + '#/';
+        var url = location.href.split('#')[0] + '#/live';
         var title = (D.store.name || 'Amura') + (siaran() ? ' sedang LIVE' : ': ' + (D.store.live_judul || 'Promo'));
         if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { /* dibatalkan */ }); }
         else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast('Link live disalin'); }); }
@@ -1019,8 +1056,9 @@
       var lq = t.closest('[data-lquick]');
       if (lq) { e.preventDefault(); e.stopPropagation(); openQuick(lq.getAttribute('data-lquick'), lq.getAttribute('data-mode')); return; }
       var lp = t.closest('[data-lprod]');
-      if (lp) { e.preventDefault(); var slug = lp.getAttribute('data-lprod'); minimizeLive(); location.hash = '#/p/' + encodeURIComponent(slug); return; }
-      if (t.closest('[data-lgo]')) { minimizeLive(); return; }
+      if (lp) { e.preventDefault(); var slug = lp.getAttribute('data-lprod'); pindahDariLive('#/p/' + encodeURIComponent(slug)); return; }
+      var pergi = t.closest('[data-lgo]');
+      if (pergi) { e.preventDefault(); pindahDariLive(pergi.getAttribute('href')); return; }
       if (t.closest('[data-lsearch]')) {
         var box = el.querySelector('.rgt-lsheet-search');
         box.hidden = !box.hidden;
@@ -1118,7 +1156,7 @@
     if (liveFull.classList.contains('name-on')) closeNameSheet();
     else if (liveFull.classList.contains('quick-on')) closeQuick();
     else if (liveFull.classList.contains('sheet-on')) closeLiveSheet();
-    else closeLiveFull();
+    else tutupLive();
   });
 
   // Tarik header ke bawah (saat halaman di paling atas) untuk membuka Live.
@@ -1127,7 +1165,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     app.addEventListener('touchstart', function (e) {
       cov = e.target.closest('[data-cover]');
-      if (!cov || !siaran() || window.pageYOffset > 0 || e.touches.length > 1) { cov = null; return; }
+      if (!cov || !liveNow && !tandaLive() || window.pageYOffset > 0 || e.touches.length > 1) { cov = null; return; }
       y0 = e.touches[0].clientY; pull = 0;
       var v = cov.querySelector('[data-cover-live] video');
       if (v) { try { v.play(); } catch (err) { /* abaikan */ } }
@@ -1148,7 +1186,7 @@
       cov = null; y0 = null; pull = 0;
       c.classList.remove('is-pulling');
       c.style.removeProperty('--pull'); c.style.removeProperty('--pull-p');
-      if (open) reduce ? openLiveFull() : setTimeout(openLiveFull, 120);
+      if (open) reduce ? bukaLive() : setTimeout(bukaLive, 120);
     }
     app.addEventListener('touchend', end);
     app.addEventListener('touchcancel', end);
@@ -1642,7 +1680,26 @@
   /* ---------- ulasan ---------- */
   // Nama marketplace tidak ditampilkan di label toko. Tulisan pembeli sendiri tidak diubah.
   function tanpaPasar(t) { return String(t || '').replace(/\s*(di\s+)?(shopee|tiktok(\s+shop)?)/gi, '').trim(); }
-  var reviews = (D.reviews || []).filter(function (x) { return bySlug[x.product]; });
+  function rapikanUlasan(l) {
+    return (l || []).filter(function (x) { return bySlug[x.product]; }).map(function (x) { x.text = x.text || ''; x.photos = x.photos || []; x.rinci = x.rinci || []; x.variant = x.variant || ''; return x; });
+  }
+  var reviews = rapikanUlasan(D.reviews);
+  // Halaman membawa ulasan terbaik tiap produk dan jumlahnya. Sisanya dimuat saat halaman ulasan dibuka ('' = seluruh toko).
+  var ulN = D.ulasan_n || {}, ulMuat = {};
+  function ulJumlah(k) { return Object.keys(ulN).filter(function (s) { return bySlug[s] && (!k || s === k); }).reduce(function (a, s) { a.n += ulN[s].n; a.f += ulN[s].f; a.b += ulN[s].b; return a; }, { n: 0, f: 0, b: 0 }); }
+  var ulTahan = false; // yang gagal dicoba lagi saat halamannya dibuka atau disaring, bukan oleh muat ulang tampilannya sendiri
+  function ulAmbil(k) {
+    if (ulTahan) return;
+    if (ulMuat[''] === 'ok' || ulMuat[k] === 'ok' || ulMuat[k] === 'muat' || !D.ulasan_api) return;
+    var ada = reviews.filter(function (rv) { return !k || rv.product === k; }).length;
+    if (ulJumlah(k).n <= ada) { ulMuat[k] = 'ok'; return; }
+    ulMuat[k] = 'muat';
+    fetch(D.ulasan_api + (k ? (D.ulasan_api.indexOf('?') === -1 ? '?' : '&') + 'produk=' + encodeURIComponent(k) : '')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (l) {
+      var punya = {}; reviews.forEach(function (rv) { punya[rv.id] = 1; });
+      rapikanUlasan(l).forEach(function (rv) { if (!punya[rv.id]) reviews.push(rv); });
+      ulMuat[k] = 'ok';
+    }).catch(function () { ulMuat[k] = 'gagal'; }).then(function () { if (parseRoute().parts[0] !== 'ulasan') return; ulTahan = true; rerenderKeep(); ulTahan = false; });
+  }
   var reviewState = {}, ruteUlasan = '';
 
   var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -1709,30 +1766,30 @@
   }
   function productReviews(p) {
     var tt = TT[p.slug], asli = ulasanProduk(p), lain = ulasanLain(p), info = (D.ulasan_info || {})[p.slug] || {};
-    var list = asli.slice(0, 2).concat(tt ? ttBaris(p.slug, tt.c).slice(0, asli.length ? 1 : 2) : []), total = asli.length + (tt ? tt.n : 0);
+    var list = asli.slice(0, 2).concat(tt ? ttBaris(p.slug, tt.c).slice(0, asli.length ? 1 : 2) : []), total = Math.max(asli.length, ulJumlah(p.slug).n) + (tt ? tt.n : 0);
     if (!list.length && !p.rating && !tt && !lain.length) return '';
-    var avg = p.rating || (tt ? ttRata(tt) : asli.length ? asli.reduce(function (a, rv) { return a + rv.rating; }, 0) / asli.length : 0);
+    var avg = p.rating || (tt ? ttRata(tt) : ulN[p.slug] ? ulN[p.slug].r : 0);
     var url = '#/ulasan/' + encodeURIComponent(p.slug);
-    var foto = []; asli.forEach(function (rv) { rv.photos.forEach(function (ph, j) { foto.push([reviews.indexOf(rv) + ':' + j, ph]); }); });
+    var foto = [], jml = ulJumlah(p.slug); asli.forEach(function (rv) { rv.photos.forEach(function (ph, j) { foto.push([reviews.indexOf(rv) + ':' + j, ph]); }); });
     var out = '<div class="amr-grup" id="rgt-reviews">' +
       (avg ? '<a class="amr-nilai-kepala" href="' + url + '"><strong>' + avg.toFixed(1) + '</strong><span class="rgt-star">★</span><h2>Penilaian Produk' + (info.jumlah ? ' <small>(' + esc(info.jumlah) + ')</small>' : '') + '</h2>' + I.chev + '</a>' : '') +
       '';
     if ((info.rangkum || []).length || foto.length) {
       out += '<div class="amr-rangkum"><b>' + ((info.rangkum || []).length ? 'Rangkuman Penilaian' : 'Foto Pembeli') + '</b>' +
         ((info.rangkum || []).length ? '<ul>' + info.rangkum.map(function (x) { return '<li><b>' + esc(x[0]) + ':</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '') +
-        (foto.length ? '<div>' + foto.slice(0, 3).map(function (f, k) { return k === 2 && foto.length > 3 ? '<a href="' + url + '" aria-label="Lihat semua foto ulasan"><img src="' + esc(f[1]) + '" alt="" loading="lazy"><i>+' + (foto.length - 3) + '</i></a>' : '<button type="button" data-lightbox="' + f[0] + '" aria-label="Lihat foto ulasan"><img src="' + esc(f[1]) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';
+        (foto.length ? '<div>' + foto.slice(0, 3).map(function (f, k) { return k === 2 && jml.f > 3 ? '<a href="' + url + '" aria-label="Lihat semua foto ulasan"><img src="' + esc(f[1]) + '" alt="" loading="lazy"><i>+' + (jml.f - 3) + '</i></a>' : '<button type="button" data-lightbox="' + f[0] + '" aria-label="Lihat foto ulasan"><img src="' + esc(f[1]) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';
     }
     if (list.length) {
       out += '<ul class="rgt-review-list">' + list.map(function (rv) { return reviewItem(rv); }).join('') + '</ul><a class="amr-semua" href="' + url + '">Lihat semua ulasan (' + total.toLocaleString('id-ID') + ') ' + I.chev + '</a>';
     } else {
       out += '<p class="amr-asal">Belum ada ulasan tertulis untuk produk ini.</p>';
-      if (lain.length) out += '<h3 class="amr-ul-j">Penilaian produk lain di toko ini</h3><ul class="rgt-review-list">' + lain.slice(0, 3).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="' + url + '/toko">Lihat semua ulasan toko (' + reviews.length + ') ' + I.chev + '</a>';
+      if (lain.length) out += '<h3 class="amr-ul-j">Penilaian produk lain di toko ini</h3><ul class="rgt-review-list">' + lain.slice(0, 3).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="' + url + '/toko">Lihat semua ulasan toko (' + ulJumlah('').n.toLocaleString('id-ID') + ') ' + I.chev + '</a>';
     }
     // Paket yang berisi produk lain: ulasan produk itu ditampilkan dengan labelnya sendiri.
     var isiPaket = (info.paket || []).map(function (k) { return bySlug[k]; }).filter(function (q) { return q && ulasanProduk(q).length; });
     if (isiPaket.length) out += '<h3 class="amr-ul-j">Ulasan produk yang ada di pilihan paket ini</h3>' + isiPaket.map(function (q) {
       var lq = ulasanProduk(q);
-      return '<ul class="rgt-review-list">' + lq.slice(0, isiPaket.length > 1 ? 1 : 2).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="#/ulasan/' + encodeURIComponent(q.slug) + '">Lihat semua ulasannya (' + (lq.length + (TT[q.slug] ? TT[q.slug].n : 0)).toLocaleString('id-ID') + ') ' + I.chev + '</a>';
+      return '<ul class="rgt-review-list">' + lq.slice(0, isiPaket.length > 1 ? 1 : 2).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="#/ulasan/' + encodeURIComponent(q.slug) + '">Lihat semua ulasannya (' + (ulJumlah(q.slug).n + (TT[q.slug] ? TT[q.slug].n : 0)).toLocaleString('id-ID') + ') ' + I.chev + '</a>';
     }).join('');
     return out + '</div>';
   }
@@ -1743,15 +1800,16 @@
     var berfoto = semua.filter(function (rv) { return rv.photos.length; });
     var vs = semua.map(function (rv) { return rv.variant; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     var l = semua.filter(function (rv) { return (!st.foto || rv.photos.length) && (!st.bintang || rv.rating === +st.bintang) && (!st.variasi || rv.variant === st.variasi); });
-    var muat = tt && isi && isi.muat, hitung = function (n) { return muat ? '…' : n.toLocaleString('id-ID'); }, sisa = l.length - (st.n || TT_PER);
+    var ttm = tt && isi && isi.muat, ulm = ulMuat[toko ? '' : p.slug], uj = ulJumlah(toko ? '' : p.slug), muat = ttm || ulm === 'muat';
+    var jumlah = semua.length + (ttm ? tt.n - isi.l.length : 0) + (ulm === 'muat' ? uj.n - (toko ? reviews : ulasanProduk(p)).length : 0), hitung = function (n) { return muat ? '…' : n.toLocaleString('id-ID'); }, sisa = l.length - (st.n || TT_PER);
     var price = unitPrice(p, murah(p)), soldOut = p.stock === 0 || !(price > 0);
     return '<div class="amr-ulasan"><div class="rgt-page-head"><button type="button" class="rgt-icon-btn" data-back aria-label="Kembali">' + I.back + '</button><b>Penilaian &amp; Ulasan</b>' +
       '<a class="rgt-cart-btn" href="#/keranjang" aria-label="Keranjang">' + I.cart + '<span class="rgt-cart-count"></span></a></div>' +
       '<nav class="amr-ul-tab"><a href="' + url + '"' + (toko ? '' : ' class="on" aria-current="page"') + '>Penilaian Produk</a><a href="' + url + '/toko"' + (toko ? ' class="on" aria-current="page"' : '') + '>Penilaian Toko</a></nav>' + (toko ? '' : ttRingkas(p)) +
-      '<div class="amr-ul-s"><button type="button" data-ulfoto="" aria-pressed="' + !st.foto + '">Semua<small>(' + (muat ? (semua.length - isi.l.length + tt.n).toLocaleString('id-ID') : hitung(semua.length)) + ')</small></button><button type="button" data-ulfoto="1" aria-pressed="' + !!st.foto + '">Dgn Foto<small>(' + berfoto.length + ')</small></button>' +
+      '<div class="amr-ul-s"><button type="button" data-ulfoto="" aria-pressed="' + !st.foto + '">Semua<small>(' + jumlah.toLocaleString('id-ID') + ')</small></button><button type="button" data-ulfoto="1" aria-pressed="' + !!st.foto + '">Dgn Foto<small>(' + (ulm === 'muat' ? uj.b : berfoto.length).toLocaleString('id-ID') + ')</small></button>' +
       '<label>Bintang ★<select data-ulpilih="bintang"><option value="">Semua</option>' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(st.bintang) === String(n) ? ' selected' : '') + '>' + n + ' (' + hitung(semua.filter(function (rv) { return rv.rating === n; }).length) + ')</option>'; }).join('') + '</select></label>' +
       (vs.length ? '<label>Variasi<select data-ulpilih="variasi"><option value="">Semua</option>' + vs.map(function (v) { return '<option' + (st.variasi === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
-      (l.length ? '<ul class="rgt-review-list">' + l.slice(0, st.n || TT_PER).map(function (rv) { return reviewItem(rv, toko); }).join('') + '</ul>' + (muat ? '<p class="amr-ul-ket">Memuat ulasan lainnya…</p>' : sisa > 0 ? '<button type="button" class="amr-ul-lagi" data-ullagi>Tampilkan ulasan lainnya (' + sisa.toLocaleString('id-ID') + ')</button>' : '') + (isi && isi.gagal && !toko ? '<p class="amr-ul-ket">Sebagian ulasan gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>' : '') : '<div class="amr-ul-k"><p>' + (semua.length ? 'Tidak ada ulasan dengan saringan ini.' : 'Belum ada ulasan tertulis untuk produk ini.') + '</p>' + (semua.length || toko ? '' : '<a class="rgt-btn" href="' + url + '/toko">Lihat ulasan toko</a>') + '</div>') +
+      (l.length ? '<ul class="rgt-review-list">' + l.slice(0, st.n || TT_PER).map(function (rv) { return reviewItem(rv, toko); }).join('') + '</ul>' + (muat ? '<p class="amr-ul-ket">Memuat ulasan lainnya…</p>' : sisa > 0 ? '<button type="button" class="amr-ul-lagi" data-ullagi>Tampilkan ulasan lainnya (' + sisa.toLocaleString('id-ID') + ')</button>' : '') + (isi && isi.gagal && !toko || ulm === 'gagal' ? '<p class="amr-ul-ket">Sebagian ulasan gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>' : '') : '<div class="amr-ul-k"><p>' + (semua.length ? 'Tidak ada ulasan dengan saringan ini.' : 'Belum ada ulasan tertulis untuk produk ini.') + '</p>' + (semua.length || toko ? '' : '<a class="rgt-btn" href="' + url + '/toko">Lihat ulasan toko</a>') + '</div>') +
       (semua.length ? '<p class="amr-ul-ket">Diurutkan dari bintang tertinggi. Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
       '<div class="rgt-spacer"></div>' + buyBar(p, price, soldOut) + '</div>';
   }
@@ -1852,6 +1910,7 @@
     var p0 = r.parts[0] || '';
     var html, isStore = true;
     if (p0 === 'chat') { history.replaceState(history.state, '', '#/'); setTimeout(bukaChat, 0); r = parseRoute(); p0 = ''; }
+    if (p0 === 'live') { r = { parts: [], qs: '' }; p0 = ''; if (!liveFull) mintaLive = true; } else { mintaLive = false; if (liveFull) closeLiveFull(); }
     var rute = r.parts.join('/');
     if (rute !== ruteLalu) { halaman = 1; ruteLalu = rute; }
     activeCat = p0 === 'kategori' ? r.parts[1] || '' : '';
@@ -1864,6 +1923,7 @@
       if (detailState.slug !== r.parts[1]) detailState = { slug: r.parts[1], variant: murah(bySlug[r.parts[1]]), qty: 1 };
       if (ruteUlasan !== rute) { ruteUlasan = rute; reviewState = {}; }
       if (r.parts[2] !== 'toko') ttMuat(bySlug[r.parts[1]]);
+      ulAmbil(r.parts[2] === 'toko' ? '' : bySlug[r.parts[1]].slug);
       html = viewUlasan(bySlug[r.parts[1]], r.parts[2] === 'toko');
       isStore = false;
     } else if (p0 === 'rutinitas' && routineBySlug[r.parts[1]]) {
@@ -1919,6 +1979,7 @@
     // Pop-up LIVE hanya di halaman toko, supaya tidak menutupi tombol di detail, kuis & keranjang.
     setLiveShown(true);
     updateCartBadge();
+    cobaLive(false);
 
     if (!isStore) {
       var anchor = r.parts[2] === 'ulasan' ? document.getElementById('rgt-reviews') : null;
@@ -2044,7 +2105,7 @@
     var t = e.target.closest('button, a');
     if (!t || !app.contains(t)) return;
 
-    if (t.hasAttribute('data-openlive')) { e.preventDefault(); openLiveFull(); return; }
+    if (t.hasAttribute('data-openlive')) { e.preventDefault(); bukaLive(); return; }
     if (t.hasAttribute('data-back')) {
       e.preventDefault();
       var atRoot = (location.hash || '#/').replace(/^#\/?/, '') === '';
@@ -2256,12 +2317,13 @@
   (function () {
     var r = parseRoute(), dari = '';
     try { dari = document.referrer ? new URL(document.referrer).host : ''; } catch (e) {}
-    if (!D.kembali_toko || r.parts[0] !== 'p' || !bySlug[r.parts[1]]) return;
+    var live = r.parts[0] === 'live';
+    if (!live && (!D.kembali_toko || r.parts[0] !== 'p' || !bySlug[r.parts[1]])) return;
     if (history.state && history.state.amr) return; // muat ulang, atau kembali dari checkout
     if (dari === location.host) return;
     var alamat = location.pathname + location.search, produk = location.hash;
     history.replaceState({ amr: 'toko' }, '', alamat + '#/');
-    history.pushState({ amr: 'produk' }, '', alamat + produk);
+    history.pushState({ amr: live ? 'live' : 'produk' }, '', alamat + produk);
   })();
 
   render();

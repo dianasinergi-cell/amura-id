@@ -89,7 +89,7 @@ function amura_bingkai($judul, $aktif, $isi) {
         'Pengaturan' => array('rgt-settings' => array('Toko', 'edit?page=rgt-settings'), 'rgc-settings' => array('Checkout', 'admin?page=rgc-settings'), 'akun' => array('Akun', 'akun')));
     echo '<body class="adm"><header class="adm-top"><button type="button" id="adm-menu" aria-label="Menu" aria-expanded="false">☰</button><a class="adm-logo" href="', esc_url(admin_url()), '">amura</a><a href="', esc_url(home_url('/')), '" target="_blank">Lihat toko</a></header><nav class="adm-nav" id="adm-nav">';
     if (amura_peran() === 'cs') { $m = array('Penjualan' => array('rgt-cs' => $m['Penjualan']['rgt-cs']), 'Pengaturan' => array('akun' => $m['Pengaturan']['akun'])); }
-    $baru = RGT_CS::belum_dibaca();
+    $baru = RGT_CS::belum_dibaca() + RGT_LiveChat::belum_dibaca();
     foreach ($m as $g => $l) {
         echo '<h2>', esc_html($g), '</h2>';
         foreach ($l as $k => $x) { echo '<a href="', esc_url(admin_url($x[1])), '"', $k === $aktif ? ' aria-current="page"' : '', '>', esc_html($x[0]), $k === 'rgt-cs' && $baru ? '<span class="adm-baru">' . $baru . '</span>' : '', '</a>'; }
@@ -201,11 +201,15 @@ function amura_daftar($type) {
     $t = $GLOBALS['AMR_TYPES'][$type]['labels'];
     $q = sanitize_text_field($_GET['s'] ?? '');
     $l = get_posts(array('post_type' => $type, 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => $type === 'rgt_review' ? 'date' : array('menu_order' => 'ASC', 'date' => 'DESC')));
-    if ($q !== '') { $l = array_filter($l, function ($p) use ($q) { return mb_stripos($p->post_title, $q) !== false; }); }
+    $ul = $type === 'rgt_review';
+    // Nama pembeli disamarkan, jadi ulasan juga dicari lewat isi dan nama produknya.
+    if ($q !== '') { $l = array_values(array_filter($l, function ($p) use ($q, $ul) { return mb_stripos($p->post_title, $q) !== false || ($ul && (mb_stripos($p->post_content, $q) !== false || mb_stripos(get_the_title((int) get_post_meta($p->ID, '_rgt_product', true)), $q) !== false)); })); }
+    $total = count($l); $per = $ul ? 100 : max(1, $total); $akhir = max(1, (int) ceil($total / $per)); $hal = min($akhir, max(1, (int) ($_GET['hal'] ?? 1)));
+    $l = array_slice($l, ($hal - 1) * $per, $per);
     $cols = apply_filters('manage_' . $type . '_posts_columns', array('title' => 'Nama', 'status' => 'Status'));
     echo '<div class="wrap"><div class="atas"><h1>', esc_html($t['name']), '</h1><a class="button button-primary" href="', esc_url(admin_url('ubah?post_type=' . $type)), '">', esc_html($t['add_new']), '</a></div>',
         isset($_GET['hapus']) ? '<div class="notice notice-success"><p>Dihapus.</p></div>' : '',
-        '<form class="cari"><input type="hidden" name="post_type" value="', esc_attr($type), '"><input type="search" name="s" aria-label="Cari" placeholder="Cari nama" value="', esc_attr($q), '"><button class="button">Cari</button></form><div class="gulir"><table class="widefat"><thead><tr>';
+        '<form class="cari"><input type="hidden" name="post_type" value="', esc_attr($type), '"><input type="search" name="s" aria-label="Cari" placeholder="', $ul ? 'Cari produk atau isi ulasan' : 'Cari nama', '" value="', esc_attr($q), '"><button class="button">Cari</button></form><div class="gulir"><table class="widefat"><thead><tr>';
     foreach ($cols as $c) { echo '<th>', esc_html($c), '</th>'; }
     if ($type === 'rgt_product') { echo '<th>Stok</th>'; }
     echo '</tr></thead><tbody>';
@@ -224,7 +228,12 @@ function amura_daftar($type) {
         echo '</tr>';
     }
     if (!$l) { echo '<tr><td colspan="8">', $q !== '' ? 'Tidak ada yang cocok.' : 'Belum ada isi.', '</td></tr>'; }
-    echo '</tbody></table></div></div>';
+    echo '</tbody></table></div>';
+    if ($akhir > 1) {
+        $ke = function ($n) use ($type, $q) { return esc_url(add_query_arg(array_filter(array('post_type' => $type, 's' => rawurlencode($q), 'hal' => $n)), admin_url('edit'))); };
+        echo '<p>', $hal > 1 ? '<a class="button" href="' . $ke($hal - 1) . '">Sebelumnya</a> ' : '', 'Halaman ', $hal, ' dari ', $akhir, ' (', number_format($total, 0, ',', '.'), ' ulasan) ', $hal < $akhir ? '<a class="button" href="' . $ke($hal + 1) . '">Berikutnya</a>' : '', '</p>';
+    }
+    echo '</div>';
 }
 function amura_ubah() {
     $id = (int) ($_GET['id'] ?? 0); $p = $id ? get_post($id) : null;
