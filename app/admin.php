@@ -13,10 +13,9 @@ function amura_admin($p) {
         if ($p === 'admin-ajax') { wp_send_json_error('Sesi habis. Masuk lagi.', 401); }
         amura_admin_masuk(); return;
     }
-    // Akun CS: hanya Chat Pembeli dan ganti kata sandi.
-    if (amura_peran() === 'cs') {
-        $boleh = ($p === 'admin-ajax' && ($_REQUEST['action'] ?? '') === 'rgt_cs_admin') || in_array($p, array('keluar', 'akun'), true) || ($p === 'admin' && ($_GET['page'] ?? '') === 'rgt-cs');
-        if (!$boleh) { wp_safe_redirect(admin_url('admin?page=rgt-cs')); exit; }
+    if (!amura_boleh($p)) {
+        if ($p === 'admin-ajax') { wp_send_json_error('Akun ini tidak punya akses.', 403); }
+        wp_safe_redirect(admin_url(amura_rumah())); exit;
     }
     do_action('admin_menu');
     new RGC_Admin_Boot();
@@ -58,13 +57,42 @@ function amura_admin($p) {
     } elseif ($p === 'kategori') { amura_bingkai('Kategori', 'kategori', 'amura_kategori');
     } elseif ($p === 'akun') { amura_bingkai('Akun', 'akun', 'amura_akun');
     } elseif ($p === 'mulai') { amura_bingkai('Mulai', 'mulai', 'amura_mulai_hal');
-    } else { wp_safe_redirect(admin_url($ada && (new RGC_Midtrans())->is_configured() ? 'admin?page=rgc-orders' : 'mulai')); exit; }
+    } else { wp_safe_redirect(admin_url(amura_rumah())); exit; }
 }
 
-/** Peran akun yang sedang masuk: pemilik atau cs. */
-function amura_peran() {
-    $u = amura_user();
-    return $u && in_array((int) $u->id, array_map('intval', (array) get_option('amura_cs_akun', array())), true) ? 'cs' : 'pemilik';
+const AMURA_PERAN = array(
+    'superadmin' => array('Superadmin', 'Semua menu, termasuk Pengaturan, kunci Midtrans, impor katalog, dan mengatur akun.'),
+    'supervisor' => array('Supervisor', 'Pesanan, Formulir Pembeli, Chat Pembeli, Produk, Kategori, Foto, Ulasan, Rutinitas, Halaman info, dan Sesi Live. Tidak bisa membuka Pengaturan, impor katalog, dan akun orang lain.'),
+    'cs'         => array('CS', 'Hanya Chat Pembeli, termasuk komentar live.'),
+);
+
+/** Peran satu akun. Akun pertama dan pemilik lama = superadmin; akun lain yang perannya tidak tercatat mendapat akses paling kecil. */
+function amura_peran_id($id) {
+    global $wpdb; $id = (int) $id;
+    $r = (array) get_option('amura_peran', array());
+    if (isset($r[$id], AMURA_PERAN[$r[$id]])) { return $r[$id]; }
+    return $id === (int) $wpdb->get_var('SELECT MIN(id) FROM am_users') ? 'superadmin' : 'cs';
+}
+function amura_peran() { $u = amura_user(); return $u ? amura_peran_id($u->id) : ''; }
+function amura_rumah() {
+    $r = amura_peran();
+    return $r === 'cs' ? 'admin?page=rgt-cs' : ($r === 'supervisor' || (new RGC_Midtrans())->is_configured() ? 'admin?page=rgc-orders' : 'mulai');
+}
+
+/** Boleh tidaknya membuka alamat admin $p. Yang tidak disebut di sini ditolak untuk supervisor dan CS. */
+function amura_boleh($p) {
+    $r = amura_peran();
+    if ($r === 'superadmin' || $p === 'keluar') { return true; }
+    $sv = $r === 'supervisor';
+    if ($p === 'admin-ajax' || $p === 'admin-post') {
+        $a = array('rgt_cs_admin');
+        if ($sv) { array_push($a, 'rgt_chat_admin', 'rgt_live_save', 'rgt_live_tanda', 'rgt_live_pin', 'rgc_formulir', 'rgc_formulir_csv', 'rgc_order_action'); }
+        return in_array(sanitize_key($_REQUEST['action'] ?? ''), $a, true);
+    }
+    $page = sanitize_key($_GET['page'] ?? '');
+    // Alamat seperti simpan atau options tidak boleh lolos hanya karena ditempeli ?page= yang diizinkan.
+    if ($page !== '') { return in_array($p, array('admin', 'edit'), true) && in_array($page, $sv ? array('rgt-cs', 'rgc-orders', 'rgc-formulir', 'rgt-live-session') : array('rgt-cs'), true); }
+    return $p === 'akun' || ($sv && in_array($p, array('edit', 'ubah', 'simpan', 'hapus', 'foto', 'foto-data', 'foto-unggah', 'kategori'), true));
 }
 
 /** Menu checkout didaftarkan setelah admin_menu toko. */
@@ -89,6 +117,7 @@ function amura_bingkai($judul, $aktif, $isi) {
         'Pengaturan' => array('rgt-settings' => array('Toko', 'edit?page=rgt-settings'), 'rgc-settings' => array('Checkout', 'admin?page=rgc-settings'), 'akun' => array('Akun', 'akun')));
     echo '<body class="adm"><header class="adm-top"><button type="button" id="adm-menu" aria-label="Menu" aria-expanded="false">☰</button><a class="adm-logo" href="', esc_url(admin_url()), '">amura</a><a href="', esc_url(home_url('/')), '" target="_blank">Lihat toko</a></header><nav class="adm-nav" id="adm-nav">';
     if (amura_peran() === 'cs') { $m = array('Penjualan' => array('rgt-cs' => $m['Penjualan']['rgt-cs']), 'Pengaturan' => array('akun' => $m['Pengaturan']['akun'])); }
+    if (amura_peran() === 'supervisor') { unset($m['Penjualan']['mulai'], $m['Toko']['rgt-shopee-import'], $m['Pengaturan']['rgt-settings'], $m['Pengaturan']['rgc-settings']); }
     $baru = RGT_CS::belum_dibaca() + RGT_LiveChat::belum_dibaca();
     foreach ($m as $g => $l) {
         echo '<h2>', esc_html($g), '</h2>';
@@ -143,33 +172,50 @@ function amura_akun() {
     echo '<div class="wrap"><h1>Akun</h1>', isset($_GET['ok']) ? '<div class="notice notice-success"><p>Kata sandi diganti. Perangkat lain sudah dikeluarkan.</p></div>' : (isset($_GET['gagal']) ? '<div class="notice notice-error"><p>Kata sandi sekarang salah, atau kata sandi baru kurang dari 10 karakter.</p></div>' : ''),
         '<form method="post" class="kartu"><h2>Ganti kata sandi</h2>'; wp_nonce_field('akun');
     echo '<label class="baris">Kata sandi sekarang<input type="password" name="lama" required autocomplete="current-password"></label><label class="baris">Kata sandi baru<input type="password" name="baru" required minlength="10" autocomplete="new-password"></label><button class="button button-primary">Ganti kata sandi</button></form></div>';
-    if (amura_peran() !== 'pemilik') { return; }
-    global $wpdb;
-    $p = array('ok' => array('success', 'Akun CS dibuat.'), 'hapus' => array('success', 'Akun CS dihapus.'), 'gagal' => array('error', 'Akun CS gagal dibuat. Pastikan email belum dipakai dan kata sandi minimal 10 karakter.'))[$_GET['cs'] ?? ''] ?? null;
-    echo '<div class="wrap"><h1>Akun CS</h1><p>Akun ini hanya bisa membuka Chat Pembeli. Pesanan, harga, dan pengaturan tidak bisa dibuka.</p>', $p ? '<div class="notice notice-' . $p[0] . '"><p>' . esc_html($p[1]) . '</p></div>' : '';
-    foreach ((array) get_option('amura_cs_akun', array()) as $id) {
-        foreach ($wpdb->rows('SELECT id,email FROM am_users WHERE id=?', (int) $id) as $x) {
-            echo '<form method="post" class="kartu" style="display:flex;align-items:center;gap:12px;justify-content:space-between" onsubmit="return confirm(\'Hapus akun CS ini?\')">'; wp_nonce_field('akun');
-            echo '<b>', esc_html($x->email), '</b><button class="button button-link-delete" name="cs_hapus" value="', (int) $x->id, '">Hapus</button></form>';
+    if (amura_peran() !== 'superadmin') { return; }
+    global $wpdb; $aku = (int) amura_user()->id;
+    $p = array('ok' => array('success', 'Akun dibuat. Berikan email dan kata sandinya langsung ke orangnya.'), 'ubah' => array('success', 'Perubahan akun disimpan.'), 'hapus' => array('success', 'Akun dihapus.'), 'gagal' => array('error', 'Gagal. Pastikan email benar dan belum dipakai, dan kata sandi minimal 10 karakter.'))[$_GET['tim'] ?? ''] ?? null;
+    $pilih = function ($kini) { $o = ''; foreach (AMURA_PERAN as $k => $x) { $o .= '<option value="' . $k . '"' . selected($kini, $k, false) . '>' . esc_html($x[0]) . '</option>'; } return $o; };
+    echo '<div class="wrap" id="tim"><h1>Akun tim</h1>', $p ? '<div class="notice notice-' . $p[0] . '"><p>' . esc_html($p[1]) . '</p></div>' : '', '<div class="kartu">';
+    foreach (AMURA_PERAN as $x) { echo '<p><b>', esc_html($x[0]), ':</b> ', esc_html($x[1]), '</p>'; }
+    echo '</div>';
+    foreach ($wpdb->rows('SELECT id,email FROM am_users ORDER BY id') as $x) {
+        $id = (int) $x->id; $r = amura_peran_id($id);
+        echo '<div class="kartu akun-tim"><p><b>', esc_html($x->email), '</b> <span class="pil">', esc_html(AMURA_PERAN[$r][0]), '</span>', $id === $aku ? ' (akun Anda)' : '', '</p>';
+        if ($id !== $aku) {
+            echo '<form method="post">'; wp_nonce_field('akun');
+            echo '<input type="hidden" name="tim_id" value="', $id, '"><label class="baris">Peran<select name="tim_peran">', $pilih($r), '</select></label><label class="baris">Kata sandi baru (kosongkan kalau tidak diganti)<input type="password" name="tim_sandi" minlength="10" autocomplete="new-password"></label>',
+                '<button class="button button-primary" name="tim_ubah" value="1">Simpan</button> <button class="button button-link-delete" name="tim_hapus" value="1" formnovalidate onclick="return confirm(\'Hapus akun ini? Orangnya langsung tidak bisa masuk lagi.\')">Hapus akun</button></form>';
         }
+        echo '</div>';
     }
-    echo '<form method="post" class="kartu"><h2>Tambah akun CS</h2>'; wp_nonce_field('akun');
-    echo '<label class="baris">Email<input type="email" name="cs_email" required autocomplete="off"></label><label class="baris">Kata sandi (minimal 10 karakter)<input type="password" name="cs_sandi" required minlength="10" autocomplete="new-password"></label><button class="button button-primary" name="cs_buat" value="1">Buat akun CS</button></form></div>';
+    echo '<form method="post" class="kartu"><h2>Tambah akun</h2>'; wp_nonce_field('akun');
+    echo '<label class="baris">Email<input type="email" name="tim_email" required autocomplete="off"></label><label class="baris">Peran<select name="tim_peran">', $pilih('cs'), '</select></label><label class="baris">Kata sandi (minimal 10 karakter)<input type="password" name="tim_sandi" required minlength="10" autocomplete="new-password"></label><button class="button button-primary" name="tim_buat" value="1">Buat akun</button></form></div>';
 }
 function amura_akun_simpan() {
     global $wpdb; check_admin_referer('akun'); $u = amura_user();
-    if (isset($_POST['cs_buat']) || isset($_POST['cs_hapus'])) {
-        if (amura_peran() !== 'pemilik') { wp_die('Tidak diizinkan.'); }
-        $l = array_map('intval', (array) get_option('amura_cs_akun', array()));
-        if (isset($_POST['cs_hapus'])) {
-            $id = (int) $_POST['cs_hapus'];
-            if (in_array($id, $l, true) && $id !== (int) $u->id) { $wpdb->exec('DELETE FROM am_users WHERE id=?', $id); update_option('amura_cs_akun', array_values(array_diff($l, array($id)))); }
-            wp_safe_redirect(admin_url('akun?cs=hapus')); exit;
+    if (isset($_POST['tim_buat']) || isset($_POST['tim_ubah']) || isset($_POST['tim_hapus'])) {
+        if (amura_peran() !== 'superadmin') { wp_die('Tidak diizinkan.'); }
+        $peran = (string) ($_POST['tim_peran'] ?? ''); $pw = (string) ($_POST['tim_sandi'] ?? ''); $h = 'gagal';
+        $l = (array) get_option('amura_peran', array());
+        if (isset($_POST['tim_buat'])) {
+            $e = strtolower(sanitize_email($_POST['tim_email'] ?? ''));
+            if ($e && strlen($pw) >= 10 && isset(AMURA_PERAN[$peran]) && !$wpdb->rows('SELECT id FROM am_users WHERE email=?', $e)) {
+                $wpdb->insert('am_users', array('email' => $e, 'pass' => password_hash($pw, PASSWORD_DEFAULT), 'ver' => random_int(2, 1000000000)));
+                $l[(int) $wpdb->insert_id] = $peran; update_option('amura_peran', $l); $h = 'ok';
+            }
+        } else {
+            // Akun sendiri tidak bisa diturunkan atau dihapus, jadi selalu ada superadmin.
+            $id = (int) ($_POST['tim_id'] ?? 0);
+            $sah = $id !== (int) $u->id && $wpdb->rows('SELECT id FROM am_users WHERE id=?', $id);
+            if ($sah && isset($_POST['tim_hapus'])) {
+                $wpdb->exec('DELETE FROM am_users WHERE id=?', $id); unset($l[$id]); update_option('amura_peran', $l); $h = 'hapus';
+            } elseif ($sah && isset(AMURA_PERAN[$peran]) && ($pw === '' || strlen($pw) >= 10)) {
+                $l[$id] = $peran; update_option('amura_peran', $l); $h = 'ubah';
+                if ($pw !== '') { $wpdb->exec('UPDATE am_users SET pass=?, ver=ver+1 WHERE id=?', password_hash($pw, PASSWORD_DEFAULT), $id); }
+            }
         }
-        $e = strtolower(sanitize_email($_POST['cs_email'] ?? '')); $pw = (string) ($_POST['cs_sandi'] ?? '');
-        $ok = $e && strlen($pw) >= 10 && !$wpdb->rows('SELECT id FROM am_users WHERE email=?', $e);
-        if ($ok) { $wpdb->insert('am_users', array('email' => $e, 'pass' => password_hash($pw, PASSWORD_DEFAULT), 'ver' => random_int(2, 1000000000))); $l[] = (int) $wpdb->insert_id; update_option('amura_cs_akun', $l); }
-        wp_safe_redirect(admin_url('akun?cs=' . ($ok ? 'ok' : 'gagal'))); exit;
+        wp_safe_redirect(admin_url('akun?tim=' . $h . '#tim')); exit;
     }
     $ok = password_verify((string) ($_POST['lama'] ?? ''), $u->pass) && strlen((string) ($_POST['baru'] ?? '')) >= 10;
     if ($ok) {

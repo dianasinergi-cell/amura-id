@@ -75,7 +75,7 @@ class RGC_Admin {
         <div class="wrap rgc-admin">
             <div class="rgc-top">
                 <div><h1>Order</h1><p class="rgc-sub">30 hari terakhir</p></div>
-                <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=rgc-settings')); ?>">Pengaturan</a>
+                <?php if (amura_peran() === 'superadmin') : ?><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=rgc-settings')); ?>">Pengaturan</a><?php endif; ?>
             </div>
             <?php $this->notice(); ?>
             <div class="rgc-stats">

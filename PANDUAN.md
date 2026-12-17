@@ -26,6 +26,12 @@ Di VPS Nginx, salin isi `nginx.conf.sample` ke konfigurasi situs. Tanpa konfigur
 4. **Produk**: periksa harga, stok, dan No. BPOM. Untuk memperbarui katalog, pakai **Impor dari Shopee**.
 5. **Halaman info**: lengkapi Kontak, Syarat, Pengembalian, dan Privasi, lalu ubah statusnya ke Terbit.
 
+## Akun tim
+Menu **Pengaturan > Akun**, hanya untuk Superadmin. Tiap orang memakai email dan kata sandinya sendiri untuk masuk di `/admin`.
+- **Superadmin**: semua menu.
+- **Supervisor**: pesanan, formulir pembeli, chat, katalog, ulasan, dan sesi live. Tanpa Pengaturan, impor katalog, dan akun orang lain.
+- **CS**: hanya Chat Pembeli.
+
 Format voucher, satu per baris:
 `HEMAT10|nominal|10000|150000|0|Diskon Rp10.000|2026-12-31`
 (kode | nominal/persen/ongkir_tf/ongkir_cod | nilai | min. belanja | maks. potongan | tulisan | berlaku sampai)
