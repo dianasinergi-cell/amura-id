@@ -24,7 +24,7 @@ class RGC_Orders {
         if (get_option('rgc_orders_kode') === '1') { return; }
         global $wpdb;
         foreach (array('voucher_toko INTEGER NOT NULL DEFAULT 0', "voucher_kode TEXT NOT NULL DEFAULT ''") as $k) {
-            try { $wpdb->pdo->exec("ALTER TABLE am_rgc_orders ADD COLUMN $k"); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) { throw $e; } }
+            try { $wpdb->pdo->exec('ALTER TABLE am_rgc_orders ADD COLUMN ' . ($wpdb->driver === 'pgsql' ? 'IF NOT EXISTS ' : '') . $k); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) { throw $e; } }
         }
         update_option('rgc_orders_kode', '1');
     }
