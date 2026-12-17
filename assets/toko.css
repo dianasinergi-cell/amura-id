@@ -1223,3 +1223,7 @@ html.rgt-noscroll, html.rgt-noscroll body { overflow: hidden; }
 .rgt-liveful .rgt-liveful-foot .rgt-lbag svg { width: 26px !important; height: 26px !important; max-width: none !important; }
 .rgt-liveful .rgt-lcom-form { min-width: 0; }
 @media (max-width: 380px) { .rgt-liveful .rgt-liveful-foot .rgt-ls-ic { width: 42px !important; height: 42px !important; min-width: 42px; } .rgt-liveful .rgt-liveful-foot .rgt-ls-ic svg { width: 24px !important; height: 24px !important; } }
+
+/* Tombol suara saat siaran YouTube diputar tanpa suara */
+.rgt-ls-suara { position: absolute; z-index: 4; right: 10px; top: calc(166px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 20px; background: #fff; color: #1d1d1d; font: 600 14px Roboto, Arial, sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.rgt-ls-suara[hidden] { display: none; }
