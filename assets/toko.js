@@ -589,17 +589,34 @@
   /* ---------- Live layar penuh (tarik header ke bawah) ---------- */
   var liveNow = null;
   function siaran() { return !!liveNow && liveNow.kind === 'yt'; }
-  // Di luar jam siaran: jendela yang sama memutar siaran ulang, tanpa tulisan LIVE.
+  // Di luar jam siaran: jendela yang sama memutar video promo, tanpa tulisan LIVE.
+  var BATANG = '<span class="rgt-bars"><i></i><i></i><i></i></span>';
+  // Admin menyalakan tanda LIVE di Sesi Live: jendela bertuliskan LIVE dan membuka link siaran. Mati sendiri saat waktunya habis.
+  function tandaLive() { var t = D.live && D.live.tanda; return t && t.until > now() ? t : null; }
+  function mountTanda(t) {
+    if (liveKind === 'tanda') return;
+    removeLive();
+    if (closedKey() === 'tanda' + t.until) return;
+    var pop = basePop('mp4', 'tanda' + t.until), ke = ' href="' + esc(t.url) + '" target="_blank" rel="noopener"', v = D.store.live_klip || D.store.live_video;
+    pop.innerHTML = '<span class="rgt-livepop-badge">LIVE</span><button type="button" class="rgt-livepop-close" aria-label="Tutup pop-up live">&times;</button>' +
+      '<a class="rgt-livepop-media"' + ke + ' aria-label="Tonton live ' + esc(D.store.name || '') + '">' + (v ? '<video src="' + esc(v) + '" autoplay muted loop playsinline></video>' : '<img src="' + esc(D.store.logo || '') + '" alt="">') + '</a>' +
+      '<a class="rgt-livepop-cta"' + ke + '>' + BATANG + 'Live &rsaquo;</a>';
+    document.body.appendChild(pop); livePop = pop; liveKind = 'tanda'; aturPop();
+    var geser = makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta');
+    pop.addEventListener('click', function (e) { if (geser() && e.target.closest('a')) e.preventDefault(); });
+    setTimeout(function () { if (liveKind === 'tanda') { removeLive(); mountPromo(); } }, Math.min(t.until - now() + 500, 2147483000));
+  }
   function mountPromo() {
+    var tanda = tandaLive(); if (tanda) { setLiveNow(null); mountTanda(tanda); return; }
     if (!D.store.live_video) { removeLive(); setLiveNow(null); return; }
     setLiveNow({ kind: 'mp4', title: D.store.live_judul || D.store.name || 'Amura' });
     if (liveKind === 'promo') return;
     removeLive();
     if (closedKey() === 'promo') return;
     var pop = basePop('mp4', 'promo');
-    pop.innerHTML = '<span class="rgt-livepop-badge amr-diam">SIARAN ULANG</span><button type="button" class="rgt-livepop-close" aria-label="Tutup siaran ulang">&times;</button>' +
-      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton siaran ulang"><video src="' + esc(D.store.live_klip || D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
-      '<button type="button" class="rgt-livepop-cta" data-liveopen>Tonton &rsaquo;</button>';
+    pop.innerHTML = '<span class="rgt-livepop-badge">VIDEO</span><button type="button" class="rgt-livepop-close" aria-label="Tutup video">&times;</button>' +
+      '<button type="button" class="rgt-livepop-media" data-liveopen aria-label="Tonton video"><video src="' + esc(D.store.live_klip || D.store.live_video) + '" autoplay muted loop playsinline></video></button>' +
+      '<button type="button" class="rgt-livepop-cta" data-liveopen>' + BATANG + 'Tonton &rsaquo;</button>';
     document.body.appendChild(pop); livePop = pop; liveKind = 'promo'; aturPop();
     bindPopOpen(pop, makeDraggable(pop, null, '.rgt-livepop-close, .rgt-livepop-cta'));
   }
@@ -722,7 +739,7 @@
     el.className = 'rgt-liveful' + (chat ? ' has-chat chat-off' : '');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Siaran ulang ') + (D.store.name || ''));
+    el.setAttribute('aria-label', (siaran() ? 'Live ' : 'Video ') + (D.store.name || ''));
     el.style.setProperty('--rgt-accent', getComputedStyle(app).getPropertyValue('--rgt-accent') || '#c2570c');
     var logo = D.store.logo ? '<img src="' + esc(D.store.logo) + '" alt="">' : '<span>' + esc((D.store.name || 'R').charAt(0)) + '</span>';
     var web = !!(D.live && D.live.web);

@@ -60,6 +60,7 @@ class RGT_Front {
             'live'         => array(
                 'source'   => RGT_Live::enabled() ? 'youtube' : 'off',
                 'offline'  => $s['live_offline'],
+                'tanda'    => RGT_LiveSession::tanda(),
                 'chat'     => in_array($s['live_chat'], array('youtube', 'yes'), true),
                 'web'      => $s['live_chat'] === 'web',
                 'feed'     => $s['live_chat'] === 'web' ? RGT_LiveChat::feed_url() : '',

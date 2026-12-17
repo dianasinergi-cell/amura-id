@@ -14,6 +14,7 @@ class RGT_LiveSession {
     public static function init() {
         add_action('admin_menu', array(__CLASS__, 'menu'), 25);
         add_action('admin_post_rgt_live_save', array(__CLASS__, 'save'));
+        add_action('admin_post_rgt_live_tanda', array(__CLASS__, 'simpan_tanda'));
         add_action('wp_ajax_rgt_live_pin', array(__CLASS__, 'ajax_pin'));
     }
 
@@ -32,6 +33,48 @@ class RGT_LiveSession {
             return '';
         }
         return $post->post_name;
+    }
+
+    /** Tanda LIVE manual, untuk siaran di Shopee, TikTok, atau tempat lain. Null kalau mati atau waktunya habis. */
+    public static function tanda() {
+        $t = get_option('rgt_live_tanda');
+        return is_array($t) && !empty($t['url']) && (int) $t['until'] > time() ? array('url' => $t['url'], 'until' => (int) $t['until'] * 1000) : null;
+    }
+
+    public static function simpan_tanda() {
+        if (!current_user_can('edit_posts')) { wp_die('Tidak diizinkan.'); }
+        check_admin_referer('rgt_live_tanda');
+        $lama = (array) get_option('rgt_live_tanda');
+        $url = esc_url_raw(trim((string) wp_unslash($_POST['url'] ?? '')));
+        $h = 'mati';
+        if (!empty($_POST['nyala'])) {
+            $ok = (bool) preg_match('#^https://[a-z0-9.-]+\.[a-z]{2,}(/|$)#i', $url);
+            $jam = min(12, max(1, (int) ($_POST['jam'] ?? 2)));
+            if ($ok) { update_option('rgt_live_tanda', array('url' => $url, 'until' => time() + $jam * 3600)); }
+            $h = $ok ? 'nyala' : 'salah';
+        } else {
+            update_option('rgt_live_tanda', array('url' => (string) ($lama['url'] ?? ''), 'until' => 0));
+        }
+        wp_safe_redirect(add_query_arg(array('page' => self::SLUG, 'tanda' => $h), admin_url('edit')));
+        exit;
+    }
+
+    private static function panel_tanda() {
+        $t = self::tanda(); $lama = (array) get_option('rgt_live_tanda');
+        $p = array('nyala' => array('success', 'Tanda LIVE menyala di website.'), 'mati' => array('success', 'Tanda LIVE dimatikan.'), 'salah' => array('error', 'Link siaran harus lengkap dan diawali https://'))[$_GET['tanda'] ?? ''] ?? null;
+        if ($p) { echo '<div class="notice notice-' . $p[0] . '"><p>' . esc_html($p[1]) . '</p></div>'; }
+        echo '<form method="post" class="kartu" action="' . esc_url(admin_url('admin-post')) . '"><h2>Tanda LIVE di website</h2>';
+        wp_nonce_field('rgt_live_tanda');
+        echo '<input type="hidden" name="action" value="rgt_live_tanda">';
+        if ($t) {
+            echo '<p><strong>Menyala</strong> sampai pukul ' . esc_html(wp_date('H:i', (int) ($t['until'] / 1000))) . '. Pengunjung yang mengetuk jendela LIVE dibawa ke <a href="' . esc_url($t['url']) . '" target="_blank" rel="noopener">link siaran</a>.</p><button class="button" name="mati" value="1">Matikan sekarang</button>';
+        } else {
+            echo '<p>Nyalakan saat host benar-benar sedang siaran di Shopee, TikTok, atau tempat lain. Mati sendiri setelah waktunya habis.</p>';
+            echo '<label class="baris">Link siaran<input type="url" name="url" required placeholder="https://" value="' . esc_attr($lama['url'] ?? '') . '"></label><label class="baris">Lama siaran<select name="jam">';
+            foreach (array(1, 2, 3, 4, 6, 8, 12) as $j) { echo '<option value="' . $j . '"' . ($j === 2 ? ' selected' : '') . '>' . $j . ' jam</option>'; }
+            echo '</select></label><button class="button button-primary" name="nyala" value="1">Nyalakan tanda LIVE</button>';
+        }
+        echo '</form>';
     }
 
     public static function save() {
@@ -103,6 +146,7 @@ class RGT_LiveSession {
             echo '<div class="notice notice-success"><p>Disimpan. ' . (int) $_GET['saved'] . ' produk tampil di keranjang Live.</p></div>'; // phpcs:ignore
         }
         echo '<p>Centang produk yang muncul di <strong>keranjang Live</strong>, isi nomor urutnya, lalu Simpan. Saat live, klik <strong>Tampilkan</strong> pada produk yang sedang dibahas host: produk itu muncul sebagai kartu di layar live dan diberi label "Tampil" (pengunjung melihatnya dalam ±1 menit).</p>';
+        self::panel_tanda();
         RGT_LiveChat::admin_panel();
         echo '<h2>Produk Live</h2>';
         echo '<p><input type="search" id="rgt-live-filter" placeholder="Cari produk…" style="min-width:280px"> <label><input type="checkbox" id="rgt-live-only"> Hanya yang dicentang (' . (int) $count . ')</label></p>';
