@@ -1665,7 +1665,11 @@
     return s;
   }
 
-  function urutUlasan(l) { return l.slice().sort(function (a, b) { return (b.bantu || 0) - (a.bantu || 0) || (b.tgl || '').localeCompare(a.tgl || ''); }); }
+  // Terbaik di atas: bintang tertinggi, lalu yang paling membantu, ada fotonya, tulisannya lengkap, dan terbaru.
+  function urutUlasan(l) {
+    var isi = function (rv) { return Math.floor(Math.min((rv.text || '').length + (rv.rinci || []).join('').length, 200) / 40); };
+    return l.slice().sort(function (a, b) { return b.rating - a.rating || (b.bantu || 0) - (a.bantu || 0) || (b.photos.length ? 1 : 0) - (a.photos.length ? 1 : 0) || isi(b) - isi(a) || (b.tgl || '').localeCompare(a.tgl || ''); });
+  }
   function ulasanProduk(p) { return urutUlasan(reviews.filter(function (rv) { return rv.product === p.slug; })); }
   // Ulasan produk lain di toko, yang sekategori didahulukan.
   function ulasanLain(p) {
@@ -1719,12 +1723,15 @@
       out += '<p class="amr-asal">Belum ada ulasan tertulis untuk produk ini.</p>';
       if (lain.length) out += '<h3 class="amr-ul-j">Penilaian produk lain di toko ini</h3><ul class="rgt-review-list">' + lain.slice(0, 3).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="' + url + '/toko">Lihat semua ulasan toko (' + reviews.length + ') ' + I.chev + '</a>';
     }
+    // Paket yang berisi produk lain: ulasan produk itu ditampilkan dengan labelnya sendiri.
+    var q = bySlug[info.paket], lq = q ? ulasanProduk(q) : [];
+    if (lq.length) out += '<h3 class="amr-ul-j">Ulasan produk yang ada di pilihan paket ini</h3><ul class="rgt-review-list">' + lq.slice(0, 2).map(function (rv) { return reviewItem(rv, true); }).join('') + '</ul><a class="amr-semua" href="#/ulasan/' + encodeURIComponent(q.slug) + '">Lihat semua ulasannya (' + (lq.length + (TT[q.slug] ? TT[q.slug].n : 0)).toLocaleString('id-ID') + ') ' + I.chev + '</a>';
     return out + '</div>';
   }
 
   /* ---------- halaman Penilaian & Ulasan ---------- */
   function viewUlasan(p, toko) {
-    var st = reviewState, isi = ttIsi[p.slug], tt = !toko && TT[p.slug], semua = toko ? urutUlasan(reviews).concat(ttToko()) : ulasanProduk(p).concat(isi ? isi.l : tt ? ttBaris(p.slug, tt.c) : []), url = '#/ulasan/' + encodeURIComponent(p.slug);
+    var st = reviewState, isi = ttIsi[p.slug], tt = !toko && TT[p.slug], semua = urutUlasan(toko ? reviews.concat(ttToko()) : ulasanProduk(p).concat(isi ? isi.l : tt ? ttBaris(p.slug, tt.c) : [])), url = '#/ulasan/' + encodeURIComponent(p.slug);
     var berfoto = semua.filter(function (rv) { return rv.photos.length; });
     var vs = semua.map(function (rv) { return rv.variant; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     var l = semua.filter(function (rv) { return (!st.foto || rv.photos.length) && (!st.bintang || rv.rating === +st.bintang) && (!st.variasi || rv.variant === st.variasi); });
@@ -1737,7 +1744,7 @@
       '<label>Bintang ★<select data-ulpilih="bintang"><option value="">Semua</option>' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (String(st.bintang) === String(n) ? ' selected' : '') + '>' + n + ' (' + hitung(semua.filter(function (rv) { return rv.rating === n; }).length) + ')</option>'; }).join('') + '</select></label>' +
       (vs.length ? '<label>Variasi<select data-ulpilih="variasi"><option value="">Semua</option>' + vs.map(function (v) { return '<option' + (st.variasi === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
       (l.length ? '<ul class="rgt-review-list">' + l.slice(0, st.n || TT_PER).map(function (rv) { return reviewItem(rv, toko); }).join('') + '</ul>' + (muat ? '<p class="amr-ul-ket">Memuat ulasan lainnya…</p>' : sisa > 0 ? '<button type="button" class="amr-ul-lagi" data-ullagi>Tampilkan ulasan lainnya (' + sisa.toLocaleString('id-ID') + ')</button>' : '') + (isi && isi.gagal && !toko ? '<p class="amr-ul-ket">Sebagian ulasan gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>' : '') : '<div class="amr-ul-k"><p>' + (semua.length ? 'Tidak ada ulasan dengan saringan ini.' : 'Belum ada ulasan tertulis untuk produk ini.') + '</p>' + (semua.length || toko ? '' : '<a class="rgt-btn" href="' + url + '/toko">Lihat ulasan toko</a>') + '</div>') +
-      (semua.length ? '<p class="amr-ul-ket">Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
+      (semua.length ? '<p class="amr-ul-ket">Diurutkan dari bintang tertinggi. Ulasan pembeli dari toko resmi Amura di marketplace. Nama pembeli disamarkan.</p>' : '') +
       '<div class="rgt-spacer"></div>' + buyBar(p, price, soldOut) + '</div>';
   }
 
