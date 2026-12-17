@@ -24,7 +24,7 @@ class RGC_Orders {
         if (get_option('rgc_orders_kode') === '1') { return; }
         global $wpdb;
         foreach (array('voucher_toko INTEGER NOT NULL DEFAULT 0', "voucher_kode TEXT NOT NULL DEFAULT ''") as $k) {
-            try { $wpdb->pdo->exec("ALTER TABLE am_rgc_orders ADD COLUMN $k"); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) { throw $e; } }
+            try { $wpdb->pdo->exec('ALTER TABLE am_rgc_orders ADD COLUMN ' . ($wpdb->driver === 'pgsql' ? 'IF NOT EXISTS ' : '') . $k); } catch (PDOException $e) { if (stripos($e->getMessage(), 'duplicate column') === false) { throw $e; } }
         }
         update_option('rgc_orders_kode', '1');
     }
@@ -72,7 +72,7 @@ class RGC_Orders {
         global $wpdb;
         $line = '[' . current_time('mysql') . '] ' . $message . "\n";
         $wpdb->query($wpdb->prepare(
-            'UPDATE ' . self::table() . ' SET log = CONCAT(IFNULL(log, \'\'), %s), updated_at = %s WHERE id = %d',
+            'UPDATE ' . self::table() . ' SET log = CONCAT(COALESCE(log, \'\'), %s), updated_at = %s WHERE id = %d',
             $line, current_time('mysql'), (int) $id
         ));
     }
@@ -87,10 +87,10 @@ class RGC_Orders {
         $today = current_time('Y-m-d') . ' 00:00:00';
         $row = $wpdb->get_row($wpdb->prepare(
             "SELECT
-                SUM(created_at >= %s) AS today,
-                SUM(payment_status = 'paid') AS paid,
-                SUM(payment_status = 'cod') AS cod,
-                SUM(payment_status = 'pending') AS pending,
+                SUM(CASE WHEN created_at >= %s THEN 1 ELSE 0 END) AS today,
+                SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) AS paid,
+                SUM(CASE WHEN payment_status = 'cod' THEN 1 ELSE 0 END) AS cod,
+                SUM(CASE WHEN payment_status = 'pending' THEN 1 ELSE 0 END) AS pending,
                 SUM(CASE WHEN payment_status IN ('paid','cod') THEN total ELSE 0 END) AS revenue
              FROM $t WHERE created_at >= %s",
             $today, $since
@@ -109,7 +109,7 @@ class RGC_Orders {
         }
         if ($args['search'] !== '') {
             $like = '%' . $wpdb->esc_like($args['search']) . '%';
-            $where[] = '(order_code LIKE %s OR customer_name LIKE %s OR customer_phone LIKE %s OR resi LIKE %s OR voucher_kode = %s)';
+            $where[] = '(lower(order_code) LIKE lower(%s) OR lower(customer_name) LIKE lower(%s) OR lower(customer_phone) LIKE lower(%s) OR lower(resi) LIKE lower(%s) OR voucher_kode = %s)';
             array_push($params, $like, $like, $like, $like, strtoupper($args['search']));
         }
         $offset = max(0, ((int) $args['page'] - 1) * (int) $args['per_page']);

@@ -536,7 +536,11 @@ class RGT_Import {
         // Ribuan ulasan sekaligus: satu transaksi supaya cepat dan tidak terpasang setengah. Pengunjung lain yang datang bersamaan menunggu lalu melewatinya.
         global $wpdb;
         set_time_limit(180);
-        try { $wpdb->pdo->exec('BEGIN IMMEDIATE'); } catch (PDOException $e) { return; }
+        // SQLite: BEGIN IMMEDIATE. PostgreSQL tidak kenal IMMEDIATE; kunci advisory membuat pengunjung lain menunggu lalu melewatinya.
+        try {
+            if ($wpdb->driver === 'pgsql') { $wpdb->pdo->exec('BEGIN'); $wpdb->pdo->query("SELECT pg_advisory_xact_lock(hashtext('amura_pasang_ulasan'))"); }
+            else { $wpdb->pdo->exec('BEGIN IMMEDIATE'); }
+        } catch (PDOException $e) { try { $wpdb->pdo->exec('ROLLBACK'); } catch (PDOException $e2) {} return; }
         try {
             $r = $wpdb->rows('SELECT value FROM am_options WHERE name=?', 'rgt_ulasan_versi');
             if (!$r || (int) unserialize($r[0]->value, array('allowed_classes' => false)) < $v) { self::isi_ulasan($d, $v); }
@@ -612,7 +616,7 @@ class RGT_Import {
         $id = $wpdb->get_var($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
             "SELECT p.ID FROM {$wpdb->posts} p
              LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_rgt_shopee_id'
-             WHERE p.post_type = %s AND p.post_status NOT IN ('trash','auto-draft') AND p.post_title LIKE %s AND m.meta_id IS NULL
+             WHERE p.post_type = %s AND p.post_status NOT IN ('trash','auto-draft') AND lower(p.post_title) LIKE lower(%s) AND m.meta_id IS NULL
              ORDER BY p.ID ASC LIMIT 1",
             RGT_Products::PT,
             $like
