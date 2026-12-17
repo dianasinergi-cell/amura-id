@@ -32,12 +32,12 @@ function get_option_safe() {
     try { return (string) get_option('amura_db'); } catch (PDOException $e) { return ''; }
 }
 
-define('RGT_VERSION', '2.31.0'); define('RGC_VERSION', '2.31.0');
+define('RGT_VERSION', '2.32.0'); define('RGC_VERSION', '2.32.0');
 define('RGT_DIR', AMURA_DIR . '/app/toko/'); define('RGT_URL', AMURA_URL . '/');
 define('RGC_URL', AMURA_URL . '/');
 
 foreach (array('settings', 'products', 'front', 'content', 'xlsx', 'shopee', 'import', 'checkout', 'live', 'livesession', 'livechat', 'cs') as $c) { require RGT_DIR . "class-rgt-$c.php"; }
-foreach (array('settings', 'lincah', 'rajaongkir', 'midtrans', 'orders', 'voucher', 'formulir', 'meta', 'rest', 'page', 'thankyou', 'admin') as $c) { require AMURA_DIR . "/app/checkout/class-rgc-$c.php"; }
+foreach (array('settings', 'lincah', 'rajaongkir', 'midtrans', 'orders', 'voucher', 'jejak', 'formulir', 'meta', 'rest', 'page', 'thankyou', 'admin') as $c) { require AMURA_DIR . "/app/checkout/class-rgc-$c.php"; }
 require __DIR__ . '/tarif-tetap.php';
 
 function rgc_rupiah($n) { return 'Rp' . number_format((float) $n, 0, ',', '.'); }
@@ -45,7 +45,7 @@ function rgc_rupiah($n) { return 'Rp' . number_format((float) $n, 0, ',', '.'); 
 RGT_Products::register(); RGT_Content::register();
 RGT_Settings::init(); RGT_Products::init(); RGT_Front::init(); RGT_Content::init(); RGT_Checkout::init();
 RGT_Live::init(); RGT_LiveSession::init(); RGT_LiveChat::init(); RGT_CS::init(); RGT_Import::init();
-RGC_Orders::pasang(); RGC_Formulir::init(); RGC_Voucher::init(); new RGC_Rest(); new RGC_Page(); new RGC_Thankyou();
+RGC_Orders::pasang(); RGC_Formulir::init(); RGC_Voucher::init(); RGC_Jejak::init(); new RGC_Rest(); new RGC_Page(); new RGC_Thankyou();
 register_post_type('page', array('labels' => array('name' => 'Halaman Info', 'singular_name' => 'Halaman', 'add_new' => 'Tambah Halaman'), 'supports' => array('title', 'editor', 'page-attributes')));
 
 if ((string) get_option('amura_db') !== '1') {
@@ -101,6 +101,8 @@ function amura_halaman($judul, $isi, $o = array()) {
         require_once __DIR__ . '/kaki.php';
         echo amura_kaki($s, $pg);
     }
+    $pv = array_values(array_filter(get_posts(array('post_type' => 'page', 'post_status' => 'publish')), function ($p) { return $p->post_title === 'Kebijakan Privasi'; }));
+    echo '<script src="', esc_url(home_url('/assets/jejak.js?v=' . RGT_VERSION)), '" data-jejak="', esc_url(rest_url(RGT_Live::NS . '/jejak')), '"', $pv ? ' data-privasi="' . esc_url(get_permalink($pv[0])) . '"' : '', '></script>';
     amura_assets('js');
     echo '</body></html>';
 }

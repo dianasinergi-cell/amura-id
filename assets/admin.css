@@ -47,3 +47,9 @@ input:not([type=checkbox],[type=radio],[type=hidden],[type=file]),select,textare
 .csa-aksi{display:flex;gap:4px;margin:4px 0 -4px -8px}.csa-aksi button{min-height:32px;padding:0 8px;border:0;background:none;color:#a8440a;font:inherit;font-size:13px;cursor:pointer}.csa-aksi button:hover{text-decoration:underline}.csa-p .kita .csa-aksi{justify-content:flex-end;margin:4px -8px -4px 0}
 .csa-balas{margin:0;padding:8px 14px;border-top:1px solid #e5e5e5;background:#fff7ef;font-size:14px}.csa-balas[hidden]{display:none}.csa-balas button{min-height:32px;border:0;background:none;color:#a8440a;font:inherit;cursor:pointer}
 @media(max-width:799px){.csa-aksi button{min-height:44px}}
+
+.csa-j { border-bottom: 1px solid var(--l); padding: 8px 14px; font-size: 14px; }
+.csa-j summary { cursor: pointer; font-weight: 600; }
+.csa-j ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 170px; overflow: auto; }
+.csa-j li { padding: 3px 0; }
+.csa-j time { color: var(--mut); margin-right: 6px; }

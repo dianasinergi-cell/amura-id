@@ -248,6 +248,7 @@ class RGC_Rest {
             'name' => $t('name', 100), 'phone' => $phone, 'email' => mb_substr(sanitize_email((string) $req->get_param('email')), 0, 100), 'address' => $t('address', 500, true), 'district' => $t('district_label', 255), 'note' => $t('note', 200, true),
             'items' => wp_json_encode($items), 'subtotal' => $subtotal, 'utm' => wp_json_encode($utm),
         ));
+        RGC_Jejak::kenali($req->get_param('jejak'), array('nama' => $t('name', 100), 'phone' => $phone));
         return array('success' => true, 'token' => $token);
     }
 
@@ -380,6 +381,7 @@ class RGC_Rest {
         }
 
         RGC_Formulir::pesan($req->get_param('formulir'), $order);
+        RGC_Jejak::kenali($req->get_param('jejak'), array('nama' => $order->customer_name, 'phone' => $phone), $order->order_code);
 
         if ($price['voucher_code'] !== '' && $price['voucher_product'] > 0) {
             RGC_Orders::add_log($order->id, 'Voucher ' . $price['voucher_code'] . ': -' . rgc_rupiah($price['voucher_product']) . '.');

@@ -160,3 +160,30 @@ a.rgc-stat { text-decoration: none; color: inherit; }
 .rgc-v2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 @media (max-width: 600px) { .rgc-v2 { grid-template-columns: 1fr; } }
 .rgc-vform .rgc-card h2 { margin: 0 0 14px; }
+
+/* Aktivitas Pengunjung */
+.rgc-jejak h2 { font-size: 17px; margin: 0 0 12px; }
+.rgc-jejak > h2 { margin: 26px 0 10px; }
+.rgc-jejak h3 { font-size: 14px; margin: 18px 0 6px; }
+.rgc-jgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+.rgc-jgrid .rgc-card { margin: 0; }
+.rgc-jgrid ol { margin: 0; padding-left: 20px; line-height: 1.8; }
+.rgc-corong { list-style: none; padding: 0 !important; }
+.rgc-corong li { display: grid; grid-template-columns: 1fr auto 42px; gap: 2px 10px; align-items: baseline; margin-bottom: 10px; line-height: 1.4; }
+.rgc-corong small { text-align: right; color: #6b5560; }
+.rgc-corong i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #c2570c; }
+.rgc-garis { list-style: none; margin: 0; padding: 0 0 0 4px; }
+.rgc-garis li { display: flex; gap: 14px; padding: 7px 0 7px 14px; border-left: 2px solid #ecdfd6; }
+.rgc-garis time { flex: 0 0 44px; color: #6b5560; font-variant-numeric: tabular-nums; }
+.rgc-garis .j-keranjang, .rgc-garis .j-beli, .rgc-garis .j-checkout, .rgc-garis .j-pesan { border-left-color: #c2570c; font-weight: 600; }
+.rgc-garis .j-kunjung { color: #6b5560; }
+@media (max-width: 900px) { .rgc-jgrid { grid-template-columns: minmax(0, 1fr); } }
+.rgc-jejak .rgc-card h2, .rgc-jejak .rgc-jgrid .rgc-card { margin-top: 0; }
+.rgc-jejak .rgc-card > h2 { padding-top: 0; }
+.rgc-jejak .rgc-jgrid td { padding: 10px 12px; }
+.rgc-jejak .rgc-vlist dl { margin-top: 12px; }
+.rgc-jejak .rgc-vlist p { margin: 14px 0 0; }
+.rgc-jejak .rgc-vlist .button { margin-right: 6px; }
+.rgc-jejak .rgc-jgrid td + td { white-space: nowrap; }
+@media (min-width: 901px) { .rgc-jejak .rgc-jgrid { grid-template-rows: auto auto 1fr; } .rgc-jejak .rgc-jgrid section { grid-column: 1; } .rgc-jejak .rgc-jgrid section:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; } }
+@media (max-width: 600px) { .rgc-jejak .rgc-jgrid table { min-width: 560px; } }

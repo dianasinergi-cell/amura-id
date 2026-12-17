@@ -148,6 +148,16 @@
     try { if (window.ttq) window.ttq.track(event === 'AddToCart' ? 'AddToCart' : event, params); } catch (e) { /* abaikan */ }
   }
 
+  // Aktivitas Pengunjung (assets/jejak.js); tidak ada bila pengunjung menolak.
+  function jejak(j, s) { if (window.AmrJejak) window.AmrJejak.catat(j, s); }
+  var jejakLalu = '';
+  function jejakRute(r) {
+    var p0 = r.parts[0] || '', k = r.parts.join('/'); if (!window.AmrJejak || k === jejakLalu) return; jejakLalu = k;
+    window.AmrJejak.lihat((p0 === 'p' || p0 === 'ulasan') && bySlug[r.parts[1]] ? r.parts[1] : '');
+    if (p0 === 'cari') jejak('cari', decodeURIComponent(r.parts.slice(1).join('/')).trim());
+    if (p0 === 'kategori' && catBySlug[r.parts[1]]) jejak('kategori', catBySlug[r.parts[1]].name);
+  }
+
   /* ---------- ikon ---------- */
   var I = {
     dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>',
@@ -825,7 +835,7 @@
       (web ? '<div class="rgt-qsheet rgt-lname" role="dialog" aria-label="Nama untuk komentar" aria-hidden="true"><button type="button" class="rgt-q-x" data-lnameclose aria-label="Tutup">&times;</button>' +
         '<form class="rgt-lname-form"><label for="rgt-lname-in"><b>Nama kamu di komentar</b><small>Tampil di samping komentarmu. Jangan pakai nama lengkap atau nomor HP.</small></label>' +
         '<input id="rgt-lname-in" type="text" maxlength="24" autocomplete="nickname" placeholder="mis. Dina" required><button type="submit" class="rgt-q-buy">Lanjut kirim</button></form></div>' : '');
-    document.body.appendChild(el);
+    document.body.appendChild(el); jejak('live');
     document.documentElement.classList.add('rgt-noscroll');
     liveFull = el;
     if (livePop) livePop.style.visibility = 'hidden';
@@ -1116,7 +1126,7 @@
       if (go) {
         var p = bySlug[quick.slug];
         if (go.getAttribute('data-qgo') === 'buy') {
-          var vv = p.variants && p.variants[quick.variant];
+          var vv = p.variants && p.variants[quick.variant]; jejak('beli', p.slug);
           checkout([{ slug: p.slug, variant: quick.variant, vname: vv ? vv.name : '', qty: quick.qty, on: true }], true);
           return;
         }
@@ -1303,6 +1313,7 @@
   var cs = { d: null, m: [], akhir: 0, t: 0, produk: '', baca: 0, galat: '' };
   function csData() { var x = store.get('amura_chat', null); return x && x.k ? x : null; }
   function csApi(path, b) {
+    if (path === '' && window.AmrJejak) b.jejak = window.AmrJejak.token();
     return fetch(D.cs + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), credentials: 'omit' }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.message || 'Pesan gagal dikirim. Coba lagi.'); e.kode = r.status; throw e; } return j; });
     });
@@ -1355,6 +1366,7 @@
   }
   function bukaChat(slug) {
     if (cs.d) return;
+    jejak('chat');
     var rt = parseRoute().parts; if (!slug && rt[0] === 'p') slug = rt[1];
     var d = document.createElement('dialog'), s = D.store; cs.d = d; cs.produk = bySlug[slug] ? slug : '';
     d.className = 'cs-chat'; d.setAttribute('aria-label', 'Chat penjual');
@@ -1388,6 +1400,7 @@
     if (line) line.qty = Math.min(max, line.qty + qty);
     else cart.push({ slug: p.slug, variant: variant, vname: vname, qty: Math.min(max, qty), on: true });
     saveCart();
+    jejak('keranjang', p.slug);
     track('AddToCart', { content_name: p.name, content_ids: [String(p.id)], content_type: 'product', value: unitPrice(p, variant) * qty, currency: 'IDR' });
   }
 
@@ -1413,6 +1426,7 @@
       if (buy && sudahGabung()) {
         if (addToCart(p, st.v, st.q) !== false) { d.close(); checkout(); }
       } else if (buy) {
+        jejak('beli', p.slug);
         track('AddToCart', { content_name: p.name, content_ids: [String(p.id)], content_type: 'product', value: unitPrice(p, st.v) * st.q, currency: 'IDR' });
         checkout([{ slug: p.slug, variant: st.v, qty: st.q, on: true }], true);
       } else if (addToCart(p, st.v, st.q) !== false) { d.close(); toast('Masuk keranjang'); }
@@ -1987,6 +2001,7 @@
     }
 
     lastRoute = p0 + (r.parts[1] ? '/' + r.parts[1] : '');
+    jejakRute(r);
     var wasStore = !!app.querySelector('.rgt-store');
     var prevTabs = app.querySelector('.rgt-tabs');
     var prevTab = prevTabs ? prevTabs.getAttribute('data-tab') : '';
