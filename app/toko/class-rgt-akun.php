@@ -26,10 +26,12 @@ class RGT_Akun {
         add_action('admin_post_rgc_akun_ajak', array(__CLASS__, 'ajak'));
         if (get_option('rgt_akun_db') === '1') { return; }
         global $wpdb;
-        $wpdb->pdo->exec("CREATE TABLE IF NOT EXISTS am_akun (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT UNIQUE NOT NULL, nama TEXT NOT NULL DEFAULT '', sandi TEXT NOT NULL DEFAULT '', dibuat INTEGER NOT NULL, masuk INTEGER NOT NULL DEFAULT 0, cs_k TEXT NOT NULL DEFAULT '');
+        $pg = $wpdb->driver === 'pgsql'; $id = $pg ? 'BIGSERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT'; // PostgreSQL tidak kenal AUTOINCREMENT
+        $antre = $pg ? "SELECT pg_advisory_xact_lock(hashtext('amura_akun'));" : ''; // dua pengunjung bersamaan tidak boleh membuat tabel ini berebut
+        $wpdb->pdo->exec("$antre CREATE TABLE IF NOT EXISTS am_akun (id $id, phone TEXT UNIQUE NOT NULL, nama TEXT NOT NULL DEFAULT '', sandi TEXT NOT NULL DEFAULT '', dibuat INTEGER NOT NULL, masuk INTEGER NOT NULL DEFAULT 0, cs_k TEXT NOT NULL DEFAULT '');
             CREATE TABLE IF NOT EXISTS am_akun_link (hash TEXT PRIMARY KEY, phone TEXT NOT NULL, nama TEXT NOT NULL DEFAULT '', dibuat INTEGER NOT NULL, exp INTEGER NOT NULL, dipakai INTEGER NOT NULL DEFAULT 0, oleh TEXT NOT NULL DEFAULT '');
             CREATE INDEX IF NOT EXISTS am_akun_link_phone ON am_akun_link (phone, dibuat);
-            CREATE TABLE IF NOT EXISTS am_akun_sesi (hash TEXT PRIMARY KEY, akun INTEGER NOT NULL REFERENCES am_akun(id) ON DELETE CASCADE, exp INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS am_akun_sesi (hash TEXT PRIMARY KEY, akun BIGINT NOT NULL REFERENCES am_akun(id) ON DELETE CASCADE, exp INTEGER NOT NULL);
             CREATE INDEX IF NOT EXISTS am_akun_sesi_akun ON am_akun_sesi (akun);");
         update_option('rgt_akun_db', '1');
     }
@@ -252,7 +254,7 @@ class RGT_Akun {
         $A = "EXISTS(SELECT 1 FROM am_akun a WHERE a.phone=o.customer_phone AND a.sandi<>'')"; $L = 'EXISTS(SELECT 1 FROM am_akun_link l WHERE l.phone=o.customer_phone)';
         $w = array(self::BELI); $p = array();
         if ($tab === 'akun') { $w[] = $A; } elseif ($tab === 'diajak') { $w[] = "$L AND NOT $A"; } else { $w[] = "NOT $L AND NOT $A"; }
-        if ($cari !== '') { $w[] = '(customer_name LIKE ? OR customer_phone LIKE ? OR order_code LIKE ?)'; $d = preg_replace('/\D/', '', $cari); array_push($p, "%$cari%", strlen($d) >= 4 ? '%' . preg_replace('/^62/', '0', $d) . '%' : "%$cari%", "%$cari%"); }
+        if ($cari !== '') { $w[] = '(lower(customer_name) LIKE lower(?) OR customer_phone LIKE ? OR lower(order_code) LIKE lower(?))'; $d = preg_replace('/\D/', '', $cari); array_push($p, "%$cari%", strlen($d) >= 4 ? '%' . preg_replace('/^62/', '0', $d) . '%' : "%$cari%", "%$cari%"); }
         $w = implode(' AND ', $w);
         $n = (int) $wpdb->rows("SELECT COUNT(DISTINCT customer_phone) n FROM am_rgc_orders o WHERE $w", ...$p)[0]->n;
         $rows = $wpdb->rows("SELECT customer_phone hp, COUNT(*) jml, MAX(id) akhir FROM am_rgc_orders o WHERE $w GROUP BY customer_phone ORDER BY akhir DESC LIMIT 30 OFFSET " . (($hal - 1) * 30), ...$p);
