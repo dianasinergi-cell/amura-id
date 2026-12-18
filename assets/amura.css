@@ -516,11 +516,15 @@ button.rgcs-row-link{width:100%;border-width:1px 0 0;background:none;color:inher
 .rgt-app .rgt-buybar .rgt-buy-now,.amr-detail>.rgt-buybar .rgt-buy-now{background:#a91b2f!important}
 .rgt-hscroll .rgt-card-price{column-gap:4px!important;row-gap:2px!important}.rgt-hscroll .rgt-card-price em{font-size:10.5px!important;padding:0 3px}.rgt-hscroll .rgt-card-price .amr-tkt{margin-left:0}.rgt-hscroll .rgt-card-price .amr-tkt svg{width:15px;height:15px}
 
-/* v2.32.0: pemberitahuan Aktivitas Pengunjung */
-.amr-tahu { position: fixed; z-index: 95; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; padding: 14px 16px; border-radius: 12px; background: #fff; color: #2b2b2b; box-shadow: 0 4px 24px rgba(0,0,0,.22); font: 400 13px/1.45 Roboto, "Helvetica Neue", Arial, sans-serif; }
-.amr-tahu p { margin: 0 0 10px; }
-.amr-tahu div { display: flex; gap: 8px; justify-content: flex-end; }
-.amr-tahu button { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #a3470a; background: #fff; color: #a3470a; font: 600 13px Roboto, Arial, sans-serif; cursor: pointer; }
-.amr-tahu button:last-child { background: #a3470a; color: #fff; }
-.amr-tahu a { color: #a3470a; }
-@media (min-width: 860px) { .amr-tahu { left: 20px; right: auto; bottom: 20px; margin: 0; } }
+
+/* v2.33.0: centang keranjang seperti Shopee, ikon chat di atas, Harga Live */
+.rgt-check span{width:18px;height:18px;border:1px solid #bbb;border-radius:2px;background:#fff;flex:none}
+.rgt-check input:checked+span{background:var(--m) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.3l3 3 6-6.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--m);box-shadow:none}
+.rgt-check-all{padding:0!important;gap:8px;margin-right:auto;font-size:14px;color:#333;min-height:44px}
+.rgt-chat-btn{position:relative}.rgt-chat-btn svg{width:24px;height:24px}
+.rgt-chat-count{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--m);color:#fff;font:600 10px/16px Roboto,Arial,sans-serif;text-align:center;box-shadow:0 0 0 1.5px #fff}
+.cs-baru .rgt-chat-btn::before{display:none}
+.amr-tlive{display:inline-block;margin-right:6px;padding:1px 5px;border-radius:2px;background:var(--m);color:#fff;font:600 10px/1.5 Roboto,Arial,sans-serif;font-style:normal;vertical-align:2px}
+.amr-kanan .amr-hlive,.amr-hlive{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:10px 12px;border:0;background:var(--m)!important;color:#fff!important;font:500 14px Roboto,Arial,sans-serif;text-align:left;cursor:pointer}
+.amr-hlive b{font-size:16px}.amr-hlive .amr-hlive-go{margin-left:auto;font-size:13px;padding:4px 10px;border-radius:14px;background:#fff;color:var(--m);font-weight:600}
+.amr-hlive .rgt-bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.amr-hlive .rgt-bars i{width:3px;background:#fff;height:100%}

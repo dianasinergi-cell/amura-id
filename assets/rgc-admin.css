@@ -187,3 +187,17 @@ a.rgc-stat { text-decoration: none; color: inherit; }
 .rgc-jejak .rgc-jgrid td + td { white-space: nowrap; }
 @media (min-width: 901px) { .rgc-jejak .rgc-jgrid { grid-template-rows: auto auto 1fr; } .rgc-jejak .rgc-jgrid section { grid-column: 1; } .rgc-jejak .rgc-jgrid section:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; } }
 @media (max-width: 600px) { .rgc-jejak .rgc-jgrid table { min-width: 560px; } }
+/* Flash Sale */
+.rgc-flash .rgc-fcari { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.rgc-flash .rgc-fcari input[type=search] { min-width: 260px; }
+.rgc-ftabel td { vertical-align: middle; padding: 8px 10px; }
+.rgc-ftabel input[inputmode] { width: 110px; }
+.rgc-ftabel tr.on td { background: #fff6ef; }
+.rgc-ftabel [data-pct] { color: #b4231a; font-weight: 600; white-space: nowrap; }
+.rgc-fprod { display: flex; gap: 10px; align-items: center; min-width: 240px; }
+.rgc-fprod img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; flex: none; }
+.rgc-fprod small { display: block; color: #6b5560; }
+.rgc-flash .rgc-fikut { display: inline-flex; align-items: center; gap: 6px; }
+.rgc-flash .rgc-fikut label { display: inline; margin: 0; font-weight: 400; }
+.rgc-flash .rgc-fikut input { margin: 0; width: auto; }
+.rgc-flash .rgc-vform { max-width: 1100px; }

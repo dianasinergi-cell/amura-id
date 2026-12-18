@@ -96,6 +96,7 @@ class RGT_LiveSession {
             update_post_meta($id, '_rgt_live_order', $order);
             $n += $on ? 1 : 0;
         }
+        RGT_Flash::simpan_live(isset($_POST['rgt_hl']) && is_array($_POST['rgt_hl']) ? wp_unslash($_POST['rgt_hl']) : array()); // phpcs:ignore
         $pin = isset($_POST['rgt_pin']) ? (int) $_POST['rgt_pin'] : 0;
         update_option(self::PIN, $pin, false);
         if (class_exists('RGT_LiveChat')) {
@@ -149,13 +150,13 @@ class RGT_LiveSession {
         echo '<p>Centang produk yang muncul di <strong>keranjang Live</strong>, isi nomor urutnya, lalu Simpan. Saat live, klik <strong>Tampilkan</strong> pada produk yang sedang dibahas host: produk itu muncul sebagai kartu di layar live dan diberi label "Tampil" (pengunjung melihatnya dalam ±1 menit).</p>';
         self::panel_tanda();
         RGT_LiveChat::admin_panel();
-        echo '<h2>Produk Live</h2>';
+        echo '<h2>Produk Live</h2><p>Isi <strong>Harga Live</strong> untuk harga khusus selama siaran. Harga itu hanya didapat pembeli yang membeli dari keranjang Live di website, selama siaran YouTube diputar di website (tanda LIVE dengan link YouTube, atau siaran channel Amura). Siaran di TikTok atau Shopee tidak memakai harga ini. Di luar siaran, harganya kembali normal. Harga acara untuk seluruh toko diatur di <a href="' . esc_url(admin_url('admin?page=rgc-flash')) . '">Flash Sale</a>.</p>';
         echo '<p><input type="search" id="rgt-live-filter" placeholder="Cari produk…" style="min-width:280px"> <label><input type="checkbox" id="rgt-live-only"> Hanya yang dicentang (' . (int) $count . ')</label></p>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field('rgt_live_save');
         echo '<input type="hidden" name="action" value="rgt_live_save">';
-        echo '<table class="widefat striped" id="rgt-live-table"><thead><tr><th style="width:60px">Live</th><th style="width:80px">Urutan</th><th>Produk</th><th style="width:110px">Harga</th><th style="width:70px">Stok</th><th style="width:170px">Sedang ditampilkan</th></tr></thead><tbody>';
-        echo '<tr data-name=""><td></td><td></td><td><em>Tidak ada produk yang ditampilkan</em></td><td></td><td></td><td><label><input type="radio" name="rgt_pin" value="0"' . checked($pin, 0, false) . '> Tidak ada</label></td></tr>';
+        echo '<table class="widefat striped" id="rgt-live-table"><thead><tr><th style="width:60px">Live</th><th style="width:80px">Urutan</th><th>Produk</th><th style="width:110px">Harga</th><th style="width:150px">Harga Live (Rp)</th><th style="width:70px">Stok</th><th style="width:170px">Sedang ditampilkan</th></tr></thead><tbody>';
+        echo '<tr data-name=""><td></td><td></td><td><em>Tidak ada produk yang ditampilkan</em></td><td></td><td></td><td></td><td><label><input type="radio" name="rgt_pin" value="0"' . checked($pin, 0, false) . '> Tidak ada</label></td></tr>';
         foreach ($rows as $r) {
             $id = $r['post']->ID;
             $p = $r['p'];
@@ -165,6 +166,17 @@ class RGT_LiveSession {
             echo '<td><input type="number" min="0" name="rgt_live[' . (int) $id . '][order]" value="' . esc_attr($p['live_order'] ?: '') . '" style="width:64px" aria-label="Urutan"></td>';
             echo '<td>' . ($thumb ? '<img src="' . esc_url($thumb) . '" width="36" height="36" style="vertical-align:middle;margin-right:8px;object-fit:cover" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') . esc_html($p['name']) . '</td>';
             echo '<td>' . ($p['price'] ? 'Rp' . esc_html(number_format($p['price'], 0, ',', '.')) : '–') . '</td>';
+            $hl = get_option(RGT_Flash::LIVE); $hl = is_array($hl) ? $hl : array();
+            $vs = array_values(array_filter($p['variants'], function ($v) { return $v['rgc_id'] !== ''; }));
+            $isi = function ($rgc, $normal, $label) use ($hl) { return '<input type="text" inputmode="numeric" class="rgt-hl" name="rgt_hl[' . esc_attr($rgc) . ']" value="' . (isset($hl[$rgc]) ? (int) $hl[$rgc] : '') . '" placeholder="Normal" aria-label="' . esc_attr('Harga Live ' . $label . ', normal Rp' . number_format($normal, 0, ',', '.')) . '" style="width:110px">'; };
+            if ($vs) {
+                $n = count(array_filter($vs, function ($v) use ($hl) { return isset($hl[$v['rgc_id']]); }));
+                echo '<td><details><summary>' . ($n ? $n . ' dari ' : 'Atur ') . count($vs) . ' varian</summary>';
+                foreach ($vs as $v) { $h = $v['price'] ?: $p['price']; echo '<label style="display:block;margin:6px 0">' . esc_html($v['name']) . ' <small>(Rp' . esc_html(number_format($h, 0, ',', '.')) . ')</small><br>' . $isi($v['rgc_id'], $h, $v['name']) . '</label>'; }
+                echo '</details></td>';
+            } else {
+                echo '<td>' . ($p['rgc_id'] !== '' ? $isi($p['rgc_id'], $p['price'], $p['name']) : '–') . '</td>';
+            }
             echo '<td>' . ($p['stock'] === null ? '–' : (int) $p['stock']) . '</td>';
             echo '<td><label><input type="radio" name="rgt_pin" value="' . (int) $id . '"' . checked($pin, $id, false) . '> Pin</label> ';
             echo '<button type="button" class="button button-small" data-pin="' . (int) $id . '"' . ($p['live'] ? '' : ' disabled title="Centang Live dan simpan dulu"') . '>Tampilkan</button></td></tr>';

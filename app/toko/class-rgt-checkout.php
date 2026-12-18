@@ -94,6 +94,7 @@ class RGT_Checkout {
             foreach (array_merge(array($p), $p['variants']) as $x) {
                 if ($x['rgc_id'] !== '' && !isset($map[sanitize_key($x['rgc_id'])])) {
                     $map[sanitize_key($x['rgc_id'])] = $post->ID;
+                    $map[sanitize_key($x['rgc_id']) . RGT_Flash::AKHIRAN] = $post->ID;
                 }
             }
         }
@@ -102,6 +103,7 @@ class RGT_Checkout {
 
     /** Pesan error bila jumlah pesanan melebihi stok; string kosong bila cukup. */
     public static function stock_error($lines) {
+        if ($e = RGT_Flash::cek($lines)) { return $e; }
         $map = self::post_ids();
         $need = array();
         foreach ($lines as $l) {
@@ -148,7 +150,8 @@ class RGT_Checkout {
                 if ($p['stock'] === 0) {
                     continue;
                 }
-                $flash = $p['flash_end'] && $p['flash_price'] > 0 ? (int) $p['flash_price'] : 0;
+                $flash = $p['flash_end'] ? (int) $p['flash_base'] : 0;
+                $live = RGT_Flash::live_nyala() && $p['live'];
                 $base = array(
                     'weight'        => self::berat_pilihan($post->ID, $p['rgc_id']),
                     'image'         => $p['images'] ? $p['images'][0] : '',
@@ -158,14 +161,18 @@ class RGT_Checkout {
                     $price = $flash ? $flash : (int) $p['price'];
                     if ($price > 0) {
                         $cache[$p['rgc_id']] = $base + array('name' => $p['name'], 'price' => $price);
+                        $hl = $live && $p['live_price'] > 0 && $p['live_price'] < $price ? (int) $p['live_price'] : 0;
+                        $cache[$p['rgc_id'] . RGT_Flash::AKHIRAN] = $base + array('name' => $p['name'] . ($hl ? ' (Harga Live)' : ''), 'price' => $hl ?: $price);
                     }
                 }
                 foreach ($p['variants'] as $v) {
                     if ($v['rgc_id'] === '' || isset($cache[$v['rgc_id']])) {
                         continue;
                     }
-                    $price = $flash ? $flash : ($v['price'] ? (int) $v['price'] : (int) $p['price']);
+                    $price = !empty($v['flash_price']) ? (int) $v['flash_price'] : ($v['price'] ? (int) $v['price'] : (int) $p['price']);
                     if ($price > 0) {
+                        $hl = $live && !empty($v['live_price']) && $v['live_price'] < $price ? (int) $v['live_price'] : 0;
+                        $cache[$v['rgc_id'] . RGT_Flash::AKHIRAN] = array_merge($base, array('weight' => self::berat_pilihan($post->ID, $v['rgc_id'])), $v['image'] !== '' ? array('image' => $v['image']) : array(), !empty($v['original']) ? array('compare_price' => (int) $v['original']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'] . ($hl ? ' (Harga Live)' : ''), 'variant' => $v['name'], 'price' => $hl ?: $price);
                         $cache[$v['rgc_id']] = array_merge($base, array('weight' => self::berat_pilihan($post->ID, $v['rgc_id'])), $v['image'] !== '' ? array('image' => $v['image']) : array(), !empty($v['original']) ? array('compare_price' => (int) $v['original']) : array()) + array('name' => $p['name'] . ' - ' . $v['name'], 'variant' => $v['name'], 'price' => $price);
                     }
                 }
