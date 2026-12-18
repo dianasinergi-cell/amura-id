@@ -8,7 +8,7 @@ function amura_kaki($s, $pg) {
     $kotak = function ($l) { return '<div class="kotak">' . implode('', array_map(function ($n) { return '<span>' . esc_html($n) . '</span>'; }, $l)) . '</div>'; };
 
     $cs = array(array('Keranjang Saya', $u('#/keranjang')), array('Voucher Toko', $u('#/')), array('Kategori Produk', $u('#/kategori')));
-    array_unshift($cs, array('Chat Penjual', $u('#/chat')));
+    array_unshift($cs, array('Chat Penjual', $u('#/chat')), array('Akun Saya dan Lacak Pesanan', $u('#/akun')));
     $ttg = array(array('Semua Produk', $u('#/produk')), array('Produk Terlaris', $u('#/produk?sort=terlaris')));
     if ($s['membership_enabled'] === '1') { $ttg[] = array('Membership', $u('#/membership')); }
     foreach (array_reverse($pg) as $p) {

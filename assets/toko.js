@@ -164,6 +164,7 @@
 
   /* ---------- ikon ---------- */
   var I = {
+    akun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.7 7.5-5.7s6.3 1.9 7.5 5.7"/></svg>',
     dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M14 5V1l9 8-9 8v-4.1C8 12.6 4.3 14.6 1 20c1.2-6.2 4.7-12.2 13-15z" fill="currentColor"/></svg>',
     send: '<svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l2.5 7.2L14 12l-8.5 1.3z" fill="currentColor"/></svg>',
@@ -272,8 +273,9 @@
       (opts.title ? '<div class="rgt-top-title">' + esc(opts.title) + '</div>' :
         '<form class="rgt-search" data-search>' + I.search + '<input type="search" name="q" aria-label="Cari produk di toko" placeholder="Cari di Toko" value="' + esc(opts.q || '') + '"></form>') +
       '<a class="rgt-icon-btn rgt-cart-btn" href="#/keranjang" aria-label="Keranjang">' + I.cart + '<span class="rgt-cart-count"></span></a>' +
-      ikonChat() + '</div>';
+      ikonChat() + ikonAkun() + '</div>';
   }
+  function ikonAkun() { return '<a class="rgt-icon-btn rgt-akun-btn" href="#/akun" aria-label="Akun Saya dan lacak pesanan">' + I.akun + '</a>'; }
   // Ikon chat di samping keranjang: membuka riwayat chat dengan admin; angka = balasan yang belum dibaca.
   function ikonChat() { return '<a class="rgt-icon-btn rgt-chat-btn" href="#/chat" data-chat="" aria-label="Chat penjual">' + I.chat2 + '<span class="rgt-chat-count"></span></a>'; }
 
@@ -318,7 +320,7 @@
       '<div class="rgt-cover-shade"></div>' +
       '<div class="rgt-cover-top">' + (/^#?\/?$/.test(location.hash) ? '' : '<button type="button" class="rgt-icon-btn" data-back aria-label="Kembali">' + I.back + '</button>') + '<form class="rgt-search rgt-search--glass" data-search>' + I.search +
         '<input type="search" name="q" aria-label="Cari produk di toko" placeholder="Cari di Toko" value="' + esc(q || '') + '"></form>' +
-        '<a class="rgt-icon-btn rgt-cart-btn" href="#/keranjang" aria-label="Keranjang">' + I.cart + '<span class="rgt-cart-count"></span></a>' + ikonChat() + '</div>' +
+        '<a class="rgt-icon-btn rgt-cart-btn" href="#/keranjang" aria-label="Keranjang">' + I.cart + '<span class="rgt-cart-count"></span></a>' + ikonChat() + ikonAkun() + '</div>' +
       '<button type="button" class="rgt-pull" data-openlive hidden>' + '<span>' + I.down + I.down + '</span>Tarik ke bawah untuk membuka Live</button>' +
       '<div class="amr-kartu"><div class="rgt-cover-store">' +
         '<div class="rgt-cover-logo">' + logo + '<em>' + esc(label || 'Official') + '</em>' + '</div>' +
@@ -1340,7 +1342,7 @@
   function csIsi() {
     if (!cs.d) return;
     var l = cs.d.querySelector('[data-csl]');
-    l.innerHTML = '<p class="cs-ket">Tulis pertanyaan Anda di sini. Admin akan membalas di chat ini, jadi buka lagi halaman ini dari perangkat yang sama.</p>' + cs.m.map(function (x) {
+    l.innerHTML = '<p class="cs-ket">' + (akun.data && akun.data.masuk ? 'Tulis pertanyaan Anda di sini. Chat ini tersambung ke akun Anda, jadi bisa dibuka lagi dari perangkat lain setelah masuk.' : 'Tulis pertanyaan Anda di sini. Admin akan membalas di chat ini, jadi buka lagi halaman ini dari perangkat yang sama.') + '</p>' + cs.m.map(function (x) {
       return '<div class="' + (x.d === 'admin' ? 'dia' : 'kita') + '">' + (x.p ? csProduk(x.p) : '') + (x.x ? '<p>' + esc(x.x) + '</p>' : '') + '<small>' + csJam(x.t) + (x.d !== 'admin' && x.id <= cs.baca ? ' · Dibaca' : '') + '</small></div>';
     }).join('');
     l.scrollTop = l.scrollHeight;
@@ -1366,7 +1368,7 @@
     if (!teks && !produk) return;
     b.disabled = true; csGalat('');
     csApi('', { token: x ? x.k : '', name: x ? '' : nama.value.trim(), text: teks, produk: produk || '', after: cs.akhir, website: d.querySelector('[name=website]').value }).then(function (r) {
-      if (r.token) store.set('amura_chat', { k: r.token });
+      if (r.token) { store.set('amura_chat', { k: r.token }); if (akun.data && akun.data.masuk) akunApi('/chat', { k: r.token }).catch(function () {}); }
       csTerima(r.m); var t = d.querySelector('#cs-teks'); if (teks && t.value.trim() === teks) t.value = '';
       if (produk) cs.produk = '';
       csIsi(); if (teks) t.focus();
@@ -1381,6 +1383,7 @@
     var rt = parseRoute().parts; if (!slug && rt[0] === 'p') slug = rt[1];
     var d = document.createElement('dialog'), s = D.store; cs.d = d; cs.produk = bySlug[slug] ? slug : '';
     d.className = 'cs-chat'; d.setAttribute('aria-label', 'Chat penjual');
+    setTimeout(function () { var nm = d.querySelector('#cs-nama'); if (nm && !nm.value && akun.data && akun.data.nama) nm.value = akun.data.nama; }, 0);
     d.innerHTML = '<header><button type="button" data-cs="tutup" aria-label="Tutup chat">' + I.back + '</button>' + (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '') + '<div><b>' + esc(s.name) + '</b><small>Chat dengan admin</small></div></header>' +
       '<div class="cs-l" data-csl role="log" aria-live="polite"></div><div data-csp></div><p class="cs-e" data-cse role="alert" hidden></p>' +
       '<form><div data-csn><label for="cs-nama">Nama Anda</label><input id="cs-nama" maxlength="40" autocomplete="name"></div><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="cs-hp">' +
@@ -1444,6 +1447,128 @@
     });
     d.addEventListener('close', function () { detailState.variant = st.v; detailState.qty = st.q; d.remove(); render(); });
     draw(); document.body.appendChild(d); d.showModal();
+  }
+
+  /* ---------- akun pembeli: link undangan dari CS, sandi, Pesanan Saya ---------- */
+  var akun = { tab: 'pesanan', lacak: {} };
+  function akunApi(path, b) {
+    return fetch(D.akun + path, { method: b ? 'POST' : 'GET', headers: b ? { 'Content-Type': 'application/json', 'X-Amura': '1' } : {}, body: b ? JSON.stringify(b) : undefined, credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.message || 'Gagal. Coba lagi.'); e.kode = r.status; throw e; } return j; }); });
+  }
+  function akunMuat() {
+    if (akun.muat) return; akun.muat = true;
+    akunApi('', null).then(function (d) {
+      akun.data = d; akun.muat = false; store.set('amr_akun', d.masuk ? 1 : null);
+      if (d.masuk) {
+        var x = csData();
+        if (x && x.k !== d.cs) akunApi('/chat', { k: x.k }).catch(function () {});
+        else if (!x && d.cs) store.set('amura_chat', { k: d.cs });
+        try { if (d.alamat && d.alamat.district && d.alamat.district.code && !localStorage.getItem('rgcs_addr')) localStorage.setItem('rgcs_addr', JSON.stringify({ v: 1, name: d.alamat.name, phone: d.alamat.phone, email: d.alamat.email || '', address: d.alamat.address, district: d.alamat.district, cari: d.alamat.district.label })); } catch (e) { /* mode privat */ }
+      }
+      if (parseRoute().parts[0] === 'akun') render();
+    }).catch(function () { akun.muat = false; akun.data = { gagal: true }; if (parseRoute().parts[0] === 'akun') render(); });
+  }
+  function akunKirim(f) {
+    var b = f.querySelector('button[type=submit]'), err = f.querySelector('[data-akunerr]');
+    function salah(m) { err.textContent = m; err.hidden = false; }
+    err.hidden = true;
+    if (f.hasAttribute('data-akunsandi')) {
+      var s1 = f.sandi.value, s2 = f.ulang.value;
+      if (s1.length < 8) { salah('Sandi minimal 8 huruf atau angka.'); f.sandi.focus(); return; }
+      if (s1 !== s2) { salah('Kedua sandi belum sama.'); f.ulang.focus(); return; }
+      b.disabled = true;
+      akunApi('/sandi', { token: f.getAttribute('data-akunsandi'), sandi: s1 }).then(function () { akun = { tab: 'pesanan', lacak: {} }; store.set('amr_akun', 1); location.replace('#/akun'); toast('Akun siap. Selamat datang!'); })
+        .catch(function (e) { b.disabled = false; salah(e.message); });
+    } else {
+      if (f.phone.value.replace(/\D/g, '').length < 9) { salah('Isi nomor WhatsApp yang dipakai saat belanja.'); f.phone.focus(); return; }
+      if (!f.sandi.value) { salah('Isi sandinya.'); f.sandi.focus(); return; }
+      b.disabled = true;
+      akunApi('/masuk', { phone: f.phone.value, sandi: f.sandi.value }).then(function () { akun = { tab: 'pesanan', lacak: {} }; store.set('amr_akun', 1); render(); })
+        .catch(function (e) { b.disabled = false; salah(e.message); });
+    }
+  }
+  function akunLacak(kode) {
+    akun.lacak[kode] = { muat: true }; render();
+    akunApi('/lacak', { kode: kode }).then(function (d) { akun.lacak[kode] = { r: d.riwayat || [] }; render(); })
+      .catch(function (e) { akun.lacak[kode] = { galat: e.message }; render(); });
+  }
+  function beliLagi(kode) {
+    var o = ((akun.data && akun.data.pesanan) || []).filter(function (x) { return x.kode === kode; })[0]; if (!o) return;
+    var n = 0, hilang = 0;
+    cart.forEach(function (c) { c.on = false; });
+    o.items.forEach(function (it) {
+      var ok = products.some(function (p) {
+        var v = -1;
+        (p.variants || []).some(function (y, i) { if (y.rgc_id === it.id) { v = i; return true; } return false; });
+        if (v < 0 && p.rgc_id === it.id) v = 0;
+        if (v < 0 || p.stock === 0 || !(unitPrice(p, v) > 0)) return false;
+        var q = Math.min(it.qty, p.stock == null ? 50 : p.stock);
+        var line = cart.filter(function (c) { return c.slug === p.slug && c.variant === v; })[0];
+        if (line) { line.qty = Math.max(line.qty, q); line.on = true; }
+        else cart.push({ slug: p.slug, variant: v, vname: p.variants && p.variants[v] ? p.variants[v].name : '', qty: q, on: true });
+        return true;
+      });
+      if (ok) n++; else hilang++;
+    });
+    saveCart();
+    if (!n) { toast('Produk di pesanan ini sedang tidak tersedia.'); return; }
+    location.hash = '#/keranjang';
+    toast(hilang ? n + ' produk masuk keranjang. ' + hilang + ' produk lain sedang tidak tersedia.' : 'Produk masuk keranjang. Silakan checkout.');
+  }
+  function akunPesanan(o) {
+    var lc = akun.lacak[o.kode];
+    return '<li class="amr-pesan"><header><div><b>' + esc(o.kode) + '</b><small>' + esc(o.tgl) + '</small></div><span class="amr-st amr-st-' + esc(o.jenis) + '">' + esc(o.status) + '</span></header>' +
+      '<ul class="amr-pesan-isi">' + o.items.map(function (it) {
+        return '<li>' + (it.foto ? '<img src="' + esc(it.foto) + '" alt="" loading="lazy">' : '<span class="amr-tanpafoto"></span>') + '<span>' + esc(it.nama) + '<small>x' + it.qty + '</small></span><b>' + rp(it.harga * it.qty) + '</b></li>';
+      }).join('') + '</ul>' +
+      '<p class="amr-pesan-total">Total pesanan' + (o.cod ? ' (bayar di tempat)' : '') + ' <b>' + rp(o.total) + '</b></p>' +
+      (o.kurir || o.resi ? '<p class="amr-pesan-kirim">' + I.truck + '<span>' + esc(o.kurir || 'Kurir') + (o.resi ? '<br>Resi <b>' + esc(o.resi) + '</b>' : '<br>Nomor resi muncul setelah paket diserahkan ke kurir.') + '</span>' + (o.resi ? '<button type="button" class="rgt-btn-sm ghost" data-salin="' + esc(o.resi) + '">Salin resi</button>' : '') + '</p>' : '') +
+      (lc ? '<div class="amr-lacak" role="status">' + (lc.muat ? 'Mengambil perjalanan paket…' : lc.galat ? esc(lc.galat) : lc.r.length ? '<ol>' + lc.r.map(function (x) { return '<li><small>' + esc(x[0]) + '</small>' + esc(x[1]) + '</li>'; }).join('') + '</ol>' : 'Belum ada perjalanan paket dari kurir. Coba lagi nanti.') + '</div>' : '') +
+      '<div class="amr-pesan-aksi">' + (o.lacak && !lc ? '<button type="button" class="rgt-btn-sm ghost" data-lacak="' + esc(o.kode) + '">Lacak paket</button>' : '') +
+      '<a class="rgt-btn-sm ghost" href="#/chat" data-chat="">Tanya CS</a><button type="button" class="rgt-btn-sm" data-belilagi="' + esc(o.kode) + '">Beli lagi</button></div></li>';
+  }
+  function viewAkun(parts) {
+    var out = '<div class="amr-akun">';
+    if (parts[1] === 'undangan') {
+      var tk = parts[2] || '';
+      out += header({ title: 'Buat Akun', back: true });
+      if (!akun.und || akun.und.tk !== tk) {
+        akun.und = { tk: tk }; akunApi('/undangan', { token: tk }).then(function (d) { akun.und = { tk: tk, d: d }; render(); }).catch(function (e) { akun.und = { tk: tk, galat: e.message }; render(); });
+      }
+      if (!akun.und.d && !akun.und.galat) return out + '<p class="amr-akun-muat" role="status">Memeriksa link…</p></div>';
+      if (akun.und.galat) return out + '<div class="amr-akun-kotak"><p>' + esc(akun.und.galat) + '</p><a class="rgt-btn" href="#/chat" data-chat="">Chat CS Amura</a><p><a href="#/akun">Sudah punya akun? Masuk</a></p></div></div>';
+      var d = akun.und.d;
+      return out + '<form class="amr-akun-kotak" data-akunsandi="' + esc(tk) + '" novalidate><h2>Halo' + (d.nama ? ' Kak ' + esc(d.nama.split(' ')[0]) : '') + '!</h2>' +
+        '<p>' + (d.ada ? 'Buat sandi baru' : 'Buat sandi') + ' untuk akun nomor <b>' + esc(d.phone) + '</b>. Setelah itu kamu bisa melacak pesanan dan melihat semua belanjaanmu di Amura.</p>' +
+        '<label>Sandi<input type="password" name="sandi" autocomplete="new-password" minlength="8" required></label><label>Ulangi sandi<input type="password" name="ulang" autocomplete="new-password" minlength="8" required></label>' +
+        '<button type="button" class="amr-lihat" data-lihatsandi aria-pressed="false">Lihat sandi</button><p class="amr-akun-err" data-akunerr role="alert" hidden></p>' +
+        '<button type="submit" class="rgt-btn">Simpan sandi dan masuk</button><small>Minimal 8 huruf atau angka. Masuk berikutnya cukup dengan nomor WhatsApp dan sandi ini.</small></form></div>';
+    }
+    out += header({ title: 'Akun Saya', back: true });
+    if (!akun.data) { akunMuat(); return out + '<p class="amr-akun-muat" role="status">Memuat akun…</p></div>'; }
+    var d2 = akun.data;
+    if (d2.gagal) { akun.data = null; return out + '<div class="amr-akun-kotak"><p>Akun belum bisa dimuat. Periksa koneksi lalu coba lagi.</p><a class="rgt-btn" href="#/akun">Coba lagi</a></div></div>'; }
+    if (!d2.masuk) {
+      return out + '<form class="amr-akun-kotak" data-akunmasuk novalidate><h2>Masuk ke Akun Amura</h2><p>Lacak pesanan, lihat alamat, voucher, dan chat dengan admin.</p>' +
+        '<label>Nomor WhatsApp<input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required></label><label>Sandi<input type="password" name="sandi" autocomplete="current-password" required></label>' +
+        '<button type="button" class="amr-lihat" data-lihatsandi aria-pressed="false">Lihat sandi</button><p class="amr-akun-err" data-akunerr role="alert" hidden></p><button type="submit" class="rgt-btn">Masuk</button>' +
+        '<div class="amr-akun-catat"><b>Belum punya akun atau lupa sandi?</b><p>Akun dibuat lewat link dari CS Amura yang dikirim ke WhatsApp setelah kamu belanja. Minta linknya lewat chat.</p><a class="rgt-btn-sm ghost" href="#/chat" data-chat="">Chat CS Amura</a></div></form></div>';
+    }
+    var tabs = [['pesanan', 'Pesanan Saya'], ['voucher', 'Voucher'], ['alamat', 'Alamat'], ['chat', 'Chat']];
+    out += '<div class="amr-akun-profil"><span class="amr-akun-ava" aria-hidden="true">' + esc((d2.nama || 'A').charAt(0).toUpperCase()) + '</span><div><b>' + esc(d2.nama || 'Pembeli Amura') + '</b><small>' + esc(d2.phone) + '</small></div><button type="button" class="rgt-btn-sm ghost" data-akunkeluar>Keluar</button></div>' +
+      '<div class="amr-akun-tab" role="tablist">' + tabs.map(function (x) { return '<button type="button" role="tab" data-akuntab="' + x[0] + '" aria-selected="' + (akun.tab === x[0]) + '">' + x[1] + (x[0] === 'pesanan' && d2.pesanan.length ? ' <i>' + d2.pesanan.length + '</i>' : '') + '</button>'; }).join('') + '</div><div class="amr-akun-isi" role="tabpanel">';
+    if (akun.tab === 'voucher') {
+      var vs = (D.vouchers || []);
+      out += vs.length ? '<p class="amr-akun-ket">Voucher ini terpasang otomatis di keranjang dan checkout kalau syaratnya terpenuhi.</p><div class="rgt-voucher-list">' + vs.map(function (v) { return isShip(v) ? shipCard(v) : voucherCard(v); }).join('') + '</div>' : '<p class="amr-akun-kosong">Belum ada voucher yang berlaku saat ini.</p>';
+    } else if (akun.tab === 'alamat') {
+      var a = d2.alamat;
+      out += a ? '<div class="amr-akun-alamat"><b>' + esc(a.name) + '</b> <span>' + esc(a.phone) + '</span><p>' + esc(a.address) + '<br>' + esc(a.district.label) + '</p><small>Alamat dari pesanan terakhirmu. Terisi otomatis saat checkout di perangkat ini, dan bisa diubah di halaman checkout.</small></div>' : '<p class="amr-akun-kosong">Alamat muncul setelah kamu belanja.</p>';
+    } else if (akun.tab === 'chat') {
+      out += '<div class="amr-akun-alamat"><p>Riwayat chat dengan admin Amura tersambung ke akunmu, jadi bisa dibuka lagi dari perangkat lain setelah masuk.</p><a class="rgt-btn" href="#/chat" data-chat="">Buka chat</a></div>';
+    } else {
+      out += d2.pesanan.length ? '<ul class="amr-pesan-list">' + d2.pesanan.map(akunPesanan).join('') + '</ul>' : '<p class="amr-akun-kosong">Belum ada pesanan dengan nomor ini.<br><a class="rgt-btn" href="#/produk">Belanja sekarang</a></p>';
+    }
+    return out + '</div></div>';
   }
 
   /* ---------- keranjang ---------- */
@@ -1992,6 +2117,10 @@
       if (!r.parts[1] && lastRoute !== 'kuis') quiz = { i: 0, a: {} };
       html = r.parts[1] === 'hasil' ? viewQuizResult() : viewQuiz();
       isStore = false;
+    } else if (p0 === 'akun') {
+      if (lastRoute.indexOf('akun') !== 0) { akun.data = null; akun.lacak = {}; } // data segar setiap kali halaman akun dibuka
+      html = viewAkun(r.parts);
+      isStore = false;
     } else if (p0 === 'keranjang') {
       html = viewCart();
       isStore = false;
@@ -2015,6 +2144,7 @@
     }
 
     lastRoute = p0 + (r.parts[1] ? '/' + r.parts[1] : '');
+    document.documentElement.classList.toggle('di-akun', p0 === 'akun'); // jendela live kecil tidak menutupi tombol pesanan
     jejakRute(r);
     var wasStore = !!app.querySelector('.rgt-store');
     var prevTabs = app.querySelector('.rgt-tabs');
@@ -2178,6 +2308,12 @@
     if (!t || !app.contains(t)) return;
 
     if (t.hasAttribute('data-openlive')) { e.preventDefault(); bukaLive(); return; }
+    if (t.hasAttribute('data-akuntab')) { akun.tab = t.getAttribute('data-akuntab'); render(); return; }
+    if (t.hasAttribute('data-akunkeluar')) { akunApi('/keluar', {}).then(function () { akun = { tab: 'pesanan', lacak: {} }; store.set('amr_akun', null); render(); toast('Kamu sudah keluar'); }).catch(function () { toast('Gagal keluar. Coba lagi.'); }); return; }
+    if (t.hasAttribute('data-salin')) { var sv = t.getAttribute('data-salin'); if (navigator.clipboard) navigator.clipboard.writeText(sv).then(function () { toast('Nomor resi disalin'); }); return; }
+    if (t.hasAttribute('data-lacak')) { akunLacak(t.getAttribute('data-lacak')); return; }
+    if (t.hasAttribute('data-belilagi')) { beliLagi(t.getAttribute('data-belilagi')); return; }
+    if (t.hasAttribute('data-lihatsandi')) { var ps = app.querySelectorAll('[data-akunsandi] input[type=password], [data-akunsandi] input[data-sandi], [data-akunmasuk] input[name=sandi]'); var lihat = t.getAttribute('aria-pressed') !== 'true'; Array.prototype.forEach.call(ps, function (x) { x.type = lihat ? 'text' : 'password'; x.setAttribute('data-sandi', ''); }); t.setAttribute('aria-pressed', String(lihat)); t.textContent = lihat ? 'Sembunyikan sandi' : 'Lihat sandi'; return; }
     if (t.hasAttribute('data-back')) {
       e.preventDefault();
       var atRoot = (location.hash || '#/').replace(/^#\/?/, '') === '';
@@ -2325,6 +2461,7 @@
 
   app.addEventListener('submit', function (e) {
     var f = e.target;
+    if (f.hasAttribute('data-akunmasuk') || f.hasAttribute('data-akunsandi')) { e.preventDefault(); akunKirim(f); return; }
     if (!f.hasAttribute('data-search')) return;
     e.preventDefault();
     var q = f.q.value.trim();
@@ -2377,6 +2514,8 @@
     if (n) { saveCart(); setGabung(true); toast('Pilih produk tambahan. Nanti dibayar sekaligus dengan barang yang tadi.'); }
   }
   if (gabung && !barisPilih().length) setGabung(false);
+  // Sudah masuk akun di perangkat ini: sambungkan chat dan alamat tanpa menunggu halaman akun dibuka.
+  if (store.get('amr_akun', null) && D.akun) akunMuat();
   (function () {
     var isi = new URLSearchParams(location.search).get('rg_tambah');
     if (!isi) return;
