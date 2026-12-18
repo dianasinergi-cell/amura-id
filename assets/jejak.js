@@ -1,4 +1,4 @@
-/* Aktivitas Pengunjung: mencatat produk yang dibuka di toko ini. Pengunjung diberi tahu dan bisa menolak. */
+/* Aktivitas Pengunjung: mencatat produk yang dibuka di toko ini, tanpa kotak pemberitahuan. Pilihan menolak lama (amr_jejak_tahu) dan pengaturan browser yang menolak pelacakan tetap dihormati. */
 (function () {
   'use strict';
   var el = document.querySelector('script[data-jejak]'); if (!el) return;
@@ -44,10 +44,4 @@
   catat('masuk', '');
   window.AmrJejak = { catat: catat, lihat: lihat, token: function () { kirim(); return token(false); }, hapus: hapus };
 
-  if (ambil(TAHU) || navigator.globalPrivacyControl === true) return;
-  var b = document.createElement('div'), p = el.getAttribute('data-privasi'); b.className = 'amr-tahu'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Pemberitahuan privasi');
-  b.innerHTML = '<p>Amura mencatat produk yang kamu buka di toko ini supaya bisa membantumu. Kalau kamu mengisi nomor WhatsApp, catatannya tersambung ke nomormu. Disimpan 90 hari.' + (p ? ' <a></a>' : '') + '</p><div><button type="button" data-t="tidak">Jangan catat</button><button type="button" data-t="ya">Mengerti</button></div>';
-  if (p) { var a = b.querySelector('a'); a.href = p; a.textContent = 'Kebijakan Privasi'; }
-  b.addEventListener('click', function (e) { var t = e.target.closest('[data-t]'); if (!t) return; if (t.getAttribute('data-t') === 'tidak') hapus(); simpan(TAHU, t.getAttribute('data-t')); b.remove(); });
-  document.body.appendChild(b);
 })();

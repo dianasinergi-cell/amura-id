@@ -218,6 +218,22 @@ class RGT_Products {
             }
         }
 
+        // Flash sale: acara di menu Flash Sale menang atas isian lama di halaman produk. Harga Live hanya dipakai dari keranjang Live.
+        $bar = null; $base_flash = $flash_end ? $flash_price : 0;
+        foreach ($variants as &$v) { $v['flash_price'] = $flash_end ? $flash_price : 0; }
+        unset($v);
+        $ev = array();
+        foreach (array_merge(array(array('rgc_id' => (string) $m('rgc_id'))), $variants) as $i => $x) { if ($x['rgc_id'] !== '' && ($f = RGT_Flash::harga($x['rgc_id']))) { $ev[$i] = $f; } }
+        if ($ev) {
+            $flash_price = $base_flash = isset($ev[0]) ? $ev[0][0] : 0; $flash_end = reset($ev)[2];
+            foreach ($variants as $i => &$v) { $v['flash_price'] = isset($ev[$i + 1]) ? $ev[$i + 1][0] : 0; if ($v['flash_price'] && (!$flash_price || $v['flash_price'] < $flash_price)) { $flash_price = $v['flash_price']; } }
+            unset($v);
+            foreach ($ev as $f) { if ($f[3] !== null) { $bar = max((float) $bar, $f[3]); } }
+        }
+        $live_price = $m('live') === '1' ? RGT_Flash::harga_live((string) $m('rgc_id')) : 0;
+        foreach ($variants as &$v) { $v['live_price'] = $m('live') === '1' && $v['rgc_id'] !== '' ? RGT_Flash::harga_live($v['rgc_id']) : 0; }
+        unset($v);
+
         $stock = $m('stock');
         $sold = (int) $m('sold');
         $badges = array_values(array_filter(array_map('trim', explode(',', (string) $m('badges')))));
@@ -236,6 +252,9 @@ class RGT_Products {
             'asal'        => (string) $m('stat_asal'),
             'flash_price' => $flash_end ? $flash_price : 0,
             'flash_end'   => $flash_end,
+            'flash_bar'   => $bar,
+            'flash_base'  => $flash_end ? $base_flash : 0,
+            'live_price'  => $live_price,
             'rgc_id'      => sanitize_text_field($m('rgc_id')),
             'bpom'        => sanitize_text_field($m('bpom')),
             'sold'        => $sold,
