@@ -150,6 +150,14 @@
   function track(event, params) {
     try { if (window.fbq) window.fbq('track', event, params); } catch (e) { /* abaikan */ }
     try { if (window.ttq) window.ttq.track(event === 'AddToCart' ? 'AddToCart' : event, params); } catch (e) { /* abaikan */ }
+    try {
+      if (window.gtag && event === 'AddToCart') {
+        window.gtag('event', 'add_to_cart', {
+          currency: params.currency || 'IDR', value: params.value || 0,
+          items: (params.content_ids || [params.content_name || '']).map(function (id) { return { item_id: String(id), item_name: params.content_name || '' }; })
+        });
+      }
+    } catch (e) { /* abaikan */ }
   }
 
   // Aktivitas Pengunjung (assets/jejak.js); tidak ada bila pengunjung menolak.

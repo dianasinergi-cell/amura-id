@@ -531,6 +531,13 @@ class RGC_Admin {
                 <p><button type="button" class="button" id="rgc-px-add">+ Tambah Pixel</button>
                     <span class="description">Token: Events Manager &rarr; Pixel &rarr; Settings &rarr; Conversions API &rarr; Generate access token. Kosongkan Test Event Code setelah selesai uji.</span></p>
 
+                <h2>Google Tag</h2>
+                <p class="description">Dipasang di semua halaman toko, checkout, dan terima kasih. Event GA4: <code>add_to_cart</code>, <code>begin_checkout</code>, <code>purchase</code>.<br>
+                Cek dengan Google Tag Assistant (tagassistant.google.com) setelah disimpan.</p>
+                <table class="form-table" role="presentation">
+                    <?php $this->field('google_tag_ids', 'ID Google Tag', $s, 'text', 'Contoh: G-ABC123XYZ. Bisa lebih dari satu, pisahkan koma (mis. G-ABC123XYZ, AW-123456789).'); ?>
+                </table>
+
                 </section>
                 <section class="rgc-sec" data-tab="lainnya">
                 <h2>Lainnya</h2>
@@ -775,6 +782,10 @@ class RGC_Admin {
             );
         }
         $new['meta_pixels'] = $pixels;
+
+        if (array_key_exists('google_tag_ids', $in)) {
+            $new['google_tag_ids'] = implode(', ', RGC_Settings::google_tag_ids((string) $in['google_tag_ids']));
+        }
 
         $mode_changed = ($old['midtrans_production'] ?? '') !== $new['midtrans_production'] || ($old['midtrans_server_key'] ?? '') !== $new['midtrans_server_key'];
         update_option(RGC_Settings::OPTION, $new, false);

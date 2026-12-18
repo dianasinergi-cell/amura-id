@@ -67,10 +67,26 @@ class RGC_Settings {
             'eta_remote_areas'  => 'Papua, Maluku, Nusa Tenggara Timur',
             'eta_fallback'      => '1',           // dipakai bila kurir tidak memberi estimasi
             'meta_pixels'    => array(),      // [{key, pixel_id, token, test_code}]
+            'google_tag_ids' => '',           // G-xxx / AW-xxx / GT-xxx, pisah koma
             'thankyou_url'   => home_url('/terima-kasih/'),
             'admin_whatsapp' => '',
             'order_prefix'   => 'AMR',
         );
+    }
+
+    /**
+     * ID Google Tag yang sah (G-, AW-, GT-, DC-), huruf besar, tanpa duplikat.
+     * $raw kosong = ambil dari pengaturan.
+     */
+    public static function google_tag_ids($raw = null) {
+        $raw = $raw === null ? (string) self::get('google_tag_ids') : $raw;
+        $ids = array();
+        foreach (preg_split('/[\s,;]+/', strtoupper($raw)) as $id) {
+            if (preg_match('/^(G|AW|GT|DC)-[A-Z0-9]{4,20}$/', $id)) {
+                $ids[$id] = $id;
+            }
+        }
+        return array_values($ids);
     }
 
     public static function all() {

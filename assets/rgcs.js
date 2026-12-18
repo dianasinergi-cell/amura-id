@@ -125,15 +125,26 @@
       num_items: itemCount()
     };
   }
+  // Google Tag (GA4/Ads). transaction_id membuat purchase tidak terhitung dua kali.
+  function gTrack(event, order, d) {
+    try {
+      if (!window.gtag) return;
+      var p = { currency: 'IDR', value: d.value, items: d.contents.map(function (c) { return { item_id: String(c.id), quantity: c.quantity }; }) };
+      if (event === 'purchase') p.transaction_id = order.order_code;
+      window.gtag('event', event, p);
+    } catch (e) {}
+  }
   function trackOrderCreated(order) {
     var d = eventData(order);
     metaTrack('InitiateCheckout', d, 'IC-' + order.order_code);
     ttTrack('InitiateCheckout', { value: d.value, currency: 'IDR' });
+    gTrack('begin_checkout', order, d);
   }
   function trackPurchase(order) {
     var d = eventData(order);
     metaTrack('Purchase', d, 'PUR-' + order.order_code);
     ttTrack('CompletePayment', { value: d.value, currency: 'IDR' });
+    gTrack('purchase', order, d);
   }
   function initiate() {}
 

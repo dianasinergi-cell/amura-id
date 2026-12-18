@@ -151,6 +151,14 @@
       }
     } catch (e) {}
     try { if (window.ttq) window.ttq.track('CompletePayment', { value: o.total, currency: 'IDR' }); } catch (e) {}
+    try {
+      if (window.gtag) {
+        window.gtag('event', 'purchase', {
+          transaction_id: o.order_code, value: o.total, currency: 'IDR',
+          items: o.items.map(function (i) { return { item_id: String(i.id), quantity: i.qty }; })
+        });
+      }
+    } catch (e) {}
   }
 
   function schedulePoll(o) {

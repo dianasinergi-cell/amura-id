@@ -32,7 +32,7 @@ function get_option_safe() {
     try { return (string) get_option('amura_db'); } catch (PDOException $e) { return ''; }
 }
 
-define('RGT_VERSION', '2.34.0'); define('RGC_VERSION', '2.34.0');
+define('RGT_VERSION', '2.35.0'); define('RGC_VERSION', '2.35.0');
 define('RGT_DIR', AMURA_DIR . '/app/toko/'); define('RGT_URL', AMURA_URL . '/');
 define('RGC_URL', AMURA_URL . '/');
 
@@ -91,6 +91,12 @@ function amura_halaman($judul, $isi, $o = array()) {
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Roboto:wght@400;500;700&display=swap">', "\n";
     amura_assets('css');
     echo '<link rel="stylesheet" href="', esc_url(home_url('/assets/amura.css?v=' . RGT_VERSION)), '">';
+    $gt = RGC_Settings::google_tag_ids();
+    if ($gt) {
+        echo '<script async src="https://www.googletagmanager.com/gtag/js?id=', rawurlencode($gt[0]), '"></script>',
+            "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());",
+            wp_json_encode($gt), ".forEach(function(i){gtag('config',i)});</script>";
+    }
     $px = array_map(function ($p) { return $p['pixel_id']; }, array_values(RGC_Meta::pixels()));
     if ($px && !empty($o['pixel'])) {
         echo "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');", wp_json_encode($px), ".forEach(function(i){fbq('init',i)});fbq('track','PageView');</script>";
